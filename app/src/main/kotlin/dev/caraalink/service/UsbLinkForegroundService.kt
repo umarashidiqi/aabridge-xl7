@@ -323,6 +323,7 @@ class UsbLinkForegroundService : Service() {
      */
     private fun startForegroundWithMic(wireless: Boolean = false) {
         val notification = buildNotification(ConnectionStateHolder.snapshot)
+        lastNotifiedText = statusText(ConnectionStateHolder.snapshot)
         val micGranted = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
         // Wi-Fi Direct scans count as location access up to Android 12, so a reconnect mid-drive needs this type.
         val location = if (wireless && needsLocationForWifiDirect() && hasFineLocation()) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
@@ -762,8 +763,14 @@ class UsbLinkForegroundService : Service() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
+    /** What the notification last said; snapshots change many times a second and Android 15 drops most of those posts. */
+    private var lastNotifiedText: String? = null
+
     private fun updateNotification(snapshot: ConnectionSnapshot) {
         maybeScheduleReconnect(snapshot)
+        val text = statusText(snapshot)
+        if (text == lastNotifiedText) return
+        lastNotifiedText = text
         val manager = getSystemService(NotificationManager::class.java)
         manager.notify(NOTIFICATION_ID, buildNotification(snapshot))
     }
@@ -780,9 +787,21 @@ class UsbLinkForegroundService : Service() {
             PendingIntent.FLAG_IMMUTABLE,
         )
 
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_bridge)
+            .setContentTitle(getString(R.string.app_name))
+            .setSubText(getString(R.string.made_by))
+            .setContentText(statusText(snapshot))
+            .setOngoing(true)
+            .setContentIntent(openAppIntent)
+            .addAction(0, getString(R.string.fgs_stop), stopIntent)
+            .build()
+    }
+
+    private fun statusText(snapshot: ConnectionSnapshot): String {
         // Drivers see this on every drive, so plain words; the raw error stays in the logs.
         val carName = wirelessTarget?.name ?: snapshot.carName ?: ""
-        val statusText = when {
+        return when {
             snapshot.link == CarLink.HOTSPOT && snapshot.phase == ConnectionPhase.STREAMING ->
                 getString(R.string.fgs_connected_wireless, carName)
             snapshot.link == CarLink.HOTSPOT -> getString(R.string.fgs_waiting_car)
@@ -792,16 +811,6 @@ class UsbLinkForegroundService : Service() {
                 getString(R.string.fgs_connected_wireless, carName)
             else -> cableStatus(snapshot)
         }
-
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_bridge)
-            .setContentTitle(getString(R.string.app_name))
-            .setSubText(getString(R.string.made_by))
-            .setContentText(statusText)
-            .setOngoing(true)
-            .setContentIntent(openAppIntent)
-            .addAction(0, getString(R.string.fgs_stop), stopIntent)
-            .build()
     }
 
     private fun cableStatus(snapshot: ConnectionSnapshot): String = when (snapshot.phase) {
