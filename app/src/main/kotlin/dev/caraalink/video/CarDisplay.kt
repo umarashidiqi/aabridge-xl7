@@ -3,7 +3,10 @@ package dev.caraalink.video
 import android.app.Presentation
 import android.content.Context
 import android.hardware.display.DisplayManager
+import android.graphics.PixelFormat
 import android.hardware.display.VirtualDisplay
+import android.media.ImageReader
+import android.media.projection.MediaProjection
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -35,19 +38,79 @@ class CarDisplay(
         private set
     private var touchDownAt = 0L
 
+    private var encoderSurface: Surface? = null
+    private var encoderSize = 0 to 0
+    /** The phone's own screen, mirrored into the encoder while [phoneMirror] is set. */
+    private var phoneMirror: VirtualDisplay? = null
+    /**
+     * Takes our own display's frames while the phone screen is on the car. A display without a
+     * surface turns off and takes Android Auto's surface with it; this keeps AA running unseen,
+     * so going back to it is instant.
+     */
+    private var sink: ImageReader? = null
+    @Volatile var showingPhone = false
+        private set
+
+    private fun dpiFor(w: Int, h: Int) = (minOf(w, h) / 720f * 213).toInt().coerceIn(120, 320)
+
     /** Point the car display at a (new) encoder surface of [w]x[h]. */
     fun attach(surface: Surface, w: Int, h: Int) = main.post {
-        val dpi = (minOf(w, h) / 720f * 213).toInt().coerceIn(120, 320)
+        val dpi = dpiFor(w, h)
+        encoderSurface = surface
+        encoderSize = w to h
+        val mirror = phoneMirror
+        if (mirror != null) {
+            mirror.resize(w, h, dpi)
+            mirror.surface = surface
+        }
+        val target = if (mirror != null) newSink(w, h) else surface
         val existing = carDisplay
         if (existing == null) {
             val dm = context.getSystemService(DisplayManager::class.java)
-            carDisplay = dm.createVirtualDisplay("CarAALink", w, h, dpi, surface, 0)
+            carDisplay = dm.createVirtualDisplay("CarAALink", w, h, dpi, target, 0)
             if (carDisplay == null) logger.log("createVirtualDisplay returned null -- the car gets no picture")
         } else {
             existing.resize(w, h, dpi)
-            existing.surface = surface
+            existing.surface = target
         }
         showCurrent()
+    }
+
+    private fun newSink(w: Int, h: Int): Surface {
+        sink?.close()
+        val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
+        reader.setOnImageAvailableListener({ r -> r.acquireLatestImage()?.close() }, main)
+        sink = reader
+        return reader.surface
+    }
+
+    /** Puts the phone's screen on the car. Android Auto keeps running behind it. */
+    fun showPhone(projection: MediaProjection) = main.post {
+        val surface = encoderSurface
+        if (surface == null || phoneMirror != null) return@post
+        val (w, h) = encoderSize
+        phoneMirror = runCatching {
+            projection.createVirtualDisplay(
+                "CarAALink-phone", w, h, dpiFor(w, h),
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, surface, null, main,
+            )
+        }.onFailure { logger.log("phone mirror failed: $it") }.getOrNull() ?: return@post
+        carDisplay?.surface = newSink(w, h)
+        showingPhone = true
+        logger.log("phone screen on the car at ${w}x$h")
+    }
+
+    /** Back to Android Auto (or the status screen) after [showPhone]. */
+    fun hidePhone() = main.post {
+        val mirror = phoneMirror ?: return@post
+        phoneMirror = null
+        showingPhone = false
+        mirror.release()
+        carDisplay?.surface = encoderSurface
+        sink?.close()
+        sink = null
+        presentation?.window?.decorView?.invalidate()
+        logger.log("phone screen off the car")
     }
 
     fun showStatus(screen: CarScreen) = main.post {
@@ -113,6 +176,8 @@ class CarDisplay(
 
     /** Car touch in car-display pixels, delivered to whatever is on screen. */
     fun touch(action: Int, x: Float, y: Float) = main.post {
+        // The phone's own screen takes no touch from the car; the driver uses the phone.
+        if (showingPhone) return@post
         val view = presentation?.window?.decorView ?: return@post
         val now = SystemClock.uptimeMillis()
         if (action == MotionEvent.ACTION_DOWN) touchDownAt = now
@@ -125,6 +190,11 @@ class CarDisplay(
     fun redraw() = main.post { presentation?.window?.decorView?.invalidate() }
 
     fun release() = main.post {
+        phoneMirror?.release()
+        phoneMirror = null
+        showingPhone = false
+        sink?.close()
+        sink = null
         presentation?.dismiss()
         presentation = null
         carDisplay?.release()

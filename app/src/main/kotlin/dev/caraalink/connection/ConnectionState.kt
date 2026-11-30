@@ -31,6 +31,8 @@ data class ConnectionSnapshot(
     val hotspotStatus: HotspotStatus = HotspotStatus.IDLE,
     /** The address that answered on our hotspot, once one has. */
     val hotspotPeer: String? = null,
+    /** The car shows the phone's own screen instead of Android Auto. */
+    val phoneScreen: Boolean = false,
 )
 
 /**

@@ -116,6 +116,7 @@ class CarSession(
         encoder?.release()
         encoder = null
         display.release()
+        ConnectionStateHolder.update { it.copy(phoneScreen = false) }
         synchronized(frameLock) { dataStream = null; pullQueue.clear() }
     }
 
@@ -464,7 +465,27 @@ class CarSession(
 
     override fun onKey(key: Int) {
         logger.log("car key $key")
-        if (key == MirrorControlChannel.KEY_HOME || key == MirrorControlChannel.KEY_BACK) closeAa()
+        if (key != MirrorControlChannel.KEY_HOME && key != MirrorControlChannel.KEY_BACK) return
+        // Home or Back on the car leaves the phone screen first, Android Auto only after that.
+        if (display.showingPhone) onPhoneScreenEndedByCar?.invoke() else closeAa()
+    }
+
+    /** The service owns the projection, so the car's Home/Back asks it to end the phone screen. */
+    var onPhoneScreenEndedByCar: (() -> Unit)? = null
+
+    /** Whether the car is far enough along to show the phone: it has asked for a picture. */
+    val canShowPhone: Boolean get() = encoder != null && !released
+
+    fun showPhoneScreen(projection: android.media.projection.MediaProjection) {
+        display.showPhone(projection)
+        ConnectionStateHolder.update { it.copy(phoneScreen = true) }
+        encoder?.requestKeyFrame()
+    }
+
+    fun hidePhoneScreen() {
+        display.hidePhone()
+        ConnectionStateHolder.update { it.copy(phoneScreen = false) }
+        main.postDelayed({ encoder?.requestKeyFrame() }, 100)
     }
 
     override fun onDataStreamOpen(stream: MirrorStream) {

@@ -10,6 +10,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -27,6 +29,7 @@ import dev.caraalink.connection.WirelessPhase
 import dev.caraalink.diagnostics.DiagnosticLogger
 import dev.caraalink.link.CarSession
 import dev.caraalink.link.SocketTransport
+import dev.caraalink.phone.ParkedGuard
 import dev.caraalink.settings.AppSettings
 import dev.caraalink.wireless.HotspotDiscovery
 import dev.caraalink.wireless.HotspotStatus
@@ -82,6 +85,15 @@ class UsbLinkForegroundService : Service() {
         Log.i(TAG, "onStartCommand: action=${intent?.action}")
         when (intent?.action) {
             ACTION_START_HOTSPOT -> beginHotspot()
+            ACTION_PHONE_SCREEN_START -> startPhoneScreen(
+                intent.getIntExtra(EXTRA_RESULT_CODE, 0),
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    intent.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
+                } else {
+                    @Suppress("DEPRECATION") intent.getParcelableExtra(EXTRA_RESULT_DATA)
+                },
+            )
+            ACTION_PHONE_SCREEN_STOP -> stopPhoneScreen("stopped on the phone")
             ACTION_STOP -> {
                 stopping = true
                 stopSelfCleanly()
@@ -91,6 +103,7 @@ class UsbLinkForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        stopPhoneScreen("service stopped", restoreForeground = false)
         cancelWaitTimeout()
         session?.stop()
         session = null
@@ -102,19 +115,78 @@ class UsbLinkForegroundService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // --- the phone's own screen on the car, parked only ---
+
+    private var projection: MediaProjection? = null
+    private val parkedGuard by lazy {
+        ParkedGuard(this) { kmh -> handler.post { stopPhoneScreen("car moving at $kmh km/h") } }
+    }
+
+    /**
+     * [resultCode]/[data] are the driver's answer to Android's screen-capture prompt. Android 14
+     * wants the mediaProjection service type in place before the projection is taken.
+     */
+    private fun startPhoneScreen(resultCode: Int, data: Intent?) {
+        val s = session
+        // Any start command must reach startForeground, or Android kills the app.
+        startForegroundWithMic(withProjection = data != null && s?.canShowPhone == true)
+        if (data == null || s == null || !s.canShowPhone || projection != null) {
+            phoneLog.log("phone screen: not started (consent=${data != null} car=${s?.canShowPhone} running=${projection != null})")
+            return
+        }
+        if (!parkedGuard.mayStart()) {
+            phoneLog.log("phone screen: refused, car moving at ${parkedGuard.lastSpeedKmh()} km/h")
+            toast(R.string.phone_screen_moving)
+            startForegroundWithMic()
+            return
+        }
+        val mpm = getSystemService(MediaProjectionManager::class.java)
+        val p = runCatching { mpm.getMediaProjection(resultCode, data) }
+            .onFailure { phoneLog.log("phone screen: projection refused: $it") }.getOrNull()
+        if (p == null) {
+            startForegroundWithMic()
+            return
+        }
+        p.registerCallback(object : MediaProjection.Callback() {
+            // The driver can end it from the status bar too.
+            override fun onStop() { handler.post { if (projection === p) stopPhoneScreen("projection ended") } }
+        }, handler)
+        projection = p
+        s.onPhoneScreenEndedByCar = { handler.post { stopPhoneScreen("Home/Back on the car") } }
+        s.showPhoneScreen(p)
+        parkedGuard.start()
+        phoneLog.log("phone screen: on the car")
+    }
+
+    private fun stopPhoneScreen(reason: String, restoreForeground: Boolean = true) {
+        val p = projection ?: return
+        projection = null
+        parkedGuard.stop()
+        phoneLog.log("phone screen: off ($reason)")
+        if (reason.startsWith("car moving")) toast(R.string.phone_screen_moving)
+        session?.hidePhoneScreen()
+        session?.onPhoneScreenEndedByCar = null
+        runCatching { p.stop() }
+        // Drop the mediaProjection type again; Android stops a service that keeps it without a projection.
+        if (restoreForeground && !stopping) runCatching { startForegroundWithMic() }
+    }
+
+    private fun toast(text: Int) = handler.post { android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show() }
+
     /**
      * Android 14 refuses a microphone-typed start from the background, so fall back to
      * connectedDevice alone rather than failing the session.
      */
-    private fun startForegroundWithMic() {
+    private fun startForegroundWithMic(withProjection: Boolean = false) {
         val notification = buildNotification(ConnectionStateHolder.snapshot)
         lastNotifiedText = statusText(ConnectionStateHolder.snapshot)
+        val projectionType = if (withProjection) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0
         val micGranted = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
         // The microphone type only exists from Android 11; on 10 it's an undeclared type and throws.
         if (micGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             try {
                 startForeground(NOTIFICATION_ID, notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or projectionType)
                 phoneLog.log("service started with microphone")
                 return
             } catch (e: SecurityException) {
@@ -122,7 +194,7 @@ class UsbLinkForegroundService : Service() {
             }
         }
         phoneLog.log("service started without microphone (permission=$micGranted)")
-        startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or projectionType)
     }
 
     /**
@@ -233,6 +305,7 @@ class UsbLinkForegroundService : Service() {
 
     /** The car closed its connections: reopen the ports and let it dial again. */
     private fun onSessionEnded(reason: String) {
+        stopPhoneScreen("car link ended")
         session = null
         if (stopping) return
         wirelessLog.log("wireless session ended: $reason")
@@ -279,6 +352,7 @@ class UsbLinkForegroundService : Service() {
     }
 
     private fun cleanUp() {
+        stopPhoneScreen("link stopped", restoreForeground = false)
         cancelWaitTimeout()
         discoveryAttempt++
         session?.stop()
@@ -367,5 +441,9 @@ class UsbLinkForegroundService : Service() {
 
         const val ACTION_STOP = "dev.caraalink.service.action.STOP"
         const val ACTION_START_HOTSPOT = "dev.caraalink.service.action.START_HOTSPOT"
+        const val ACTION_PHONE_SCREEN_START = "dev.caraalink.service.action.PHONE_SCREEN_START"
+        const val ACTION_PHONE_SCREEN_STOP = "dev.caraalink.service.action.PHONE_SCREEN_STOP"
+        const val EXTRA_RESULT_CODE = "result_code"
+        const val EXTRA_RESULT_DATA = "result_data"
     }
 }

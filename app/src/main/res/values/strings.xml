@@ -55,6 +55,11 @@
     <string name="tile_server">Server</string>
     <string name="tile_hotspot">Hotspot</string>
     <string name="tile_car">Mobil</string>
+    <string name="phone_screen_show">Tampilkan layar HP di mobil</string>
+    <string name="phone_screen_hide">Kembali ke Android Auto</string>
+    <string name="phone_screen_hint">Hanya saat parkir. Otomatis kembali ke Android Auto begitu mobil berjalan.</string>
+    <string name="phone_screen_on_body">Layar HP tampil di mobil. Miringkan HP untuk video layar penuh. Tombol Home/Back di mobil kembali ke Android Auto.</string>
+    <string name="phone_screen_moving">Layar HP hanya bisa ditampilkan saat mobil berhenti.</string>
     <string name="restarted_after_crash">Dibuka ulang setelah crash: %1$s</string>
 
     <!-- Pengaturan, bantuan, tentang -->
