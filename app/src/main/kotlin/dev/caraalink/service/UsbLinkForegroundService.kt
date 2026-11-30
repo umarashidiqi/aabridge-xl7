@@ -132,6 +132,11 @@ class UsbLinkForegroundService : Service() {
      */
     private fun beginHotspot() {
         startForegroundWithMic()
+        // A second tap while already waiting or connected must not tear down the search in progress.
+        if (session != null && !stopping) {
+            wirelessLog.log("start HOTSPOT: already running, ignored")
+            return
+        }
         wirelessLog.log("start HOTSPOT: waiting for the car to reach ${SocketTransport.PORTS}")
         stopping = false
         acquireWakeLock()
