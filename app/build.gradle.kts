@@ -46,15 +46,15 @@ val versionNameOverride = providers.gradleProperty("versionName").orNull
  * APK: CI passes `-PupdateOwner=… -PupdateRepo=…`, or a fork's own workflow does. The default is
  * this repository, because that is where the APKs are published from.
  */
-val updateOwner: String = providers.gradleProperty("updateOwner").orNull?.takeIf { it.isNotBlank() } ?: "harimayco"
-val updateRepo: String = providers.gradleProperty("updateRepo").orNull?.takeIf { it.isNotBlank() } ?: "AA-Bridge"
+val updateOwner: String = providers.gradleProperty("updateOwner").orNull?.takeIf { it.isNotBlank() } ?: "umarashidiqi"
+val updateRepo: String = providers.gradleProperty("updateRepo").orNull?.takeIf { it.isNotBlank() } ?: "aabridge-xl7"
 
 /**
  * Stamped into BuildConfig and into the release tag, so both come from one place.
  * Bump the fallback here when cutting a release by hand.
  */
-val appVersionCode: Int = versionCodeOverride ?: 11
-val appVersionName: String = versionNameOverride ?: "1.4.2"
+val appVersionCode: Int = versionCodeOverride ?: 12
+val appVersionName: String = versionNameOverride ?: "1.4.3"
 
 /** Short commit this build was made from, written to the diagnostic log. */
 fun gitSha(): String = runCatching {

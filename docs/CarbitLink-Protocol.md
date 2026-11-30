@@ -205,3 +205,20 @@ relevant to CarAALink's USB-AOA implementation and not analyzed further.
 
 Do not fill these in from guesswork -- update this file only from a new
 capture or decompile finding, same rule as everywhere else in this repo.
+
+## Observed: Suzuki XL7 (2026-11-30)
+
+From live logs on one car, not from decompiled code.
+
+- Head unit `HM5608A_634A` (OS 0.19, 2020-04-09; APP 00.24.220827), MediaTek. CarbitLink
+  `HYTY47[9947].6.8`, `HUName` `Carbit-36d1`, `carBrand` `test-car-brand`, Bluetooth name `SUZUKI AVX`.
+- Joins a phone hotspot (Android `wlan1`, 192.168.43.x and 192.168.126.x), announces
+  `_EasyConn._tcp` on 10931, answers the hello with `0x70000011` and connects back to 10922, 10921 and
+  10920 within about 100 ms. The first one or two hellos after it joins can get no connection.
+- `CONFIG_CAPTURE`: 1024×600, encoder 2 (H.264), 4 194 304 bps, fps 0, orientation 1, no extended
+  protocol. 600 is not a multiple of 16, so the stream is 1024×592.
+- Android Auto 18.1 on Android 10 refuses to run ("This phone no longer supports Android Auto");
+  18.x needs API 32 or newer. On Android 15 the first connection goes through Android Auto's
+  preflight on the phone: it needs the phone unlocked, the Welcome screen accepted and notification
+  access granted. A car once declined there stays on Android Auto's rejected list
+  (`CarInfo authorization: REJECTED`) until "Forget all cars".

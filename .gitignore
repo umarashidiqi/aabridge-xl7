@@ -32,3 +32,5 @@ usbmon-*.log
 
 # raw device logcat dumps (contain car/device IDs)
 cl*.txt
+# AA Bridge "Send logs" archives (head-unit serial, CarbitLink OTA credentials)
+AABridge-logs-*.zip
