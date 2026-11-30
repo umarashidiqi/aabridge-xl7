@@ -226,6 +226,15 @@ class CarSession(
             val probe = dev.caraalink.aa.AaSessionProbe(context)
             probe.onEstablished = { AndroidAutoServer.cancelNeedsTap(context) }
             probe.onGaveUp = { main.post { onAaNotResponding() } }
+            // Same as the watchdog's no-video path, half a minute sooner.
+            probe.onDeaf = {
+                main.post {
+                    aaWatchdog.removeCallbacks(aaWatchdogTick)
+                    dev.caraalink.diagnostics.PerfStats.aaReconnects++
+                    stopOwnedProbe()
+                    onAaNotResponding()
+                }
+            }
             dev.caraalink.aa.AaSessionProbe.markOwnedBySession(probe)
             probe.start()
             openingAa = false

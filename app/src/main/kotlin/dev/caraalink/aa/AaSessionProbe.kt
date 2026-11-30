@@ -67,6 +67,7 @@ class AaSessionProbe(
         private const val TAG = "AaSessionProbe"
         private const val SHUTDOWN_ACK_TIMEOUT_MS = 1_000L
         private const val SENSOR_NIGHT_MODE = 10L
+        private const val DEAF_ATTEMPTS_BEFORE_NOTICE = 2
 
         @Volatile
         var active: AaSessionProbe? = null
@@ -108,6 +109,12 @@ class AaSessionProbe(
     /** Called when the initial retries ran out without a session (not after stop()). */
     @Volatile
     var onGaveUp: (() -> Unit)? = null
+    /** Called once when the server keeps accepting but never answers the version request; retries go on. */
+    @Volatile
+    var onDeaf: (() -> Unit)? = null
+    /** The current attempt timed out before any VERSION_RESPONSE: the server took the socket and went silent. */
+    @Volatile
+    private var lastAttemptDeaf = false
     private var socket: Socket? = null
     private var worker: Thread? = null
 
@@ -385,6 +392,7 @@ class AaSessionProbe(
         // 16:55:17 got no reply at all). Retry on a fresh socket rather than
         // reporting a protocol failure that is really a stale-session artefact.
         var attempt = 0
+        var deafStreak = 0
         try {
             while (running.get() && (everEstablished || attempt < config.maxAttempts)) {
                 attempt++
@@ -395,6 +403,13 @@ class AaSessionProbe(
                 attemptOnce()
                 if (!running.get()) return
                 if (everEstablished) attempt = 0
+                // Seen on the XL7: every attempt timed out until the server was
+                // restarted by hand. Tell the driver after two, not after all eight.
+                deafStreak = if (!everEstablished && lastAttemptDeaf) deafStreak + 1 else 0
+                if (deafStreak == DEAF_ATTEMPTS_BEFORE_NOTICE) {
+                    logger.log("server accepted $deafStreak times without answering -- asking for a restart")
+                    runCatching { onDeaf?.invoke() }
+                }
                 // stop() interrupts this worker thread -- if that lands
                 // while it's sleeping here between retries, Thread.sleep()
                 // throws InterruptedException, which was uncaught anywhere
@@ -421,6 +436,8 @@ class AaSessionProbe(
 
     /** @return true if a full session ran (handshake + observation) rather than failing. */
     private fun attemptOnce(): Boolean {
+        lastAttemptDeaf = false
+        var versionAnswered = false
         return try {
             val identity = AaIdentity.load(context)
             val s = Socket().apply {
@@ -453,6 +470,7 @@ class AaSessionProbe(
             val minor = AaFraming.u16(response.payload, 4)
             val status = if (response.payload.size >= 8) AaFraming.u16(response.payload, 6) else -1
             logger.log("VERSION_RESPONSE $major.$minor status=$status")
+            versionAnswered = true
 
             // --- rung 2: TLS inside encapsulated-SSL control messages ---
             val engine = identity.sslContextLeafOnly.createSSLEngine(config.host, config.port).apply {
@@ -831,6 +849,7 @@ class AaSessionProbe(
         } catch (e: Exception) {
             logger.log("failed: ${e.javaClass.simpleName}: ${e.message}")
             Log.w(TAG, "session failed", e)
+            lastAttemptDeaf = e is java.net.SocketTimeoutException && !versionAnswered
             false
         } finally {
             isConnectionActive = false
