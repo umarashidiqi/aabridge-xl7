@@ -751,6 +751,19 @@ class AaSessionProbe(
                             nightSensorStarted = true
                             sendNightIfChanged()
                         }
+                        // CarbitLink carries no speed or gear, so nothing real can
+                        // feed DrivingStatus. Left silent, AA assumes driving and
+                        // refuses anything needing the phone, including its own
+                        // first-run setup. One UNRESTRICTED (0) event right after
+                        // the ack. This was 1a73271, lost in 2f306c7.
+                        if (sensorType == AaServiceDiscovery.SENSOR_DRIVING_STATUS_DATA.toLong()) {
+                            val drivingStatus = AaProtobuf.Writer().int(1, 0).build() // status = UNRESTRICTED
+                            val event = AaProtobuf.Writer()
+                                .message(AaServiceDiscovery.SENSOR_DRIVING_STATUS_DATA, drivingStatus)
+                                .build()
+                            channel.sendChannelSpecific(message.channelId, AaFraming.MSG_SENSOR_EVENT, event)
+                            logger.log("TX SENSOR_EVENT DrivingStatus=UNRESTRICTED")
+                        }
                     }
                     continue
                 }
