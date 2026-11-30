@@ -1,135 +1,119 @@
 <p align="center">
-  <img src="docs/logo.svg" alt="AA Bridge" width="480" />
+  <img src="docs/logo.svg" alt="AA Bridge XL7" width="480" />
 </p>
 
-AA Bridge brings Android Auto to cars whose screen only supports CarbitLink (also called EasyConnection) or QDLink phone mirroring.
+**AA Bridge XL7** menampilkan Android Auto di layar head unit bawaan **Suzuki XL7** (CarbitLink /
+EasyConnection), lewat hotspot HP. Tanpa kabel, tanpa adaptor tambahan.
 
-The app runs on your phone. It starts a local Android Auto session and sends it to the car, over a USB cable or wirelessly over Wi-Fi Direct. Touches on the car screen go back to Android Auto.
+Aplikasi berjalan di HP Android. Ia menjalankan sesi Android Auto di HP lalu mengirim gambarnya ke
+layar mobil. Sentuhan di layar mobil dikirim balik ke Android Auto.
 
-<p align="center">
-  <img src="docs/screenshots/android-auto-starting.webp" alt="Android Auto starting on the screen of a 2026 Geely Emgrand" width="640" />
-</p>
+> Ini fork khusus XL7 dari [AA Bridge](https://github.com/alimorgaan/AA-Bridge). Mode kabel USB,
+> QDLink, Wi-Fi Direct dan alat developer sudah dihapus. Untuk mobil lain, pakai versi aslinya.
 
-## Screenshots
+## Mobil dan HP yang sudah dites
 
-<p align="center">
-  <img src="docs/screenshots/home-searching.png" alt="AA Bridge looking for the car" height="440" />
-  <img src="docs/screenshots/nearby-cars.jpg" alt="Choosing the car from the Nearby cars list, with the car screen on its phone-link page" height="440" />
-  <img src="docs/screenshots/home-connected.jpg" alt="AA Bridge connected, with Android Auto on the car screen" height="440" />
-</p>
-<p align="center">
-  <img src="docs/screenshots/car-screen.jpg" alt="Android Auto with Google Maps and media on the car screen" width="640" />
-</p>
-<p align="center"><sub>2026 Geely Emgrand (head unit EC-KY-4350), connected wirelessly.</sub></p>
+- **Mobil:** Suzuki XL7, head unit CarbitLink `HYTY47`, layar 1024×600.
+- **HP:** Xiaomi Mi 8 dengan LineageOS 22.2 (Android 15) dan Android Auto 18.1.
 
-## Will it work in my car?
+## Yang dibutuhkan
 
-- **Tested:** 2026 Geely Emgrand (Egypt, head unit EC-KY-4350), over cable and wireless. One other CarbitLink head unit over cable. A 2026 Geely Emgrand with QDLink over cable.
-- **Likely to work:** cars from Geely, Chery, Jetour, BAIC, JAC, GAC and Proton whose screen has CarbitLink, EasyConnection or a "phone link" app. This list comes from adapter listings and owner guides, not from our own tests.
-- **Tried it in your car?** Open an [issue](../../issues) with the car model and year, the name of the phone-link app on the car screen, cable or wireless, and whether it worked.
+- HP Android 12 atau lebih baru (Android Auto versi terbaru butuh Android 12+), dengan Android Auto
+  terpasang.
+- HP bisa menyalakan hotspot.
+- Bluetooth HP sudah dipasangkan dengan XL7, untuk suara musik, navigasi dan telepon.
 
-## What you need
+## Unduh
 
-- An Android 10 or newer phone with Android Auto
-- A car whose screen has CarbitLink, EasyConnection or QDLink
-- A USB data cable, or Wi-Fi turned on for wireless
+Unduh [AA-Bridge.apk](https://github.com/umarashidiqi/aabridge-xl7/releases/latest/download/AA-Bridge.apk)
+dari rilis terbaru. Android akan meminta izin sekali untuk memasang aplikasi dari browser. Aplikasi
+mengecek pembaruan sendiri dari repo ini.
 
-## Download
+## Persiapan (sekali saja)
 
-Download [AA-Bridge.apk](https://github.com/harimayco/AA-Bridge/releases/latest/download/AA-Bridge.apk), the latest release. Android asks once to allow installs from your browser or chat app. The app checks for updates by itself, and checks the downloaded file against the SHA-256 GitHub publishes for it before the installer runs.
+Aplikasi memandu langkah-langkah ini saat pertama dibuka:
 
-## Setup
+1. Izinkan notifikasi, lokasi dan mikrofon.
+2. Aktifkan mode developer Android Auto: buka pengaturan Android Auto, gulir ke paling bawah, ketuk
+   **Version** 10 kali. Di Xiaomi dengan tombol navigasi di layar, Version bisa tertutup; miringkan
+   HP atau pakai navigasi gestur.
+3. Nyalakan server Android Auto: ketuk ⋮, lalu **Start head unit server**.
+4. Sambungkan ke XL7 (lihat di bawah).
 
-The app walks you through this the first time:
+Saat pertama kali tersambung, Android Auto meminta persetujuan di HP. Buka kunci HP, ketuk
+**Continue**, dan izinkan semuanya, termasuk **akses notifikasi** untuk Android Auto.
 
-1. Allow notifications, location and the microphone.
-2. Turn on Android Auto developer mode: open Android Auto settings and tap Version 10 times.
-3. Start Android Auto's server: tap ⋮, then Start head unit server.
-4. Connect to your car:
-   - **Cable:** plug the phone into the car's USB port, then choose AA Bridge and Always.
-   - **Wireless:** tap Connect without a cable, then tap your car. Keep the car screen on the phone-link page.
+## Setiap berkendara
 
-## Every drive
+1. Nyalakan hotspot HP.
+2. Di layar XL7, sambungkan head unit ke hotspot HP itu (menu Jaringan / Wi-Fi), lalu buka halaman
+   sambungan ponsel (phone-link).
+3. Buka AA Bridge XL7 dan ketuk **Sambungkan ke XL7**.
 
-- **Cable:** plug in. Android Auto opens on the car screen by itself.
-- **Wireless:** open AA Bridge. It finds your car and connects. You can close the app after that.
-- **Hotspot:** turn the phone's hotspot on, open the car's phone-link page, join the hotspot from the
-  car, then tap **Use this phone's hotspot** in AA Bridge. The app listens on its usual ports and the
-  car dials in; nothing is scanned and no Wi-Fi Direct group is formed. This only works when the head
-  unit itself can join a Wi-Fi network — see Known limits.
+Android Auto muncul sendiri di layar mobil. Aplikasi boleh ditutup setelah itu; koneksi tetap
+berjalan di notifikasi.
 
-Plugging in the cable while connected wirelessly switches over without restarting Android Auto. Music, navigation voice and calls play through the phone's Bluetooth to the car, so keep the phone paired with the car.
+## Kalau ada masalah
 
-## If something goes wrong
+- **"Android Auto perlu diketuk":** server Android Auto mati setiap HP di-restart. Ketuk
+  notifikasinya, lalu ⋮ → Start head unit server.
+- **Tertahan di "Memulai Android Auto…" / "Android Auto tidak merespons":** di Android Auto, ketuk ⋮
+  → Stop head unit server, lalu Start head unit server. Kalau masih gagal, Pengaturan → Aplikasi →
+  Android Auto → Paksa berhenti, lalu nyalakan server lagi.
+- **Mobil menulis "tidak bisa saat mengemudi":** buka kunci HP dan selesaikan persetujuan Android
+  Auto di HP (lihat Persiapan).
+- **Layar mobil hitam / XL7 tidak ditemukan:** pastikan head unit benar-benar tersambung ke hotspot
+  HP dan halaman phone-link terbuka, lalu ketuk Sambungkan lagi.
+- **Kirim log:** di beranda ada tombol **Kirim log**. File log berisi nomor seri head unit, jadi
+  jangan diunggah ke tempat umum.
 
-- **"Android Auto needs a tap":** Android Auto's server stops when the phone restarts. Tap the notification, then ⋮ and Start head unit server.
-- **Stuck on "Starting…":** go to Settings → Apps → Android Auto → Force stop, then start the server again.
-- **The QDLink app opens instead:** go to Settings → Apps → QDLink → Open by default, clear it, then plug in again and choose AA Bridge.
-- **Version is hidden at the bottom of Android Auto settings:** on some phones (for example Xiaomi with on-screen buttons) the navigation buttons cover it. Turn the phone sideways, or switch to gesture navigation, then tap Version 10 times.
-- **Can't find your car:** make sure the car screen is on and showing the phone-link page, Wi-Fi is on, and the phone is close by.
+## Batasan
 
-## Known limits
+- Mode developer Android Auto bukan fitur resmi, jadi update Android Auto bisa merusaknya.
+- Saat sesi berjalan, aplikasi membuka port `10920`–`10922` di jaringan hotspot supaya head unit bisa
+  menyambung balik. Port hanya dibuka setelah Anda mengetuk Sambungkan.
 
-- Android Auto's developer mode is not an official feature, so an Android Auto update can break it.
-- QDLink cars work over cable only.
-- **Hotspot mode is experimental.** AA Bridge opens the same three ports the car uses
-  (`10920`–`10922`) and accepts connections on a private (LAN) address while the session runs, so
-  the head unit has to dial the phone's own address. Whether a given CarbitLink head unit does that
-  after joining a hotspot is not confirmed for every model: two of them were only ever observed over
-  Wi-Fi Direct. If the app sits on "Waiting for your car", leave the car's phone-link page open and
-  check the log for `car connected to tcp:` versus `refused tcp:`. Wi-Fi Direct remains the default.
-- Because a hotspot is a shared network, AA Bridge only listens during a hotspot session you start
-  yourself — it never opens those ports while idle, and never auto-starts hotspot mode.
+## Build sendiri
 
-## Building
-
-Needs JDK 17 and the Android SDK.
+Butuh JDK 17 dan Android SDK.
 
 ```bash
-./gradlew assembleDebug
+./gradlew testDebugUnitTest assembleDebug
 ```
 
-### Pointing the update check somewhere else
+### Rilis
 
-The in-app update check looks for releases in `UPDATE_OWNER`/`UPDATE_REPO`, which default to
-`harimayco/AA-Bridge` and can be overridden at build time:
+Push ke `main` menjalankan workflow `Release`. Rilis baru dibuat dengan **menaikkan versi**
+(`versionCode` dan `versionName` di `app/build.gradle.kts`); catatan rilis diambil dari
+`docs/release-notes-<versi>.md`.
 
-```bash
-./gradlew assembleRelease -PupdateOwner=someone -PupdateRepo=Their-AA-Bridge
-```
+APK rilis hanya ditandatangani dan dipublikasikan kalau secrets ini ada di
+*Settings → Secrets and variables → Actions*:
 
-An APK built this way follows that repository's latest release, provided the asset is still named
-`AA-Bridge.apk`.
+| Secret | Isi |
+|---|---|
+| `AABRIDGE_KEYSTORE_BASE64` | keystore PKCS12, di-encode base64 |
+| `AABRIDGE_KEYSTORE_PASSWORD` | password keystore |
+| `AABRIDGE_KEY_ALIAS` | alias kunci |
+| `AABRIDGE_KEY_PASSWORD` | password kunci |
 
-### Branches and CI
+Tanpa secrets itu workflow tetap hijau, tapi APK tidak ditandatangani dan tidak ada rilis yang
+dibuat. Untuk build rilis lokal, isi `keystore.properties` (gitignored) di root proyek.
 
-| Branch | Workflow | What it produces |
-|---|---|---|
-| `develop` | `Debug build` | Unit tests + debug APK artifact, every push |
-| any branch, via PR | `Debug build` | Same, so a change is checked before it reaches `main` |
-| `main` | `Release` | R8-minified, resource-shrunk, signed release APK published under `AA-Bridge.apk` |
+## iPhone
 
-Releases are cut by **bumping the version**, not by pushing to `main`: set `versionCode` and
-`versionName` in `app/build.gradle.kts`, merge to `main`, and the `v<versionName>` tag appears with
-the APK attached. Pushing to `main` without a bump makes the workflow fail on purpose rather than
-overwrite a build people already downloaded.
+`ios/BridgeDrive` berisi prototipe awal untuk iPhone. iPhone tidak bisa menjalankan Android Auto,
+jadi prototipe ini menampilkan UI sendiri di layar mobil. Belum dites di mobil.
 
-Release builds are signed only when the key is available:
+## Kredit
 
-- locally, from `keystore.properties` (storeFile, storePassword, keyAlias, keyPassword) in the project root — gitignored;
-- in CI, from the `AABRIDGE_KEYSTORE_BASE64`, `AABRIDGE_KEYSTORE_PASSWORD`, `AABRIDGE_KEY_ALIAS`
-  and `AABRIDGE_KEY_PASSWORD` secrets.
+Berdasarkan [AA Bridge](https://github.com/alimorgaan/AA-Bridge) oleh Ali Morgan dan
+[CarAALink](https://github.com/JObersi10/CarAALink) oleh JObersi10. Sertifikat head unit Android
+Auto berasal dari aasdk, lihat [PROVENANCE.md](app/src/main/assets/aa/PROVENANCE.md).
 
-Without a key the release still builds and still proves R8 and the resource shrinker are happy, but
-it comes out unsigned and nothing is published. The mapping file (`mapping.txt`) is uploaded as an
-artifact so a reported stack trace can be read back into source lines.
+## Lisensi
 
-## Credits
+GPL-3.0, lihat [LICENSE](LICENSE).
 
-Based on [CarAALink](https://github.com/JObersi10/CarAALink) by JObersi10. The Android Auto head unit certificate comes from aasdk, see [PROVENANCE.md](app/src/main/assets/aa/PROVENANCE.md).
-
-## License
-
-GPL-3.0, see [LICENSE](LICENSE).
-
-Android Auto is a trademark of Google LLC. AA Bridge is not affiliated with Google or the makers of CarbitLink or QDLink.
+Android Auto adalah merek dagang Google LLC. Proyek ini tidak berafiliasi dengan Google, Suzuki,
+atau pembuat CarbitLink.
