@@ -192,9 +192,14 @@ object AaServiceDiscovery {
                 kotlin.math.abs(it.width * it.height - metrics.widthPixels * metrics.heightPixels)
             } ?: defaultRes
         } else {
-            defaultRes
+            // A small panel gains nothing from 1080p: a 1024x600 car got 1920x1080
+            // and Mirror ran at 7-12 fps. Downscale can still only shrink it.
+            val fit = panelFitResolution(
+                dev.caraalink.link.CarScreenInfo.width, dev.caraalink.link.CarScreenInfo.height, portrait,
+            )
+            if (fit != null && fit.width * fit.height < defaultRes.width * defaultRes.height) fit else defaultRes
         }
-        val frameRate = if (AppSettings.frameRate(context) >= 60) FPS_60 else FPS_30
+        val frameRate =if (AppSettings.frameRate(context) >= 60) FPS_60 else FPS_30
         // Same principle as Custom resolution above: a manually-set DPI is
         // still the owner's explicit choice, honoured in preview too --
         // only the *auto* case gets overridden with the phone's own density.
@@ -232,6 +237,14 @@ object AaServiceDiscovery {
             widthMargin = widthMargin, heightMargin = heightMargin,
             phoneMediaAudio = AppSettings.aaAudioRoute(context) == AppSettings.AaAudioRoute.PHONE_DIRECT,
         )
+    }
+
+    /** The smallest AA resolution of this orientation that covers the car's panel; null when the size is unknown or nothing covers it. */
+    fun panelFitResolution(carWidth: Int, carHeight: Int, portrait: Boolean): AaResolution? {
+        if (carWidth <= 0 || carHeight <= 0) return null
+        return AaResolution.values()
+            .filter { (it.height > it.width) == portrait && it.width >= carWidth && it.height >= carHeight }
+            .minByOrNull { it.width * it.height }
     }
 
     /**

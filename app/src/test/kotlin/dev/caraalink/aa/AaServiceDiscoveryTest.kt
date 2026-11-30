@@ -59,4 +59,29 @@ class AaServiceDiscoveryTest {
         assertEquals(0, widthMargin)
         assertEquals(0, heightMargin)
     }
+
+    @Test
+    fun `a 1024x600 panel (Suzuki XL7) gets 720p, not 1080p`() {
+        assertEquals(AaResolution.R1280X720, AaServiceDiscovery.panelFitResolution(1024, 600, portrait = false))
+    }
+
+    @Test
+    fun `an 800x480 panel gets 800x480`() {
+        assertEquals(AaResolution.R800X480, AaServiceDiscovery.panelFitResolution(800, 480, portrait = false))
+    }
+
+    @Test
+    fun `a 1920x720 ultrawide still needs 1080p to cover its width`() {
+        assertEquals(AaResolution.R1920X1080, AaServiceDiscovery.panelFitResolution(1920, 720, portrait = false))
+    }
+
+    @Test
+    fun `a portrait 600x1024 panel gets 720x1280`() {
+        assertEquals(AaResolution.R720X1280, AaServiceDiscovery.panelFitResolution(600, 1024, portrait = true))
+    }
+
+    @Test
+    fun `an unknown panel picks nothing`() {
+        assertEquals(null, AaServiceDiscovery.panelFitResolution(0, 0, portrait = false))
+    }
 }
