@@ -65,6 +65,7 @@ Plugging in the cable while connected wirelessly switches over without restartin
 - **"Android Auto needs a tap":** Android Auto's server stops when the phone restarts. Tap the notification, then ⋮ and Start head unit server.
 - **Stuck on "Starting…":** go to Settings → Apps → Android Auto → Force stop, then start the server again.
 - **The QDLink app opens instead:** go to Settings → Apps → QDLink → Open by default, clear it, then plug in again and choose AA Bridge.
+- **Version is hidden at the bottom of Android Auto settings:** on some phones (for example Xiaomi with on-screen buttons) the navigation buttons cover it. Turn the phone sideways, or switch to gesture navigation, then tap Version 10 times.
 - **Can't find your car:** make sure the car screen is on and showing the phone-link page, Wi-Fi is on, and the phone is close by.
 
 ## Known limits

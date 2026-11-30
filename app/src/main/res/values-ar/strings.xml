@@ -60,7 +60,7 @@
     <string name="setup_perm_body">الإشعارات تخبرك عندما يحتاج Android Auto لضغطة. الموقع لتفعيل الوضع الليلي. الميكروفون للأوامر الصوتية.</string>
     <string name="setup_perm_button">السماح</string>
     <string name="setup_dev_title">فعّل وضع المطوّر في Android Auto</string>
-    <string name="setup_dev_body">في إعدادات Android Auto، اضغط على Version (الإصدار) 10 مرات.</string>
+    <string name="setup_dev_body">في إعدادات Android Auto، مرّر إلى الأسفل واضغط على Version (الإصدار) 10 مرات. إذا كان Version مخفيًا خلف أزرار التنقل، أدر الهاتف أفقيًا أو استخدم التنقل بالإيماءات.</string>
     <string name="setup_dev_done">تم</string>
     <string name="setup_server_title">شغّل خادم Android Auto</string>
     <string name="setup_server_body">اضغط ⋮، ثم Start head unit server.</string>
