@@ -19,7 +19,7 @@ class PxcChannel(
     private val onClientInfo: (JSONObject) -> Unit,
     /** Body for the reply to a car request, or null for an empty ack. */
     private val replyBody: (cmd: Int) -> ByteArray? = { null },
-) : AdbTransport.StreamHandler {
+) : StreamHandler {
 
     private val buffers = HashMap<Int, ByteArray>()
     private val channelOf = HashMap<Int, Int>()

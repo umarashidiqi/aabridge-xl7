@@ -34,7 +34,7 @@ interface CarTransport {
  */
 class SocketTransport(
     private val logger: DiagnosticLogger,
-    private val handlerFor: (service: String) -> AdbTransport.StreamHandler?,
+    private val handlerFor: (service: String) -> StreamHandler?,
     private val onClosed: (reason: String) -> Unit,
     /**
      * Also accept the car when it reaches us from the phone's own hotspot / a
@@ -109,7 +109,7 @@ class SocketTransport(
         }
     }
 
-    private fun readLoop(stream: SocketStream, handler: AdbTransport.StreamHandler, port: Int) {
+    private fun readLoop(stream: SocketStream, handler: StreamHandler, port: Int) {
         synchronized(dispatch) { handler.onOpen(stream) }
         val buf = ByteArray(64 * 1024)
         var reads = 0

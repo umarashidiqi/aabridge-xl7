@@ -1,44 +1,27 @@
 package dev.caraalink.connection
 
 import dev.caraalink.wireless.HotspotStatus
-import dev.caraalink.wireless.NearbyDevice
-import dev.caraalink.wireless.RememberedCar
-import dev.caraalink.wireless.WaitingOn
 
-/**
- * Lifecycle state of the USB link to the head unit. Shared between the
- * foreground service, the connection-diagnostics screen, and the USB
- * sniffer — all three read/update this instead of keeping their own copy.
- */
+/** Lifecycle state of the link to the head unit, shared by the foreground service and the UI. */
 enum class ConnectionPhase {
     DISCONNECTED,
     ATTACHED,
-    SNIFFING,
     STREAMING,
     RECONNECTING,
     ERROR,
 }
 
-enum class CarLink { NONE, CABLE, WIRELESS, HOTSPOT }
+enum class CarLink { NONE, HOTSPOT }
 
-/** Wireless progress for Home; IDLE once connected or when nothing is happening. */
-enum class WirelessPhase { IDLE, SEARCHING, CONNECTING, NOT_FOUND, FAILED, RECONNECTING, WIFI_OFF, WAITING_HOTSPOT }
+/** Hotspot progress for Home; IDLE once connected or when nothing is happening. */
+enum class WirelessPhase { IDLE, NOT_FOUND, WAITING_HOTSPOT }
 
 data class ConnectionSnapshot(
     val phase: ConnectionPhase = ConnectionPhase.DISCONNECTED,
-    val accessoryManufacturer: String? = null,
-    val accessoryModel: String? = null,
-    val bytesRead: Long = 0,
-    val bytesWritten: Long = 0,
     val lastError: String? = null,
-    val reconnectAttempts: Int = 0,
     val carName: String? = null,
     val link: CarLink = CarLink.NONE,
     val wireless: WirelessPhase = WirelessPhase.IDLE,
-    /** A device with the remembered car's name but another address, offered as a one-tap choice. */
-    val suggestion: NearbyDevice? = null,
-    /** The car the wireless search is for; kept after NOT_FOUND or FAILED so Try again retries it. */
-    val target: RememberedCar? = null,
     /**
      * Our own address on the hotspot, e.g. `192.168.43.1`. Shown while waiting, because a head
      * unit that has to be pointed at an address by hand needs to know which one.
@@ -48,8 +31,6 @@ data class ConnectionSnapshot(
     val hotspotStatus: HotspotStatus = HotspotStatus.IDLE,
     /** The address that answered on our hotspot, once one has. */
     val hotspotPeer: String? = null,
-    /** Hotspot vs shared network, so the waiting screen words its instructions correctly. */
-    val waitingOn: WaitingOn = WaitingOn.NONE,
 )
 
 /**

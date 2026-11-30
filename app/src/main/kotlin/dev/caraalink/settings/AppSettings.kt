@@ -1,6 +1,5 @@
 package dev.caraalink.settings
 
-import dev.caraalink.wireless.RememberedCar
 import android.content.Context
 import androidx.preference.PreferenceManager
 
@@ -12,10 +11,7 @@ import androidx.preference.PreferenceManager
  */
 object AppSettings {
 
-    enum class ResolutionMode { AUTO, CUSTOM }
-    enum class UsbRoleOverride { AUTO, FORCE_ACCESSORY, FORCE_HOST }
     enum class AaAudioRoute { BT_PREFERRED, DEVICE_ONLY, PHONE_DIRECT }
-    enum class CarOrientation { AUTO, LANDSCAPE, PORTRAIT }
     enum class AaFillMode { FIT, FILL }
 
     private fun prefs(context: Context) =
@@ -27,57 +23,6 @@ object AppSettings {
     fun setDevModeConfirmed(context: Context, value: Boolean) = prefs(context).edit().putBoolean("dev_mode_confirmed", value).apply()
     fun carConnectedOnce(context: Context): Boolean = prefs(context).getBoolean("car_connected_once", false)
     fun setCarConnectedOnce(context: Context) = prefs(context).edit().putBoolean("car_connected_once", true).apply()
-
-    fun supportHelped(context: Context): Boolean = prefs(context).getBoolean("support_helped", false)
-    fun setSupportHelped(context: Context) = prefs(context).edit().putBoolean("support_helped", true).apply()
-    fun supported(context: Context): Boolean = prefs(context).getBoolean("support_supported", false)
-    fun setSupported(context: Context) = prefs(context).edit().putBoolean("support_supported", true).apply()
-    fun supportPopupShownAt(context: Context): Long = prefs(context).getLong("support_popup_shown_at", 0L)
-    fun setSupportPopupShownAt(context: Context, at: Long) = prefs(context).edit().putLong("support_popup_shown_at", at).apply()
-    fun supportCarPageShownAt(context: Context): Long = prefs(context).getLong("support_car_page_shown_at", 0L)
-    fun setSupportCarPageShownAt(context: Context, at: Long) = prefs(context).edit().putLong("support_car_page_shown_at", at).apply()
-
-    /** Developer tools: as if Android Auto just worked and no ask was ever shown. */
-    fun resetSupportAsks(context: Context) = prefs(context).edit()
-        .putBoolean("support_helped", true).putBoolean("support_supported", false)
-        .putLong("support_popup_shown_at", 0L).putLong("support_car_page_shown_at", 0L).apply()
-
-    fun wirelessCar(context: Context): RememberedCar? {
-        val p = prefs(context)
-        val address = p.getString("wireless_car_address", null) ?: return null
-        return RememberedCar(p.getString("wireless_car_name", null) ?: address, address)
-    }
-
-    fun setWirelessCar(context: Context, car: RememberedCar?) = prefs(context).edit()
-        .putString("wireless_car_name", car?.name).putString("wireless_car_address", car?.address).apply()
-
-    fun resolutionMode(context: Context): ResolutionMode =
-        when (prefs(context).getString("video_resolution_mode", "auto")) {
-            "custom" -> ResolutionMode.CUSTOM
-            else -> ResolutionMode.AUTO
-        }
-
-    /** Only meaningful when [resolutionMode] is CUSTOM; null falls back to AUTO behavior. */
-    fun customResolution(context: Context): Pair<Int, Int>? {
-        val w = prefs(context).getString("video_resolution_custom_width", null)?.toIntOrNull()
-        val h = prefs(context).getString("video_resolution_custom_height", null)?.toIntOrNull()
-        return if (w != null && h != null) w to h else null
-    }
-
-    /**
-     * Shape of the actual head unit panel -- picks which AA resolution set
-     * is valid. Defaults to AUTO, which goes by what the car itself reported
-     * in its `CONFIG_CAPTURE` ([dev.caraalink.link.CarScreenInfo]); the
-     * manual landscape/portrait options stay for when that hasn't happened
-     * yet (e.g. the on-phone preview before ever connecting to a car) or the
-     * car is wrong/unavailable.
-     */
-    fun carOrientation(context: Context): CarOrientation =
-        when (prefs(context).getString("car_orientation", "auto")) {
-            "landscape" -> CarOrientation.LANDSCAPE
-            "portrait" -> CarOrientation.PORTRAIT
-            else -> CarOrientation.AUTO
-        }
 
     fun frameRate(context: Context): Int =
         prefs(context).getString("video_frame_rate", "30")?.toIntOrNull() ?: 30
@@ -114,21 +59,6 @@ object AppSettings {
     fun audioStereo(context: Context): Boolean =
         prefs(context).getBoolean("audio_stereo", true)
 
-    fun autoReconnectUsb(context: Context): Boolean =
-        prefs(context).getBoolean("auto_reconnect_usb", true)
-
-    /**
-     * Debug-only and confirmed inert: the phone is the USB accessory and there is no other working
-     * role. The settings row is disabled rather than removed so an old build's stored value is
-     * still readable in a bug report.
-     */
-    fun usbRoleOverride(context: Context): UsbRoleOverride =
-        when (prefs(context).getString("usb_role_override", "auto")) {
-            "accessory" -> UsbRoleOverride.FORCE_ACCESSORY
-            "host" -> UsbRoleOverride.FORCE_HOST
-            else -> UsbRoleOverride.AUTO
-        }
-
     fun verboseLogging(context: Context): Boolean =
         prefs(context).getBoolean("debug_verbose_logging", false)
 
@@ -151,13 +81,11 @@ object AppSettings {
         prefs(context).getBoolean("aa_auto_crop", true)
 
     /**
-     * Separate from Custom resolution (which is an exact owner-typed WxH):
-     * a one-tap "send AA a smaller frame" toggle. AA's own adaptive bitrate
+     * A one-tap "send AA a smaller frame" toggle. AA's own adaptive bitrate
      * is out of our control (confirmed: no bitrate field in its
      * VideoConfiguration proto at all -- see AaServiceDiscovery docs), so
      * the one lever left for blockiness is fewer pixels per frame at the
-     * same bitrate. Only applies to the plain auto-resolution path --
-     * Custom resolution still wins outright when it's set.
+     * same bitrate.
      */
     fun videoDownscale720p(context: Context): Boolean =
         prefs(context).getBoolean("video_downscale_720p", true)

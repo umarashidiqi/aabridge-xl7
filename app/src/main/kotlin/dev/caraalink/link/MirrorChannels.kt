@@ -120,12 +120,16 @@ object ThermalPolicy {
     }
 }
 
+/** Receives one car connection's bytes; each port's channel (PXC, mirror control, mirror data) is one. */
+interface StreamHandler {
+    fun onOpen(stream: MirrorStream) {}
+    fun onData(stream: MirrorStream, data: ByteArray)
+    fun onClose(stream: MirrorStream) {}
+}
+
 /**
- * What a mirror channel needs from an ADB stream -- just enough to be
- * implemented by a fake in a pure-JVM test, instead of requiring a real
- * [AdbTransport] (and the USB accessory under it). [AdbTransport.Stream] is
- * the real, production implementation; `FakeStream` in the test sources is
- * the headless one (see MirrorChannelsTest.kt).
+ * What a channel needs from one car connection. [SocketTransport] implements it for the TCP
+ * connections the car opens over the hotspot; `FakeStream` in the test sources is the headless one.
  */
 interface MirrorStream {
     val localId: Int
@@ -187,7 +191,7 @@ class MirrorControlChannel(
      * the encoder we build always agree on one size. Identity by default.
      */
     private val clamp: (CaptureConfig) -> CaptureConfig = { it },
-) : AdbTransport.StreamHandler {
+) : StreamHandler {
 
     private val framers = HashMap<Int, ReqFramer>()
 
@@ -271,7 +275,7 @@ class MirrorControlChannel(
 class MirrorDataChannel(
     private val logger: DiagnosticLogger,
     private val host: MirrorHost,
-) : AdbTransport.StreamHandler {
+) : StreamHandler {
 
     private val framers = HashMap<Int, ReqFramer>()
 

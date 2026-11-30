@@ -84,7 +84,7 @@ private fun progress(context: Context, serverRunning: Boolean) = SetupProgress(
 )
 
 @Composable
-fun SetupScreen(onDone: () -> Unit, onOpenNearby: () -> Unit) {
+fun SetupScreen(onDone: () -> Unit) {
     val context = LocalContext.current
     var step by remember { mutableIntStateOf(progress(context, serverRunning = false).currentStep()) }
     var requested by rememberSaveable { mutableStateOf(false) }
@@ -148,7 +148,7 @@ fun SetupScreen(onDone: () -> Unit, onOpenNearby: () -> Unit) {
                     }
                 }
                 StepCard(4, step, R.string.setup_car_title, R.string.setup_car_body) {
-                    TextButton(onClick = onOpenNearby) { Text(stringResource(R.string.home_connect_wireless)) }
+                    GlowButton(stringResource(R.string.home_connect_xl7), { startHotspot(context) })
                 }
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { SendLogsLink() }
                 Spacer(Modifier.height(24.dp))

@@ -1,15 +1,12 @@
 package dev.caraalink.link
 
 import android.content.Context
-
-import android.hardware.usb.UsbAccessory
 import android.util.Log
 import dev.caraalink.aa.AndroidAutoServer
 import dev.caraalink.connection.ConnectionPhase
 import dev.caraalink.connection.ConnectionStateHolder
 
 import dev.caraalink.diagnostics.DiagnosticLogger
-import dev.caraalink.usb.UsbAccessoryConnection
 import dev.caraalink.video.CarDisplay
 import dev.caraalink.video.CarScreen
 import dev.caraalink.video.CarVideoEncoder
@@ -17,18 +14,11 @@ import org.json.JSONObject
 import java.util.ArrayDeque
 
 /**
- * One connection to the head unit: ADB transport, PXC control, mirror
- * control/data, H.264 encoder and what's on the car screen.
+ * One connection to the head unit over the phone's hotspot: the car's TCP connections, PXC
+ * control, mirror control/data, H.264 encoder and what's on the car screen.
  */
 class CarSession(
     private val context: Context,
-    private val accessory: UsbAccessory?,
-    /** Wireless sessions hand the running Android Auto session to the next car link instead of closing it. */
-    private val keepAndroidAuto: Boolean = false,
-    /** Once a month, a fresh connection shows the support page before Android Auto. */
-    private val showSupportPage: Boolean = false,
-    /** Accept the car over the phone's hotspot / a joined Wi-Fi network too, not just Wi-Fi Direct. */
-    private val allowLanPeers: Boolean = false,
     private val onEnded: (String) -> Unit,
 ) : MirrorHost {
 
@@ -61,33 +51,13 @@ class CarSession(
     private var pendingRequests = 0
     private var waitingForKey = true
 
-    fun start(): Boolean {
-        val accessory = accessory ?: return false
-        val conn = UsbAccessoryConnection.open(context, accessory) ?: run {
-            logger.log("openAccessory() returned null")
-            return false
-        }
-        logger.log("Opened accessory ${accessory.manufacturer}/${accessory.model}")
-        ConnectionStateHolder.update {
-            it.copy(phase = ConnectionPhase.ATTACHED, accessoryManufacturer = accessory.manufacturer,
-                accessoryModel = accessory.model, lastError = null)
-        }
+    /** Opens the ports the car connects to; the car shows up on its first CLIENT_INFO. */
+    fun start() {
         features.start()
-        transport = if (accessory.manufacturer == QdTransport.MANUFACTURER) {
-            QdTransport(conn, logger, this, ::onTransportClosed).also { it.start() }
-        } else {
-            AdbTransport(conn, logger, channels(), ::onTransportClosed).also { it.start() }
-        }
-        return true
+        transport = SocketTransport(logger, channels(), ::onTransportClosed, allowLan = true).also { it.start() }
     }
 
-    /** The same channels over the car's Wi-Fi Direct TCP connections; the car shows up on its first CLIENT_INFO. */
-    fun startWireless() {
-        features.start()
-        transport = SocketTransport(logger, channels(), ::onTransportClosed, allowLanPeers).also { it.start() }
-    }
-
-    private fun channels(): (String) -> AdbTransport.StreamHandler? {
+    private fun channels(): (String) -> StreamHandler? {
         val pxc = PxcChannel(logger, { info -> onClientInfo(info) }, features::replyBody).also { this.pxc = it }
         val ctrl = MirrorControlChannel(logger, this, context, clamp = { cfg -> cfg.clampedTo(streamLimits()) })
         val data = MirrorDataChannel(logger, this)
@@ -138,9 +108,8 @@ class CarSession(
         pollThread = null
         AndroidAutoServer.cancelNeedsTap(context)
         dev.caraalink.aa.AaReconnectBus.onVideoSettingsChanged = null
-        // Closing an Android Auto connection mid-handshake wedges its server ("Already connected" later).
-        // Only a probe this session owns: Car Preview's own session is somebody else's.
-        if (!keepAndroidAuto) stopOwnedProbe()
+        // Android Auto stays up between car connections: the next hotspot session takes it over, and
+        // closing it mid-handshake wedges its server ("Already connected" later).
         aaDecoder?.stop()
         aaDecoder = null
         android.os.Handler(android.os.Looper.getMainLooper()).post { features.stop() }
@@ -300,7 +269,6 @@ class CarSession(
     // off the stall threshold on each consecutive watchdog-triggered restart
     // instead of hammering it at the same fixed interval forever.
     private var watchdogRestartStreak = 0
-    private var helpedMarked = false
     private var inactiveSince = 0L
     private var statsAt = Triple(0L, 0L, 0L)
 
@@ -310,21 +278,12 @@ class CarSession(
         logger.log("stats 5s: requests=${frameRequests - req} sent=${framesSent - sent} encoded=${framesEncoded - enc} " +
             "queued=${pullQueue.size} pending=$pendingRequests | ${dev.caraalink.diagnostics.PerfStats.summary()}")
         statsAt = Triple(frameRequests, framesSent, framesEncoded)
-        // The diagnostics screen reads these; before this they were fields nothing ever wrote, so it
-        // showed a permanent 0 that looked like a measurement.
-        transport?.let { t ->
-            ConnectionStateHolder.update { it.copy(bytesRead = t.bytesRead, bytesWritten = t.bytesWritten) }
-        }
     }
 
     private val aaWatchdogTick = object : Runnable {
         override fun run() {
             logStats()
             val probe = dev.caraalink.aa.AaSessionProbe.active
-            if (!helpedMarked && display.mode == CarDisplay.Mode.AA && probe?.hasReceivedVideo == true) {
-                helpedMarked = true
-                dev.caraalink.settings.AppSettings.setSupportHelped(context)
-            }
             if (display.mode == CarDisplay.Mode.AA) {
                 if (probe == null) {
                     // Session ended on its own (AA's Exit sends SHUTDOWN_REQUEST); don't leave a frozen frame up.
@@ -483,14 +442,7 @@ class CarSession(
         // First point the car display exists; once per session, since every CONFIG_CAPTURE lands here.
         if (!autoLaunchedAa) {
             autoLaunchedAa = true
-            // Re-checked here: wireless reaches this point seconds after the user may have tapped «دعمت قبل كده».
-            if (showSupportPage && !dev.caraalink.settings.AppSettings.supported(context)) {
-                logger.log("showing the monthly support page before Android Auto")
-                dev.caraalink.settings.AppSettings.setSupportCarPageShownAt(context, System.currentTimeMillis())
-                display.showStatus(CarScreen.SUPPORT)
-            } else {
-                openAndroidAuto()
-            }
+            openAndroidAuto()
         }
     }
 
@@ -644,7 +596,7 @@ class CarSession(
 
         /** Automatic reopens (restarts, retries, polls) must not undo an unplug or a deliberate exit. */
         internal fun mayAutoOpenAa(released: Boolean, screen: CarScreen): Boolean =
-            !released && screen != CarScreen.CLOSED && screen != CarScreen.SUPPORT
+            !released && screen != CarScreen.CLOSED
 
         /** A still screen is fine while Android Auto answers pings; its clock still redraws every minute. */
         internal fun aaStalled(silentMs: Long, videoStaleMs: Long, silentLimitMs: Long): Boolean =

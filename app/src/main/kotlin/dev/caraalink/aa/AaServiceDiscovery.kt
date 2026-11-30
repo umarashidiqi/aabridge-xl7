@@ -147,47 +147,16 @@ object AaServiceDiscovery {
      * makes the preview look like a normal-sized app on it.
      */
     fun configFromSettings(context: Context, preview: Boolean = false): Config {
-        // Car orientation/resolution settings (and CarScreenInfo, which only
-        // ever reflects the last REAL car connected) describe the car's own
-        // panel, not whatever phone happens to be running the preview --
-        // using them here produced a landscape 1920x1080 feed on a portrait
-        // phone screen, confirmed from a real log. Preview always matches
-        // the phone's own current screen shape and size instead.
-        // A Custom resolution is still the owner's explicit choice -- preview
-        // should honour it like the real car does, not silently override it
-        // with phone-matched auto-sizing. Preview only takes over orientation
-        // and sizing when the owner hasn't set a specific custom target.
-        val isCustom = AppSettings.resolutionMode(context) == AppSettings.ResolutionMode.CUSTOM
-        val customWh = if (isCustom) AppSettings.customResolution(context) else null
+        // The XL7's panel is landscape. Preview (none in this build) would match the phone instead.
         val metrics = context.resources.displayMetrics
-        val portrait = if (preview && customWh == null) {
-            metrics.heightPixels >= metrics.widthPixels
-        } else if (customWh != null) {
-            customWh.second > customWh.first
-        } else {
-            when (AppSettings.carOrientation(context)) {
-                AppSettings.CarOrientation.PORTRAIT -> true
-                AppSettings.CarOrientation.LANDSCAPE -> false
-                // AUTO: go by what the car itself reported; unknown (no car
-                // connected yet) falls back to landscape, the overwhelmingly
-                // common case.
-                AppSettings.CarOrientation.AUTO -> dev.caraalink.link.CarScreenInfo.isPortrait ?: false
-            }
-        }
+        val portrait = preview && metrics.heightPixels >= metrics.widthPixels
         val candidates = AaResolution.values().filter { (it.height > it.width) == portrait }
-        // "Downscale resolution" (Settings > Video), separate from Custom
-        // resolution -- Custom is an exact owner-typed WxH; this is a
-        // simpler one-tap "send AA 720p instead of 1080p" for when AA's own
-        // adaptive bitrate is making 1080p blocky. Only changes what the
-        // *default* (non-custom) path resolves to -- Custom resolution
-        // still wins outright below when it's set.
+        // "Downscale to 720p" (Settings > Android Auto): fewer pixels per frame at the bitrate AA
+        // picks for itself, for when 1080p comes out blocky.
         val defaultRes = if (AppSettings.videoDownscale720p(context)) {
             if (portrait) AaResolution.R720X1280 else AaResolution.R1280X720
         } else if (portrait) AaResolution.R1080X1920 else AaResolution.R1920X1080
-        val resolution = if (customWh != null) {
-            val (w, h) = customWh
-            candidates.minByOrNull { kotlin.math.abs(it.width * it.height - w * h) } ?: defaultRes
-        } else if (preview) {
+        val resolution = if (preview) {
             candidates.minByOrNull {
                 kotlin.math.abs(it.width * it.height - metrics.widthPixels * metrics.heightPixels)
             } ?: defaultRes
