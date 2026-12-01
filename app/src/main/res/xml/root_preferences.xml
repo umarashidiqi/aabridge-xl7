@@ -13,17 +13,6 @@
             android:title="Bitrate video (kbps)"
             android:inputType="number"
             android:defaultValue="6000" />
-        <SwitchPreferenceCompat
-            android:key="video_dpi_auto"
-            android:title="DPI otomatis"
-            android:summary="Ukuran tampilan Android Auto disesuaikan dengan resolusi"
-            android:defaultValue="true" />
-        <EditTextPreference
-            android:key="video_dpi_manual"
-            android:title="DPI manual"
-            android:summary="Hanya dipakai jika DPI otomatis mati. Lebih besar = tampilan lebih kecil."
-            android:inputType="number"
-            android:defaultValue="160" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="Android Auto">

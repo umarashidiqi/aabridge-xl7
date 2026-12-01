@@ -1,0 +1,44 @@
+package dev.caraalink.aa
+
+import dev.caraalink.aa.AaLook.Theme
+import dev.caraalink.aa.AaLook.UiSize
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AaLookTest {
+
+    @Test fun normalSizeKeepsTheBaseDensity() = assertEquals(213, AaLook.uiSizeDpi(AaLook.baseDpi(1280, 720), UiSize.NORMAL))
+
+    @Test fun largerSizesDeclareLessDensity() {
+        val base = AaLook.baseDpi(1280, 720)
+        assertTrue(AaLook.uiSizeDpi(base, UiSize.LARGE) < AaLook.uiSizeDpi(base, UiSize.NORMAL))
+        assertTrue(AaLook.uiSizeDpi(base, UiSize.XLARGE) < AaLook.uiSizeDpi(base, UiSize.LARGE))
+        assertTrue(AaLook.uiSizeDpi(base, UiSize.SMALL) > AaLook.uiSizeDpi(base, UiSize.NORMAL))
+    }
+
+    @Test fun densityStaysInAndroidAutosRange() {
+        assertEquals(120, AaLook.uiSizeDpi(100, UiSize.XLARGE))
+        assertEquals(320, AaLook.uiSizeDpi(400, UiSize.SMALL))
+    }
+
+    @Test fun themes() {
+        assertEquals(true, AaLook.nightFor(Theme.SUN, sunNight = true, phoneNight = false))
+        assertNull(AaLook.nightFor(Theme.SUN, sunNight = null, phoneNight = true))
+        assertEquals(true, AaLook.nightFor(Theme.PHONE, sunNight = false, phoneNight = true))
+        assertEquals(false, AaLook.nightFor(Theme.DAY, sunNight = true, phoneNight = true))
+        assertEquals(true, AaLook.nightFor(Theme.NIGHT, sunNight = false, phoneNight = false))
+    }
+
+    @Test fun unknownKeysFallBackToDefaults() {
+        assertEquals(UiSize.NORMAL, AaLook.uiSize(null))
+        assertEquals(Theme.SUN, AaLook.theme("weird"))
+    }
+
+    @Test fun names() {
+        assertEquals("Suzuki XL7", AaLook.cleanName("   ", "Suzuki XL7"))
+        assertEquals("Mobil Ayah", AaLook.cleanName("  Mobil Ayah ", "x"))
+        assertEquals(AaLook.NAME_MAX, AaLook.cleanName("a".repeat(40), "x").length)
+    }
+}

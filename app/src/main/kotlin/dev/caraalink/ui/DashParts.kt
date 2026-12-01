@@ -153,7 +153,12 @@ fun AmberButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 
 /** Two-way choice in one pill, e.g. Android Auto | Layar HP; [selected] is 0 or 1. */
 @Composable
-fun ModeToggle(left: String, right: String, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun ModeToggle(left: String, right: String, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) =
+    ChoiceRow(listOf(left, right), selected, onSelect, modifier)
+
+/** A few choices in one pill; [selected] is the index that is on. */
+@Composable
+fun ChoiceRow(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
@@ -162,7 +167,7 @@ fun ModeToggle(left: String, right: String, selected: Int, onSelect: (Int) -> Un
             .border(BorderStroke(1.dp, Dash.Teal.copy(alpha = 0.35f)), RoundedCornerShape(16.dp))
             .padding(4.dp),
     ) {
-        listOf(left, right).forEachIndexed { i, label ->
+        options.forEachIndexed { i, label ->
             val on = i == selected
             Box(
                 Modifier
@@ -176,8 +181,10 @@ fun ModeToggle(left: String, right: String, selected: Int, onSelect: (Int) -> Un
                 Text(
                     label,
                     color = if (on) Dash.Teal else Dash.Muted,
-                    fontSize = 14.sp,
+                    fontSize = if (options.size > 2) 12.sp else 14.sp,
                     fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
                 )
             }
         }

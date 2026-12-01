@@ -53,6 +53,15 @@ Saat pertama kali tersambung, Android Auto meminta persetujuan di HP. Buka kunci
 Android Auto muncul sendiri di layar mobil. Aplikasi boleh ditutup setelah itu; koneksi tetap
 berjalan di notifikasi.
 
+## Tampilan Android Auto
+
+Di **Pengaturan → Tampilan Android Auto**:
+- **Ukuran tampilan**: Kecil sampai Sangat besar, untuk ikon dan teks di layar XL7.
+- **Tema**: Otomatis mengikuti matahari, Ikuti HP, Siang atau Malam.
+- **Nama di Android Auto**: nama head unit, bawaannya "Suzuki XL7".
+- **Aplikasi dan wallpaper**: diatur di pengaturan Android Auto di HP (Display → Customise launcher /
+  Wallpaper). Ada tombol pintas ke sana.
+
 ## Mode Layar HP
 
 Di Beranda, pilih **Android Auto** atau **Layar HP**.

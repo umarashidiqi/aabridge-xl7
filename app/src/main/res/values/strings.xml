@@ -57,6 +57,27 @@
     <string name="tile_server">Server</string>
     <string name="tile_hotspot">Hotspot</string>
     <string name="tile_car">Mobil</string>
+    <!-- Tampilan Android Auto -->
+    <string name="look_title">Tampilan Android Auto</string>
+    <string name="look_row_hint">Ukuran, tema, nama, aplikasi dan wallpaper</string>
+    <string name="look_reconnecting">Menyambung ulang Android Auto…</string>
+    <string name="look_size">Ukuran tampilan</string>
+    <string name="look_size_hint">Besar ikon dan teks Android Auto di layar XL7. Android Auto tersambung ulang sebentar.</string>
+    <string name="look_size_small">Kecil</string>
+    <string name="look_size_normal">Sedang</string>
+    <string name="look_size_large">Besar</string>
+    <string name="look_size_xlarge">Sangat besar</string>
+    <string name="look_theme">Tema</string>
+    <string name="look_theme_hint">Otomatis mengikuti matahari di lokasi Anda. Berubah dalam beberapa detik.</string>
+    <string name="look_theme_sun">Otomatis</string>
+    <string name="look_theme_phone">Ikuti HP</string>
+    <string name="look_theme_day">Siang</string>
+    <string name="look_theme_night">Malam</string>
+    <string name="look_name">Nama di Android Auto</string>
+    <string name="look_name_hint">Nama head unit yang ditampilkan Android Auto. Berlaku saat tersambung ulang.</string>
+    <string name="look_apps">Aplikasi dan wallpaper</string>
+    <string name="look_apps_hint">Diatur di pengaturan Android Auto di HP, lalu tampil di XL7 saat tersambung berikutnya. Pilih urutan aplikasi dan sembunyikan yang tidak dipakai di Customise launcher.</string>
+    <string name="look_open_aa">Buka pengaturan Android Auto</string>
     <string name="mode_aa">Android Auto</string>
     <string name="mode_phone">Layar HP</string>
     <string name="phone_screen_on_body">Layar HP tampil di mobil. Miringkan HP untuk video layar penuh.</string>

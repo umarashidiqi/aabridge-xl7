@@ -13,9 +13,21 @@ import kotlin.math.sin
 /** Day/night for AA's night-mode sensor, from the sun's position at the phone's last known location. */
 object NightMode {
 
-    /** Null when there's no location, so nothing is sent and AA keeps its own default. */
-    fun current(context: Context): Boolean? =
-        lastLocation(context)?.let { isNight(it.latitude, it.longitude, System.currentTimeMillis()) }
+    /**
+     * The theme chosen under Tampilan Android Auto. For the sun, null when there's no location, so
+     * nothing is sent and AA keeps its own default.
+     */
+    fun current(context: Context): Boolean? {
+        val theme = dev.caraalink.settings.AppSettings.aaTheme(context)
+        val sun = if (theme == AaLook.Theme.SUN) {
+            lastLocation(context)?.let { isNight(it.latitude, it.longitude, System.currentTimeMillis()) }
+        } else {
+            null
+        }
+        val phoneNight = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        return AaLook.nightFor(theme, sun, phoneNight)
+    }
 
     private fun lastLocation(context: Context): Location? {
         if (context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {

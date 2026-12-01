@@ -92,4 +92,10 @@ class AaServiceDiscoveryTest {
         assertEquals(true, dhu.contains("Desktop Head Unit"))
         assertEquals(false, plain.contains("Desktop Head Unit"))
     }
+
+    @Test
+    fun `the chosen name is what Android Auto is told`() {
+        val sdr = String(AaServiceDiscovery.build(AaServiceDiscovery.Config(displayName = "Mobil Ayah")), Charsets.UTF_8)
+        assertEquals(true, sdr.contains("Mobil Ayah"))
+    }
 }

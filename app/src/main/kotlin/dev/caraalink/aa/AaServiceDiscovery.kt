@@ -182,7 +182,7 @@ object AaServiceDiscovery {
         // Same principle as Custom resolution above: a manually-set DPI is
         // still the owner's explicit choice, honoured in preview too --
         // only the *auto* case gets overridden with the phone's own density.
-        val density = if (preview && AppSettings.videoDpiAuto(context)) {
+        val density = if (preview) {
             context.resources.displayMetrics.densityDpi
         } else {
             AppSettings.videoDpi(context, resolution.width, resolution.height)
@@ -216,6 +216,7 @@ object AaServiceDiscovery {
             widthMargin = widthMargin, heightMargin = heightMargin,
             phoneMediaAudio = AppSettings.aaAudioRoute(context) == AppSettings.AaAudioRoute.PHONE_DIRECT,
             devHeadUnit = AppSettings.devHeadUnitIdentity(context),
+            displayName = AppSettings.aaDisplayName(context),
         )
     }
 

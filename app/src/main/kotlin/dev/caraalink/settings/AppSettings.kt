@@ -2,6 +2,7 @@ package dev.caraalink.settings
 
 import android.content.Context
 import androidx.preference.PreferenceManager
+import dev.caraalink.aa.AaLook
 
 /**
  * Typed reads over the preferences declared in res/xml/root_preferences.xml.
@@ -32,26 +33,20 @@ object AppSettings {
     fun videoBitrateKbps(context: Context): Int =
         prefs(context).getString("video_bitrate_kbps", "6000")?.toIntOrNull() ?: 6000
 
-    /**
-     * Auto-detect replicates the exact formula CarDisplay.attach() already
-     * uses for the car's own virtual display -- scaled off the video's own
-     * [width]x[height], not the phone's screen density (that sized the car
-     * home screen correctly; the phone's own density has nothing to do with
-     * how big things render on the car's panel). Manual is a straight AA
-     * `density` value.
-     */
-    fun videoDpi(context: Context, width: Int, height: Int): Int {
-        if (videoDpiAuto(context)) {
-            return (minOf(width, height) / 720f * 213).toInt().coerceIn(120, 320)
-        }
-        return manualVideoDpi(context)
-    }
+    /** Density for a [width]x[height] video at the chosen UI size (Tampilan Android Auto). */
+    fun videoDpi(context: Context, width: Int, height: Int): Int =
+        AaLook.uiSizeDpi(AaLook.baseDpi(width, height), aaUiSize(context))
 
-    /** True if the auto-DPI formula is in use; false means a manual value was set. */
-    fun videoDpiAuto(context: Context): Boolean = prefs(context).getBoolean("video_dpi_auto", true)
+    fun aaUiSize(context: Context): AaLook.UiSize = AaLook.uiSize(prefs(context).getString("aa_ui_size", null))
+    fun setAaUiSize(context: Context, size: AaLook.UiSize) = prefs(context).edit().putString("aa_ui_size", size.key).apply()
 
-    fun manualVideoDpi(context: Context): Int =
-        prefs(context).getString("video_dpi_manual", "160")?.toIntOrNull() ?: 160
+    fun aaTheme(context: Context): AaLook.Theme = AaLook.theme(prefs(context).getString("aa_theme", null))
+    fun setAaTheme(context: Context, theme: AaLook.Theme) = prefs(context).edit().putString("aa_theme", theme.key).apply()
+
+    /** The name Android Auto shows for this head unit. */
+    fun aaDisplayName(context: Context): String =
+        AaLook.cleanName(prefs(context).getString("aa_display_name", null), context.getString(dev.caraalink.R.string.car_model))
+    fun setAaDisplayName(context: Context, name: String) = prefs(context).edit().putString("aa_display_name", name).apply()
 
     /** Inert: the AA audio channel negotiates 48 kHz stereo AAC itself; kept for old bug reports. */
     fun audioSampleRateHz(context: Context): Int =

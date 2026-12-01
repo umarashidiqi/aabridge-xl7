@@ -24,3 +24,10 @@ Android Auto menjalankan aplikasi layar penuh seperti Fermata Auto.
 - Bawaan mati. Setelah dinyalakan, Android Auto menyambung ulang dan bisa meminta izin mobil baru.
 - Bergantung pada pengaturan server Google, jadi bisa berhenti berfungsi tanpa update apa pun.
   Mode Layar HP tetap jalan pasti.
+
+## Baru: Tampilan Android Auto
+Pengaturan → **Tampilan Android Auto**:
+- **Ukuran tampilan**: Kecil, Sedang, Besar, Sangat besar. Menggantikan pengaturan DPI manual.
+- **Tema**: Otomatis (matahari), Ikuti HP, Siang, Malam. Berubah dalam beberapa detik.
+- **Nama di Android Auto**: bawaannya "Suzuki XL7".
+- **Aplikasi dan wallpaper**: tombol pintas ke pengaturan Android Auto, dengan petunjuk menunya.

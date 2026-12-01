@@ -13,13 +13,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.caraalink.settings.AppSettings
 import dev.caraalink.ui.AboutScreen
+import dev.caraalink.ui.CustomizeScreen
 import dev.caraalink.ui.HelpScreen
 import dev.caraalink.ui.HomeScreen
 import dev.caraalink.ui.SettingsScreen
 import dev.caraalink.ui.SetupScreen
 import dev.caraalink.ui.theme.AaBridgeTheme
 
-enum class Screen { SETUP, HOME, SETTINGS, HELP, ABOUT }
+enum class Screen { SETUP, HOME, SETTINGS, HELP, ABOUT, CUSTOMIZE }
 
 /** The phone app: one Compose activity. */
 class MainActivity : ComponentActivity() {
@@ -57,7 +58,7 @@ class MainActivity : ComponentActivity() {
                 var screen by rememberSaveable { mutableStateOf(firstScreen) }
                 var fromSettings by rememberSaveable { mutableStateOf(false) }
                 val back = {
-                    screen = if (fromSettings && (screen == Screen.HELP || screen == Screen.ABOUT)) Screen.SETTINGS else Screen.HOME
+                    screen = if (fromSettings && (screen == Screen.HELP || screen == Screen.ABOUT || screen == Screen.CUSTOMIZE)) Screen.SETTINGS else Screen.HOME
                     if (screen == Screen.HOME) fromSettings = false
                 }
                 // The notification lands on Home whatever screen was open.
@@ -74,7 +75,9 @@ class MainActivity : ComponentActivity() {
                         onBack = back,
                         onHelp = { fromSettings = true; screen = Screen.HELP },
                         onAbout = { fromSettings = true; screen = Screen.ABOUT },
+                        onCustomize = { fromSettings = true; screen = Screen.CUSTOMIZE },
                     )
+                    Screen.CUSTOMIZE -> CustomizeScreen(onBack = back)
                     Screen.HELP -> HelpScreen(onBack = back, onRunSetup = { fromSettings = false; screen = Screen.SETUP })
                     Screen.ABOUT -> AboutScreen(onBack = back)
                 }
