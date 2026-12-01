@@ -95,7 +95,7 @@ Kalau keduanya tidak berhasil, pakai mode Layar HP.
 
 ## Donasi
 
-Setelah dibuka 4 kali, aplikasi meminta dukungan lewat [Saweria](https://saweria.co/umardev).
+Setelah dibuka 10 kali, aplikasi meminta dukungan lewat [Saweria](https://saweria.co/umardev).
 Tulis **kode HP** yang ditampilkan aplikasi di pesan donasi (minimal Rp 10.000); aplikasi terbuka
 sendiri dalam beberapa detik dan berlaku selamanya di HP itu. Sesi di mobil tidak pernah diputus.
 Kode HP juga ada di Pengaturan → Tentang. Cara kerjanya ada di

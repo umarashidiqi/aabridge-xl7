@@ -25,7 +25,7 @@ import java.util.Base64
  */
 object Donation {
 
-    const val FREE_OPENS = 4
+    const val FREE_OPENS = 10
     const val SAWERIA_URL = "https://saweria.co/umardev"
 
     private const val KEY_OPENS = "donation_opens"

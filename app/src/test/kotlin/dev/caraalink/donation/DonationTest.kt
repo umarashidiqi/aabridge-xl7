@@ -12,9 +12,10 @@ import java.util.Base64
 class DonationTest {
 
     @Test
-    fun theFirstFourOpensAreFreeAndTheFifthAsks() {
-        for (opens in 1..4) assertFalse(Donation.mustDonate(enabled = true, opens = opens, unlocked = false, carConnected = false))
-        assertTrue(Donation.mustDonate(enabled = true, opens = 5, unlocked = false, carConnected = false))
+    fun theFreeOpensAreFreeAndTheNextOneAsks() {
+        for (opens in 1..Donation.FREE_OPENS) assertFalse(Donation.mustDonate(enabled = true, opens = opens, unlocked = false, carConnected = false))
+        assertEquals(10, Donation.FREE_OPENS)
+        assertTrue(Donation.mustDonate(enabled = true, opens = 11, unlocked = false, carConnected = false))
     }
 
     @Test
