@@ -14,7 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.ui.text.style.TextAlign
+import kotlin.math.roundToInt
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,6 +71,18 @@ fun CustomizeScreen(onBack: () -> Unit) {
                 },
             )
         }
+        Section(R.string.look_driver, R.string.look_driver_hint) {
+            var right by remember { mutableStateOf(AppSettings.aaDriverRight(context)) }
+            ChoiceRow(
+                listOf(stringResource(R.string.look_driver_left), stringResource(R.string.look_driver_right)),
+                selected = if (right) 1 else 0,
+                onSelect = { i ->
+                    right = i == 1
+                    AppSettings.setAaDriverRight(context, right)
+                    reconnect()
+                },
+            )
+        }
         Section(R.string.look_theme, R.string.look_theme_hint) {
             var theme by remember { mutableStateOf(AppSettings.aaTheme(context)) }
             val themes = AaLook.Theme.entries
@@ -78,6 +95,24 @@ fun CustomizeScreen(onBack: () -> Unit) {
                     AppSettings.setAaTheme(context, theme)
                 },
             )
+        }
+        Section(R.string.look_color, R.string.look_color_hint) {
+            var color by remember { mutableStateOf(AppSettings.carColor(context)) }
+            // Saved and pushed to the car on every step, so the change shows while the slider moves.
+            val update = { c: AaLook.Color ->
+                color = c
+                AppSettings.setCarColor(context, c)
+                AaReconnectBus.onCarColorChanged?.invoke()
+            }
+            ColorSlider(R.string.look_color_brightness, color.brightness, -50..50) { update(color.copy(brightness = it)) }
+            ColorSlider(R.string.look_color_contrast, color.contrast, 50..150) { update(color.copy(contrast = it)) }
+            ColorSlider(R.string.look_color_red, color.red, 50..150) { update(color.copy(red = it)) }
+            ColorSlider(R.string.look_color_green, color.green, 50..150) { update(color.copy(green = it)) }
+            ColorSlider(R.string.look_color_blue, color.blue, 50..150) { update(color.copy(blue = it)) }
+            if (!color.isNeutral) {
+                Spacer(Modifier.height(6.dp))
+                DashLink(stringResource(R.string.look_color_reset)) { update(AaLook.Color()) }
+            }
         }
         Section(R.string.look_name, R.string.look_name_hint) {
             var name by remember { mutableStateOf(AppSettings.aaDisplayName(context)) }
@@ -137,6 +172,22 @@ private fun Section(title: Int, hint: Int, content: @Composable ColumnScope.() -
         Text(stringResource(hint), color = Dash.Muted, fontSize = 13.sp)
         Spacer(Modifier.height(12.dp))
         content()
+    }
+}
+
+/** One labelled slider over whole steps; the label shows the value so a setting can be noted down. */
+@Composable
+private fun ColorSlider(label: Int, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(label), color = Dash.Text, fontSize = 13.sp, modifier = Modifier.width(84.dp))
+        Slider(
+            value = value.toFloat(),
+            onValueChange = { v -> v.roundToInt().let { if (it != value) onChange(it) } },
+            valueRange = range.first.toFloat()..range.last.toFloat(),
+            colors = SliderDefaults.colors(thumbColor = Dash.Teal, activeTrackColor = Dash.Teal),
+            modifier = Modifier.weight(1f),
+        )
+        Text(value.toString(), color = Dash.Muted, fontSize = 12.sp, modifier = Modifier.width(36.dp), textAlign = TextAlign.End)
     }
 }
 

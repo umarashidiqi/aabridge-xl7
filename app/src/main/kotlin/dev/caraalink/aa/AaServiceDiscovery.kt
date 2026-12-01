@@ -80,6 +80,7 @@ object AaServiceDiscovery {
 
     /** `DriverPosition` */
     const val DRIVER_POSITION_LEFT = 0
+    const val DRIVER_POSITION_RIGHT = 1
 
     /** `SensorType` (sensorsource/message/SensorType.proto) */
     const val SENSOR_LOCATION = 1
@@ -217,6 +218,7 @@ object AaServiceDiscovery {
             phoneMediaAudio = AppSettings.aaAudioRoute(context) == AppSettings.AaAudioRoute.PHONE_DIRECT,
             devHeadUnit = AppSettings.devHeadUnitIdentity(context),
             displayName = AppSettings.aaDisplayName(context),
+            driverPosition = if (AppSettings.aaDriverRight(context)) DRIVER_POSITION_RIGHT else DRIVER_POSITION_LEFT,
         )
     }
 

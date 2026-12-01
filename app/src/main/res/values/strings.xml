@@ -76,7 +76,7 @@
 
     <!-- Tampilan Android Auto -->
     <string name="look_title">Tampilan Android Auto</string>
-    <string name="look_row_hint">Ukuran, tema, nama, aplikasi dan wallpaper</string>
+    <string name="look_row_hint">Ukuran, setir, tema, warna, nama, aplikasi dan wallpaper</string>
     <string name="look_reconnecting">Menyambung ulang Android Auto…</string>
     <string name="look_size">Ukuran tampilan</string>
     <string name="look_size_hint">Besar ikon dan teks Android Auto di layar XL7. Android Auto tersambung ulang sebentar.</string>
@@ -90,6 +90,18 @@
     <string name="look_theme_phone">Ikuti HP</string>
     <string name="look_theme_day">Siang</string>
     <string name="look_theme_night">Malam</string>
+    <string name="look_driver">Posisi setir</string>
+    <string name="look_driver_hint">Dock dan tombol Android Auto pindah ke sisi pengemudi. XL7 Indonesia setir kanan.</string>
+    <string name="look_driver_left">Kiri</string>
+    <string name="look_driver_right">Kanan</string>
+    <string name="look_color">Warna layar</string>
+    <string name="look_color_hint">Koreksi panel XL7 yang pucat atau warnanya terlalu dingin/hangat. Langsung terlihat di mobil saat digeser. Tidak berlaku di mode Layar HP.</string>
+    <string name="look_color_brightness">Kecerahan</string>
+    <string name="look_color_contrast">Kontras</string>
+    <string name="look_color_red">Merah</string>
+    <string name="look_color_green">Hijau</string>
+    <string name="look_color_blue">Biru</string>
+    <string name="look_color_reset">Kembalikan ke awal</string>
     <string name="look_name">Nama di Android Auto</string>
     <string name="look_name_hint">Nama head unit yang ditampilkan Android Auto. Berlaku saat tersambung ulang.</string>
     <string name="look_apps">Aplikasi dan wallpaper</string>

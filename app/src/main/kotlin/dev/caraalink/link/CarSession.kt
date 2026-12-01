@@ -54,6 +54,7 @@ class CarSession(
 
     /** Opens the ports the car connects to; the car shows up on its first CLIENT_INFO. */
     fun start() {
+        dev.caraalink.aa.AaReconnectBus.onCarColorChanged = { display.refreshColor() }
         features.start()
         transport = SocketTransport(logger, channels(), ::onTransportClosed, allowLan = true).also { it.start() }
     }
@@ -109,6 +110,7 @@ class CarSession(
         pollThread = null
         AndroidAutoServer.cancelNeedsTap(context)
         dev.caraalink.aa.AaReconnectBus.onVideoSettingsChanged = null
+        dev.caraalink.aa.AaReconnectBus.onCarColorChanged = null
         // Android Auto stays up between car connections: the next hotspot session takes it over, and
         // closing it mid-handshake wedges its server ("Already connected" later).
         aaDecoder?.stop()

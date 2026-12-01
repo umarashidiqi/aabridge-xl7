@@ -43,6 +43,22 @@ object AppSettings {
     fun aaTheme(context: Context): AaLook.Theme = AaLook.theme(prefs(context).getString("aa_theme", null))
     fun setAaTheme(context: Context, theme: AaLook.Theme) = prefs(context).edit().putString("aa_theme", theme.key).apply()
 
+    /** The Suzuki XL7 sold in Indonesia is right-hand drive, so right is the default. */
+    fun aaDriverRight(context: Context): Boolean = prefs(context).getString("aa_driver_side", "right") != "left"
+    fun setAaDriverRight(context: Context, right: Boolean) =
+        prefs(context).edit().putString("aa_driver_side", if (right) "right" else "left").apply()
+
+    fun carColor(context: Context): AaLook.Color = prefs(context).let {
+        AaLook.Color(
+            it.getInt("car_color_brightness", 0), it.getInt("car_color_contrast", 100),
+            it.getInt("car_color_red", 100), it.getInt("car_color_green", 100), it.getInt("car_color_blue", 100),
+        )
+    }
+    fun setCarColor(context: Context, c: AaLook.Color) = prefs(context).edit()
+        .putInt("car_color_brightness", c.brightness).putInt("car_color_contrast", c.contrast)
+        .putInt("car_color_red", c.red).putInt("car_color_green", c.green).putInt("car_color_blue", c.blue)
+        .apply()
+
     /** The name Android Auto shows for this head unit. */
     fun aaDisplayName(context: Context): String =
         AaLook.cleanName(prefs(context).getString("aa_display_name", null), context.getString(dev.caraalink.R.string.car_model))

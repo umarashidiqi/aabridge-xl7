@@ -157,7 +157,7 @@ class CarDisplay(
                     mode = Mode.STATUS
                     CarStatusPresentation(context, display, screen, onOpenAa)
                 }
-            }.also { it.show() }
+            }.also { it.show(); applyColor(it) }
         } catch (e: WindowManager.InvalidDisplayException) {
             logger.log("presentation failed: $e")
             null
@@ -173,6 +173,26 @@ class CarDisplay(
             onTouch = { pointers, actionIndex, action -> aaOnTouch?.invoke(pointers, actionIndex, action) },
         )
     }
+
+    /**
+     * The panel's colour correction (Tampilan Android Auto), as a hardware layer over everything
+     * the car is shown, Android Auto's video included. The phone screen mode bypasses it.
+     */
+    private fun applyColor(p: Presentation?) {
+        val view = p?.window?.decorView ?: return
+        val matrix = dev.caraalink.aa.AaLook.colorMatrix(dev.caraalink.settings.AppSettings.carColor(context))
+        if (matrix == null) {
+            view.setLayerType(android.view.View.LAYER_TYPE_NONE, null)
+        } else {
+            val paint = android.graphics.Paint().apply {
+                colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix(matrix))
+            }
+            view.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, paint)
+        }
+    }
+
+    /** Re-reads the colour setting, so a slider on the phone shows on the car as it moves. */
+    fun refreshColor() = main.post { applyColor(presentation) }
 
     /** Car touch in car-display pixels, delivered to whatever is on screen. */
     fun touch(action: Int, x: Float, y: Float) = main.post {

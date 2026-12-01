@@ -41,4 +41,28 @@ class AaLookTest {
         assertEquals("Mobil Ayah", AaLook.cleanName("  Mobil Ayah ", "x"))
         assertEquals(AaLook.NAME_MAX, AaLook.cleanName("a".repeat(40), "x").length)
     }
+
+    @Test fun anUntouchedPanelNeedsNoColourLayer() = assertNull(AaLook.colorMatrix(AaLook.Color()))
+
+    @Test fun brightnessLiftsEveryChannelEqually() {
+        val m = AaLook.colorMatrix(AaLook.Color(brightness = 20))!!
+        assertEquals(1f, m[0], 0.001f)
+        assertEquals(51f, m[4], 0.001f)
+        assertEquals(51f, m[9], 0.001f)
+        assertEquals(51f, m[14], 0.001f)
+        assertEquals(1f, m[18], 0.001f)
+    }
+
+    @Test fun contrastPivotsOnMidGreySoGreyStaysGrey() {
+        val m = AaLook.colorMatrix(AaLook.Color(contrast = 130))!!
+        assertEquals(128f, 128f * m[0] + m[4], 0.01f)
+        assertTrue(255f * m[0] + m[4] > 255f)
+    }
+
+    @Test fun aChannelGainOnlyTouchesItsOwnChannel() {
+        val m = AaLook.colorMatrix(AaLook.Color(blue = 80))!!
+        assertEquals(1f, m[0], 0.001f)
+        assertEquals(1f, m[6], 0.001f)
+        assertEquals(0.8f, m[12], 0.001f)
+    }
 }

@@ -13,4 +13,8 @@ package dev.caraalink.aa
 object AaReconnectBus {
     @Volatile
     var onVideoSettingsChanged: (() -> Unit)? = null
+
+    /** Set while a car is connected: the colour correction changed, redraw with it. No reconnect. */
+    @Volatile
+    var onCarColorChanged: (() -> Unit)? = null
 }

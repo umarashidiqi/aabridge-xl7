@@ -36,6 +36,38 @@ object AaLook {
     fun uiSize(key: String?): UiSize = UiSize.entries.firstOrNull { it.key == key } ?: UiSize.NORMAL
     fun theme(key: String?): Theme = Theme.entries.firstOrNull { it.key == key } ?: Theme.SUN
 
+    /** Software colour correction for a washed-out or tinted car panel, LIVI-style. */
+    data class Color(
+        /** -50..50, added to every channel. */
+        val brightness: Int = 0,
+        /** 50..150 percent, around mid-grey. */
+        val contrast: Int = 100,
+        /** 50..150 percent per channel. */
+        val red: Int = 100,
+        val green: Int = 100,
+        val blue: Int = 100,
+    ) {
+        val isNeutral get() = this == Color()
+    }
+
+    /**
+     * The 4x5 [android.graphics.ColorMatrix] for [c]: contrast around mid-grey plus brightness,
+     * then each channel's gain. Null when neutral, so an untouched panel costs nothing.
+     */
+    fun colorMatrix(c: Color): FloatArray? {
+        if (c.isNeutral) return null
+        val k = c.contrast / 100f
+        val offset = 128f * (1 - k) + c.brightness * 2.55f
+        val m = FloatArray(20)
+        listOf(c.red, c.green, c.blue).forEachIndexed { row, gainPct ->
+            val g = gainPct / 100f
+            m[row * 5 + row] = k * g
+            m[row * 5 + 4] = offset * g
+        }
+        m[18] = 1f // alpha untouched
+        return m
+    }
+
     const val NAME_MAX = 24
     fun cleanName(raw: String?, fallback: String): String = raw?.trim()?.take(NAME_MAX)?.ifBlank { null } ?: fallback
 }

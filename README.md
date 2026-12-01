@@ -57,7 +57,9 @@ berjalan di notifikasi.
 
 Di **Pengaturan → Tampilan Android Auto**:
 - **Ukuran tampilan**: Kecil sampai Sangat besar, untuk ikon dan teks di layar XL7.
+- **Posisi setir**: Kanan (bawaan, XL7 Indonesia) atau Kiri; dock Android Auto ikut pindah.
 - **Tema**: Otomatis mengikuti matahari, Ikuti HP, Siang atau Malam.
+- **Warna layar**: Kecerahan, Kontras, Merah/Hijau/Biru untuk panel yang pucat atau terlalu dingin.
 - **Nama di Android Auto**: nama head unit, bawaannya "Suzuki XL7".
 - **Aplikasi dan wallpaper**: diatur di pengaturan Android Auto di HP (Display → Customise launcher /
   Wallpaper). Ada tombol pintas ke sana.
