@@ -44,14 +44,20 @@ class SteeringTestActivity : Activity() {
         column.addView(TextView(this).apply {
             setText(R.string.steering_test_body)
             textSize = 16f
+            setTextColor(0xFF8AA3A8.toInt())
         })
         list = TextView(this).apply {
             textSize = 18f
+            setTextColor(0xFF5EEAD4.toInt())
             setPadding(0, pad, 0, 0)
             setText(R.string.steering_test_waiting)
         }
         column.addView(list)
-        setContentView(ScrollView(this).apply { addView(column) })
+        // The app's dashboard colours, readable whatever theme the phone is in.
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(0xFF0A0E12.toInt())
+            addView(column)
+        })
 
         session = MediaSession(this, "AABridgeSteeringTest").apply {
             setCallback(object : MediaSession.Callback() {
