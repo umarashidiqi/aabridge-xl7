@@ -141,13 +141,39 @@
     <string name="settings_updates">Cek pembaruan</string>
     <string name="settings_about">Tentang</string>
     <string name="settings_advanced">Lanjutan</string>
-    <string name="help_blank_q">Layar mobil kosong</string>
-    <string name="help_blank_a">Pastikan XL7 tersambung ke hotspot HP, halaman sambungan ponsel terbuka, dan server Android Auto menyala: buka Android Auto, ketuk ⋮, Start head unit server.</string>
-    <string name="help_tap_q">Android Auto perlu diketuk</string>
-    <string name="help_tap_a">Server Android Auto mati setiap HP di-restart. Ketuk notifikasinya, lalu ⋮ → Start head unit server.</string>
-    <string name="help_ask_q">Mobil menulis "tidak bisa saat mengemudi"</string>
-    <string name="help_ask_a">Pertama kali tersambung, Android Auto meminta persetujuan di HP. Buka kunci HP, ketuk Continue dan izinkan semuanya, termasuk akses notifikasi.</string>
-    <string name="help_setup_again">Jalankan setup lagi</string>
+    <string name="help_setup_again">Jalankan Persiapan lagi</string>
+
+    <!-- Pengaturan -->
+    <string name="settings_status_donor">Donatur ✓ · Terima kasih!</string>
+    <string name="settings_status_free">Sisa %1$d kali coba gratis</string>
+    <string name="settings_status_locked">Masa coba selesai</string>
+    <string name="settings_support">Dukung</string>
+    <string name="settings_group_guides">Panduan</string>
+    <string name="settings_group_custom">Kustomisasi</string>
+    <string name="settings_group_app">Aplikasi</string>
+    <string name="settings_advanced_hint">Video, audio, pembaruan otomatis, debug</string>
+    <string name="settings_updates_hint">Cek versi terbaru di GitHub</string>
+    <string name="settings_about_hint">Versi, kode HP, lisensi, kode sumber</string>
+    <string name="settings_setup_hint">Ulangi langkah izin dan mode developer</string>
+
+    <!-- Panduan -->
+    <string name="guide_connect">Cara menyambung ke XL7</string>
+    <string name="guide_connect_hint">Persiapan sekali, lalu langkah setiap berkendara</string>
+    <string name="guide_fermata">YouTube dengan Fermata</string>
+    <string name="guide_fermata_hint">Tonton YouTube di layar XL7 lewat Android Auto</string>
+    <string name="guide_faq">FAQ dan solusi masalah</string>
+    <string name="guide_faq_hint">Layar hitam, Android Auto macet, suara, donasi</string>
+    <string name="guide_once">Persiapan (sekali saja)</string>
+    <string name="guide_drive">Setiap berkendara</string>
+    <string name="guide_phone_mode">Mode Layar HP</string>
+    <string name="guide_fermata_install">Pasang Fermata</string>
+    <string name="guide_fermata_allow">Izinkan Fermata Auto di Android Auto</string>
+    <string name="guide_fermata_play">Tonton di XL7</string>
+    <string name="guide_fermata_safety">Video hanya untuk penumpang atau saat parkir. Jangan menonton sambil menyetir.</string>
+    <string name="guide_open_fermata">Buka halaman unduhan Fermata</string>
+    <string name="guide_open_aa">Buka pengaturan Android Auto</string>
+    <string name="guide_open_advanced">Buka Pengaturan Lanjutan</string>
+    <string name="guide_ask_help">Minta bantuan (kirim log)</string>
     <string name="made_by">Untuk Suzuki XL7</string>
     <string name="about_credit">Berdasarkan AA Bridge oleh Ali Morgan dan CarAALink oleh JObersi10</string>
     <string name="about_license">Gratis dan open source, GPL-3.0</string>

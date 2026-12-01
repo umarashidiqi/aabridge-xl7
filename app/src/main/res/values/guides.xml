@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Isi panduan dan FAQ di Pengaturan. Satu item = satu langkah atau satu pertanyaan. -->
+<resources>
+    <string-array name="guide_once_steps">
+        <item>Pasang Android Auto dari Play Store dan login akun Google.</item>
+        <item>Aktifkan mode developer Android Auto: buka pengaturan Android Auto, gulir ke paling bawah, ketuk Version 10 kali. Di Xiaomi, miringkan HP kalau Version tertutup tombol navigasi.</item>
+        <item>Nyalakan server Android Auto: ketuk ⋮ di pojok kanan atas, lalu Start head unit server. Ulangi setiap HP di-restart.</item>
+        <item>Di AA Bridge, izinkan notifikasi, lokasi dan mikrofon.</item>
+        <item>Pasangkan Bluetooth HP dengan XL7 seperti biasa. Suara musik, navigasi dan telepon lewat Bluetooth ini.</item>
+    </string-array>
+    <string-array name="guide_drive_steps">
+        <item>Nyalakan hotspot HP.</item>
+        <item>Di layar XL7: Pengaturan → Jaringan / Wi-Fi, lalu pilih hotspot HP.</item>
+        <item>Buka halaman sambungan ponsel (phone-link) di XL7 dan biarkan terbuka.</item>
+        <item>Di Beranda AA Bridge, pilih mode Android Auto atau Layar HP, lalu ketuk Sambungkan ke XL7.</item>
+        <item>Pertama kali tersambung: buka kunci HP, ketuk Continue di Android Auto, dan izinkan semuanya termasuk akses notifikasi.</item>
+        <item>Selesai. AA Bridge boleh ditutup; koneksi tetap berjalan di notifikasi.</item>
+    </string-array>
+    <string-array name="guide_phone_steps">
+        <item>Pilih Layar HP di Beranda, sebelum atau sesudah tersambung.</item>
+        <item>Saat muncul pertanyaan berbagi layar, pilih seluruh layar atau satu aplikasi, lalu ketuk Mulai.</item>
+        <item>Buka YouTube atau aplikasi apa pun di HP. Miringkan HP untuk video layar penuh.</item>
+        <item>Kendalikan dari HP; sentuhan di layar mobil tidak diteruskan di mode ini.</item>
+        <item>Pengaman saat berjalan bisa diatur di Pengaturan → Lanjutan → Layar HP.</item>
+    </string-array>
+
+    <string-array name="guide_fermata_install_steps">
+        <item>Unduh Fermata Auto (fermata-auto-…-arm64.apk) dari halaman rilis resmi di GitHub, lalu pasang.</item>
+        <item>Buka Fermata di HP dan izinkan semua permintaannya.</item>
+        <item>Di Fermata: menu ☰ → Settings → Addons, aktifkan YouTube dan Web browser.</item>
+        <item>Coba putar satu video di HP untuk memastikan Fermata berjalan.</item>
+    </string-array>
+    <string-array name="guide_fermata_allow_steps">
+        <item>Di Android Auto: ⋮ → Developer settings → centang Unknown sources.</item>
+        <item>Android Auto hanya menjalankan aplikasi layar penuh (Fermata Auto) dari head unit yang dipercaya. Cara tanpa root: AA Bridge → Pengaturan → Lanjutan → nyalakan Identitas head unit developer. Android Auto akan tersambung ulang.</item>
+        <item>Kalau Fermata Auto tetap tidak muncul, cara yang terbukti di XL7 adalah dengan root (Magisk) dan flag Android Auto untuk aplikasi luar. Langkahnya ada di README proyek; minta bantuan lewat Kirim log kalau perlu.</item>
+    </string-array>
+    <string-array name="guide_fermata_play_steps">
+        <item>Sambungkan ke XL7 dalam mode Android Auto.</item>
+        <item>Di layar XL7, buka peluncur aplikasi Android Auto (ikon kotak-kotak).</item>
+        <item>Pilih Fermata Auto, bukan Fermata biasa (yang hanya audio).</item>
+        <item>Pilih YouTube, cari video, lalu putar.</item>
+        <item>Hanya ada suara tanpa gambar? Berarti yang terbuka Fermata audio, atau Fermata Auto belum diizinkan. Ulangi bagian sebelumnya, atau pakai mode Layar HP.</item>
+    </string-array>
+
+    <string-array name="faq_questions">
+        <item>Layar mobil hitam atau XL7 tidak ditemukan</item>
+        <item>Muncul \"Android Auto perlu diketuk\"</item>
+        <item>Macet di \"Memulai Android Auto…\" atau \"Android Auto tidak merespons\"</item>
+        <item>Mobil menulis \"tidak bisa saat mengemudi\"</item>
+        <item>Tidak ada suara di mobil</item>
+        <item>Dock Android Auto di sisi kiri, atau ikon terlalu kecil/besar</item>
+        <item>Warna layar pucat atau kebiruan</item>
+        <item>YouTube di Fermata hanya ada suara</item>
+        <item>Kenapa diminta donasi, dan bagaimana membukanya?</item>
+        <item>Sudah donasi tapi aplikasi belum terbuka</item>
+        <item>Update gagal dengan \"App not installed\"</item>
+        <item>Apakah aplikasi ini menghabiskan kuota?</item>
+    </string-array>
+    <string-array name="faq_answers">
+        <item>Pastikan hotspot HP menyala, XL7 tersambung ke hotspot itu, dan halaman phone-link terbuka di layar mobil. Lalu ketuk Sambungkan lagi. Kalau masih gagal, matikan dan nyalakan hotspot, atau restart head unit dengan mematikan mesin sebentar.</item>
+        <item>Server Android Auto mati, biasanya setelah HP di-restart. Ketuk notifikasinya, lalu ⋮ → Start head unit server.</item>
+        <item>Di Android Auto: ⋮ → Stop head unit server, lalu Start head unit server. Kalau tetap macet: Pengaturan HP → Aplikasi → Android Auto → Paksa berhenti, lalu nyalakan servernya lagi. Kalau Android Auto menolak mobil, buka pengaturan Android Auto → Forget all cars, lalu sambungkan ulang.</item>
+        <item>Android Auto meminta persetujuan di HP saat pertama kali. Buka kunci HP, ketuk Continue, dan izinkan semuanya termasuk akses notifikasi.</item>
+        <item>Suara Android Auto keluar lewat Bluetooth HP. Pastikan HP tersambung Bluetooth ke XL7 dan sumber audio XL7 diatur ke Bluetooth. Atur di Pengaturan → Lanjutan → Mikrofon / speaker Android Auto.</item>
+        <item>Buka Pengaturan → Tampilan Android Auto. Posisi setir Kanan memindahkan dock ke sisi pengemudi; Ukuran tampilan mengatur besar ikon dan teks.</item>
+        <item>Pengaturan → Tampilan Android Auto → Warna layar. Naikkan Kontras ke sekitar 110–120, atau turunkan Biru ke sekitar 90. Perubahan langsung terlihat di mobil.</item>
+        <item>Yang terbuka adalah Fermata biasa (audio), bukan Fermata Auto. Lihat panduan YouTube dengan Fermata. Mode Layar HP selalu bisa dipakai sebagai alternatif.</item>
+        <item>AA Bridge XL7 dibuat dan dirawat sendiri. Setelah 10 kali coba gratis, buka aplikasi dan ketuk Donasi di Saweria. Tulis kode HP di pesan donasi (minimal Rp 5.000). Aplikasi terbuka sendiri dalam beberapa detik dan berlaku selamanya di HP itu. Sesi di mobil tidak pernah diputus.</item>
+        <item>Pastikan kode HP tertulis di pesan donasi dan HP terhubung internet, lalu ketuk Cek donasi saya. Lupa menulis kode? Hubungi pembuat aplikasi lewat Saweria dengan kode HP dari Pengaturan → Tentang.</item>
+        <item>Aplikasi yang terpasang dibuat dengan kunci lain, misalnya build dari komputer. Hapus AA Bridge XL7, lalu pasang APK dari halaman rilis GitHub. Setelah itu update berikutnya bisa langsung dari aplikasi.</item>
+        <item>Tidak untuk koneksi ke mobil: XL7 tersambung lewat hotspot HP di jaringan lokal. Kuota hanya terpakai oleh aplikasi yang memang memakai internet, seperti Maps, Spotify atau YouTube.</item>
+    </string-array>
+</resources>

@@ -18,13 +18,14 @@ import dev.caraalink.ui.DonateScreen
 import dev.caraalink.ui.isCarConnected
 import dev.caraalink.ui.AboutScreen
 import dev.caraalink.ui.CustomizeScreen
-import dev.caraalink.ui.HelpScreen
+import dev.caraalink.ui.Guide
+import dev.caraalink.ui.GuideScreen
 import dev.caraalink.ui.HomeScreen
 import dev.caraalink.ui.SettingsScreen
 import dev.caraalink.ui.SetupScreen
 import dev.caraalink.ui.theme.AaBridgeTheme
 
-enum class Screen { SETUP, HOME, SETTINGS, HELP, ABOUT, CUSTOMIZE, DONATE }
+enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_FERMATA, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE }
 
 /** The phone app: one Compose activity. */
 class MainActivity : ComponentActivity() {
@@ -68,13 +69,15 @@ class MainActivity : ComponentActivity() {
                 var screen by rememberSaveable { mutableStateOf(firstScreen) }
                 var fromSettings by rememberSaveable { mutableStateOf(false) }
                 val back = {
-                    screen = if (fromSettings && (screen == Screen.HELP || screen == Screen.ABOUT || screen == Screen.CUSTOMIZE)) Screen.SETTINGS else Screen.HOME
+                    screen = if (fromSettings && screen != Screen.HOME && screen != Screen.SETTINGS && screen != Screen.SETUP && screen != Screen.DONATE) Screen.SETTINGS else Screen.HOME
                     if (screen == Screen.HOME) fromSettings = false
                 }
                 // The notification lands on Home whatever screen was open.
                 if (askPhoneScreen.value && screen != Screen.SETUP && screen != Screen.DONATE) screen = Screen.HOME
                 // Back on the donation screen leaves the app, as on Home.
-                BackHandler(enabled = screen != Screen.HOME && screen != Screen.SETUP && screen != Screen.DONATE) { back() }
+                // Back leaves a donation page that was opened by choice (Settings → Dukung), not the gate.
+                val gated = screen == Screen.DONATE && Donation.mustDonate(this@MainActivity, carConnected())
+                BackHandler(enabled = screen != Screen.HOME && screen != Screen.SETUP && !gated) { back() }
                 when (screen) {
                     Screen.SETUP -> SetupScreen(onDone = { screen = Screen.HOME })
                     Screen.DONATE -> DonateScreen(onUnlocked = { screen = Screen.HOME })
@@ -86,12 +89,23 @@ class MainActivity : ComponentActivity() {
                     )
                     Screen.SETTINGS -> SettingsScreen(
                         onBack = back,
-                        onHelp = { fromSettings = true; screen = Screen.HELP },
+                        onGuide = { guide ->
+                            fromSettings = true
+                            screen = when (guide) {
+                                Guide.CONNECT -> Screen.GUIDE_CONNECT
+                                Guide.FERMATA -> Screen.GUIDE_FERMATA
+                                Guide.FAQ -> Screen.GUIDE_FAQ
+                            }
+                        },
                         onAbout = { fromSettings = true; screen = Screen.ABOUT },
                         onCustomize = { fromSettings = true; screen = Screen.CUSTOMIZE },
+                        onRunSetup = { fromSettings = false; screen = Screen.SETUP },
+                        onDonate = { fromSettings = false; screen = Screen.DONATE },
                     )
+                    Screen.GUIDE_CONNECT -> GuideScreen(Guide.CONNECT, onBack = back)
+                    Screen.GUIDE_FERMATA -> GuideScreen(Guide.FERMATA, onBack = back)
+                    Screen.GUIDE_FAQ -> GuideScreen(Guide.FAQ, onBack = back)
                     Screen.CUSTOMIZE -> CustomizeScreen(onBack = back)
-                    Screen.HELP -> HelpScreen(onBack = back, onRunSetup = { fromSettings = false; screen = Screen.SETUP })
                     Screen.ABOUT -> AboutScreen(onBack = back)
                 }
             }

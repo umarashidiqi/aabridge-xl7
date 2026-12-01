@@ -15,6 +15,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import dev.caraalink.BuildConfig
+import dev.caraalink.donation.Donation
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -73,24 +83,111 @@ fun SubScreen(title: String, onBack: () -> Unit, content: @Composable ColumnScop
 }
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit, onAbout: () -> Unit, onCustomize: () -> Unit) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    onGuide: (Guide) -> Unit,
+    onAbout: () -> Unit,
+    onCustomize: () -> Unit,
+    onRunSetup: () -> Unit,
+    onDonate: () -> Unit,
+) {
     val context = LocalContext.current
     SubScreen(stringResource(R.string.settings), onBack) {
+        StatusCard(onDonate)
+        GroupLabel(R.string.settings_group_guides)
+        DashGroup {
+            SettingsRow(painterResource(R.drawable.ic_wifi), stringResource(R.string.guide_connect), stringResource(R.string.guide_connect_hint)) {
+                onGuide(Guide.CONNECT)
+            }
+            SettingsRow(rememberVectorPainter(Icons.Rounded.PlayArrow), stringResource(R.string.guide_fermata), stringResource(R.string.guide_fermata_hint)) {
+                onGuide(Guide.FERMATA)
+            }
+            SettingsRow(painterResource(R.drawable.ic_help), stringResource(R.string.guide_faq), stringResource(R.string.guide_faq_hint)) {
+                onGuide(Guide.FAQ)
+            }
+        }
+        GroupLabel(R.string.settings_group_custom)
         DashGroup {
             SettingsRow(painterResource(R.drawable.ic_car), stringResource(R.string.look_title), stringResource(R.string.look_row_hint), onClick = onCustomize)
-        }
-        DashGroup {
-            SettingsRow(rememberVectorPainter(Icons.Rounded.Refresh), stringResource(R.string.settings_updates)) {
-                UpdateChecker.checkNow(context, manual = true)
-            }
-            SettingsRow(painterResource(R.drawable.ic_help), stringResource(R.string.help), onClick = onHelp)
-            SettingsRow(rememberVectorPainter(Icons.Rounded.Info), stringResource(R.string.settings_about), onClick = onAbout)
-            SettingsRow(painterResource(R.drawable.ic_tune), stringResource(R.string.settings_advanced)) {
+            SettingsRow(painterResource(R.drawable.ic_tune), stringResource(R.string.settings_advanced), stringResource(R.string.settings_advanced_hint)) {
                 context.startActivity(Intent(context, SettingsActivity::class.java))
             }
         }
+        GroupLabel(R.string.settings_group_app)
+        DashGroup {
+            SettingsRow(rememberVectorPainter(Icons.Rounded.Refresh), stringResource(R.string.settings_updates), stringResource(R.string.settings_updates_hint)) {
+                UpdateChecker.checkNow(context, manual = true)
+            }
+            SettingsRow(rememberVectorPainter(Icons.Rounded.Build), stringResource(R.string.help_setup_again), stringResource(R.string.settings_setup_hint)) {
+                AppSettings.setSetupComplete(context, false)
+                AppSettings.setDevModeConfirmed(context, false)
+                onRunSetup()
+            }
+            SettingsRow(rememberVectorPainter(Icons.Rounded.Info), stringResource(R.string.settings_about), stringResource(R.string.settings_about_hint), onClick = onAbout)
+        }
         Byline(Modifier.padding(horizontal = 24.dp, vertical = 16.dp))
     }
+}
+
+/** The app at a glance: version, and where this phone stands with the donation. */
+@Composable
+private fun StatusCard(onDonate: () -> Unit) {
+    val context = LocalContext.current
+    val donor = Donation.isUnlocked(context)
+    val left = (Donation.FREE_OPENS - Donation.opens(context)).coerceAtLeast(0)
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(Dash.GlowTeal, Dash.Tile)))
+            .border(1.dp, Dash.Teal.copy(alpha = 0.35f), shape)
+            .padding(18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(52.dp).clip(CircleShape).background(Dash.Teal.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_car), contentDescription = null, tint = Dash.Teal, modifier = Modifier.size(28.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.app_name), color = Dash.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("v${BuildConfig.VERSION_NAME} · ${stringResource(R.string.car_model)}", color = Dash.Muted, fontSize = 13.sp)
+            Spacer(Modifier.height(4.dp))
+            val status = when {
+                donor -> stringResource(R.string.settings_status_donor)
+                !Donation.enabled -> null
+                left > 0 -> stringResource(R.string.settings_status_free, left)
+                else -> stringResource(R.string.settings_status_locked)
+            }
+            status?.let { Text(it, color = if (donor) Dash.Teal else Dash.Amber, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+        }
+        if (!donor && Donation.enabled) {
+            Text(
+                stringResource(R.string.settings_support),
+                color = Color(0xFF1A0F02),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Brush.horizontalGradient(listOf(Dash.Amber, Dash.Orange)))
+                    .clickable(onClick = onDonate)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun GroupLabel(text: Int) {
+    Text(
+        stringResource(text).uppercase(),
+        color = Dash.Muted,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.2.sp,
+        modifier = Modifier.padding(start = 28.dp, top = 16.dp, bottom = 2.dp),
+    )
 }
 
 /** A dashboard tile holding a few rows. */
@@ -103,15 +200,21 @@ private fun DashGroup(content: @Composable ColumnScope.() -> Unit) {
     )
 }
 
+/** Icon in a tinted badge, title, a line of what is inside, and a chevron. */
 @Composable
 private fun SettingsRow(icon: Painter, label: String, supporting: String? = null, onClick: () -> Unit) {
     // Each label reads in its own script's direction but stays on the list's side.
     val side = if (LocalLayoutDirection.current == LayoutDirection.Ltr) TextAlign.Left else TextAlign.Right
     val own = TextStyle(textDirection = TextDirection.Content, textAlign = side)
     ListItem(
-        headlineContent = { Text(label, style = MaterialTheme.typography.bodyLarge.merge(own)) },
+        headlineContent = { Text(label, style = MaterialTheme.typography.bodyLarge.merge(own), fontWeight = FontWeight.SemiBold) },
         supportingContent = supporting?.let { { Text(it, color = Dash.Muted, style = LocalTextStyle.current.merge(own)) } },
-        leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+        leadingContent = {
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Dash.Teal.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = Dash.Teal, modifier = Modifier.size(22.dp))
+            }
+        },
+        trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Dash.Muted) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick),
     )
