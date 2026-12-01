@@ -93,6 +93,14 @@ Android Auto hanya menjalankan aplikasi layar penuh seperti Fermata Auto kalau d
 
 Kalau keduanya tidak berhasil, pakai mode Layar HP.
 
+## Donasi
+
+Setelah dibuka 4 kali, aplikasi meminta dukungan lewat [Saweria](https://saweria.co/umardev).
+Tulis **kode HP** yang ditampilkan aplikasi di pesan donasi (minimal Rp 10.000); aplikasi terbuka
+sendiri dalam beberapa detik dan berlaku selamanya di HP itu. Sesi di mobil tidak pernah diputus.
+Kode HP juga ada di Pengaturan → Tentang. Cara kerjanya ada di
+[server/donation-worker](server/donation-worker/README.md).
+
 ## Kalau ada masalah
 
 - **"Android Auto perlu diketuk":** server Android Auto mati setiap HP di-restart. Ketuk
