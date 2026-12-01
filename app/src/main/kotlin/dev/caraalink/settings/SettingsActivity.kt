@@ -50,6 +50,10 @@ class SettingsActivity : AppCompatActivity() {
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             setPreferencesFromResource(dev.caraalink.R.xml.root_preferences, rootKey)
 
+            findPreference<Preference>("steering_test")?.setOnPreferenceClickListener {
+                startActivity(android.content.Intent(requireContext(), SteeringTestActivity::class.java))
+                true
+            }
             findPreference<Preference>("check_for_updates_now")?.setOnPreferenceClickListener {
                 dev.caraalink.update.UpdateChecker.checkNow(requireContext(), manual = true)
                 true

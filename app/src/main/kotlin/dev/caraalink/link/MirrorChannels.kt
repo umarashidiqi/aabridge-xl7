@@ -246,6 +246,8 @@ class MirrorControlChannel(
                 val y = bb.short.toInt()
                 bb.short // slot
                 val key = bb.short.toInt() and 0xFFFF
+                // Touches are too many to log; anything else is a button, and its code is the point.
+                if (evType !in 1..3) logger.log("car screen event type=$evType key=$key at $x,$y")
                 when (evType) {
                     1 -> host.onTouch(MotionEvent.ACTION_UP, x, y)
                     2 -> host.onTouch(MotionEvent.ACTION_DOWN, x, y)

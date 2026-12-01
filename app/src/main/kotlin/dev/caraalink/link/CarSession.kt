@@ -468,6 +468,12 @@ class CarSession(
 
     override fun onKey(key: Int) {
         logger.log("car key $key")
+        // Steering-wheel next/previous and play/pause: hand them to whatever plays on the phone.
+        CarKeys.mediaKeyFor(key)?.let { media ->
+            logger.log("car key $key -> media key ${android.view.KeyEvent.keyCodeToString(media)}")
+            CarKeys.press(context, media)
+            return
+        }
         if (key != MirrorControlChannel.KEY_HOME && key != MirrorControlChannel.KEY_BACK) return
         // In the phone screen mode the mode is changed on the phone, so a passenger's tap cannot end it.
         if (AppSettings.carMode(context) == AppSettings.CarMode.PHONE) return

@@ -71,6 +71,10 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="Debug">
+        <Preference
+            android:key="steering_test"
+            android:title="@string/steering_test_title"
+            android:summary="@string/steering_test_summary" />
         <SwitchPreferenceCompat
             android:key="debug_verbose_logging"
             android:title="Log protokol lengkap"

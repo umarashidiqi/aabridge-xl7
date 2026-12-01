@@ -154,6 +154,12 @@
     <string name="settings_about_hint">Versi, kode HP, lisensi, kode sumber</string>
     <string name="settings_setup_hint">Ulangi langkah izin dan mode developer</string>
 
+    <!-- Uji tombol setir -->
+    <string name="steering_test_title">Uji tombol setir</string>
+    <string name="steering_test_summary">Cek apakah tombol next/prev di setir sampai ke HP lewat Bluetooth</string>
+    <string name="steering_test_body">Pastikan HP tersambung Bluetooth ke XL7. Selama layar ini terbuka, tekan tombol next, prev dan play/pause di setir. Setiap tombol yang sampai ke HP muncul di bawah. Coba juga dengan sumber audio XL7 di Bluetooth Audio.</string>
+    <string name="steering_test_waiting">Menunggu tombol…</string>
+
     <!-- Support -->
     <string name="support_title">Butuh bantuan?</string>
     <string name="support_hint">Hubungi pembuat aplikasi. Sertakan kode HP kalau soal donasi.</string>
