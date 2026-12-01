@@ -82,7 +82,7 @@
     <!-- Pembaruan -->
     <string name="update_available">Pembaruan tersedia: %1$s</string>
     <string name="update_ask_install">Unduh dan pasang sekarang?</string>
-    <string name="update_no_apk">Rilis ini tidak punya file APK, jadi halaman GitHub-nya yang dibuka.</string>
+    <string name="update_no_apk">Rilis ini tidak punya file APK, jadi halaman unduhannya yang dibuka.</string>
     <string name="update_download">Unduh</string>
     <string name="update_later">Nanti</string>
     <string name="update_downloading">Mengunduh pembaruan AA Bridge XL7</string>
@@ -93,7 +93,7 @@
     <string name="update_channel">Pembaruan aplikasi</string>
     <string name="update_tap">Ketuk untuk mengunduh dan memasang</string>
     <string name="update_other_signer">Aplikasi yang terpasang dibuat dengan kunci lain (misalnya build dari komputer), jadi Android menolak memasang pembaruan di atasnya.\n\nHapus dulu AA Bridge XL7, lalu pasang APK dari halaman rilis. Setelah itu jalankan Persiapan sekali lagi; pembaruan berikutnya bisa langsung dari aplikasi.</string>
-    <string name="update_other_signer_short">Pembaruan tidak bisa dipasang di atas versi ini. Hapus aplikasi dulu, lalu pasang dari GitHub.</string>
+    <string name="update_other_signer_short">Pembaruan tidak bisa dipasang di atas versi ini. Hapus aplikasi dulu, lalu pasang dari link unduhan resmi.</string>
     <string name="update_open_release">Buka halaman rilis</string>
 
     <!-- Tampilan Android Auto -->
@@ -154,8 +154,8 @@
     <string name="settings_group_custom">Kustomisasi</string>
     <string name="settings_group_app">Aplikasi</string>
     <string name="settings_advanced_hint">Video, audio, pembaruan otomatis, debug</string>
-    <string name="settings_updates_hint">Cek versi terbaru di GitHub</string>
-    <string name="settings_about_hint">Versi, kode HP, lisensi, kode sumber</string>
+    <string name="settings_updates_hint">Cek versi terbaru</string>
+    <string name="settings_about_hint">Versi, kode HP, lisensi</string>
     <string name="settings_setup_hint">Ulangi langkah izin dan mode developer</string>
 
     <!-- Uji tombol setir -->
@@ -194,7 +194,6 @@
     <string name="made_by">Untuk Suzuki XL7</string>
     <string name="about_credit">Berdasarkan AA Bridge oleh Ali Morgan dan CarAALink oleh JObersi10</string>
     <string name="about_license">Gratis dan open source, GPL-3.0</string>
-    <string name="about_source">Kode sumber</string>
 
     <!-- Setup -->
     <string name="setup_title">Persiapan</string>

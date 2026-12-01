@@ -24,10 +24,8 @@ import androidx.compose.ui.unit.dp
 import dev.caraalink.BuildConfig
 import dev.caraalink.R
 
-private const val AUTHOR_URL = "https://github.com/umarashidiqi/aabridge-xl7"
-private const val CREDIT_URL = "https://github.com/alimorgaan/AA-Bridge"
-private const val LICENSE_URL = "https://github.com/umarashidiqi/aabridge-xl7/blob/main/LICENSE"
-private const val SOURCE_URL = "https://github.com/umarashidiqi/aabridge-xl7"
+// The license text itself; the app links to no repository.
+private const val LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
@@ -57,12 +55,16 @@ fun AboutScreen(onBack: () -> Unit) {
                 color = if (donor) Dash.Teal else Dash.Muted,
             )
             Spacer(Modifier.height(20.dp))
-            Link(stringResource(R.string.made_by), AUTHOR_URL)
-            Link(stringResource(R.string.about_credit), CREDIT_URL)
+            Line(stringResource(R.string.made_by))
+            Line(stringResource(R.string.about_credit))
             Link(stringResource(R.string.about_license), LICENSE_URL)
-            Link(stringResource(R.string.about_source), SOURCE_URL)
         }
     }
+}
+
+@Composable
+private fun Line(label: String) {
+    Text(label, style = MaterialTheme.typography.bodyLarge, color = Dash.Muted, modifier = Modifier.padding(vertical = 10.dp))
 }
 
 @Composable

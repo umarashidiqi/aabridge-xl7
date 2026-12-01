@@ -77,7 +77,7 @@
         <item>Yang terbuka adalah Fermata biasa (audio), bukan Fermata Auto. Lihat panduan YouTube dengan Fermata. Mode Layar HP selalu bisa dipakai sebagai alternatif.</item>
         <item>AA Bridge XL7 dibuat dan dirawat sendiri. Masa coba gratis 15 hari dimulai saat HP pertama kali tersambung ke XL7. Setelah itu, buka aplikasi dan ketuk Donasi di Saweria. Tulis kode HP di pesan donasi (minimal Rp 5.000). Aplikasi terbuka sendiri dalam beberapa detik dan berlaku selamanya di HP itu. Sesi di mobil tidak pernah diputus.</item>
         <item>Pastikan kode HP tertulis di pesan donasi dan HP terhubung internet, lalu ketuk Cek donasi saya. Lupa menulis kode? Hubungi support lewat email umar.namaku@gmail.com atau Discord umarasik, sertakan kode HP dari Pengaturan → Tentang dan nama donatur di Saweria.</item>
-        <item>Aplikasi yang terpasang dibuat dengan kunci lain, misalnya build dari komputer. Hapus AA Bridge XL7, lalu pasang APK dari halaman rilis GitHub. Setelah itu update berikutnya bisa langsung dari aplikasi.</item>
+        <item>Aplikasi yang terpasang dibuat dengan kunci lain, misalnya build dari komputer. Hapus AA Bridge XL7, lalu pasang APK dari link unduhan resmi (s.id/bridge-xl7). Setelah itu update berikutnya bisa langsung dari aplikasi.</item>
         <item>Tidak untuk koneksi ke mobil: XL7 tersambung lewat hotspot HP di jaringan lokal. Kuota hanya terpakai oleh aplikasi yang memang memakai internet, seperti Maps, Spotify atau YouTube.</item>
         <item>Bisa. Colok kabel data USB (bukan kabel charge saja) dari HP ke port USB XL7, lalu pilih AA Bridge XL7 saat Android bertanya. AA Bridge tersambung sendiri tanpa hotspot. Kalau tidak muncul pertanyaan, cabut-colok kabel atau coba port USB lain.</item>
     </string-array>
