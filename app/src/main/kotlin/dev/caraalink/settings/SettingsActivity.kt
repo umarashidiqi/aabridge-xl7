@@ -7,6 +7,9 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 
 class SettingsActivity : AppCompatActivity() {
+
+    override fun attachBaseContext(newBase: android.content.Context) =
+        super.attachBaseContext(dev.caraalink.LocaleWrap.wrap(newBase))
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {

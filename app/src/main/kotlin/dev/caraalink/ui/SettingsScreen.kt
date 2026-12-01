@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.Brush
 import dev.caraalink.BuildConfig
 import dev.caraalink.donation.Donation
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -114,8 +116,17 @@ fun SettingsScreen(
                 context.startActivity(Intent(context, SettingsActivity::class.java))
             }
         }
+        var langDialog by remember { mutableStateOf(false) }
         GroupLabel(R.string.settings_group_app)
         DashGroup {
+            SettingsRow(painterResource(R.drawable.ic_language), stringResource(R.string.settings_language), stringResource(R.string.settings_language_hint)) {
+                langDialog = true
+            }
+            SettingsRow(painterResource(R.drawable.ic_share), stringResource(R.string.settings_share), stringResource(R.string.settings_share_hint)) {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_text))
+                context.startActivity(Intent.createChooser(send, context.getString(R.string.settings_share)))
+            }
             SettingsRow(rememberVectorPainter(Icons.Rounded.Refresh), stringResource(R.string.settings_updates), stringResource(R.string.settings_updates_hint)) {
                 UpdateChecker.checkNow(context, manual = true)
             }
@@ -126,6 +137,7 @@ fun SettingsScreen(
             }
             SettingsRow(rememberVectorPainter(Icons.Rounded.Info), stringResource(R.string.settings_about), stringResource(R.string.settings_about_hint), onClick = onAbout)
         }
+        if (langDialog) LanguageDialog(onDismiss = { langDialog = false })
         Byline(Modifier.padding(horizontal = 24.dp, vertical = 16.dp))
     }
 }
@@ -212,5 +224,41 @@ private fun SettingsRow(icon: Painter, label: String, supporting: String? = null
         trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Dash.Muted) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick),
+    )
+}
+
+/** Picks the UI language; a change is saved and the screen is rebuilt in the new language. */
+@Composable
+private fun LanguageDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val current = AppSettings.appLang(context)
+    val options = listOf("system" to R.string.lang_system, "in" to R.string.lang_in, "en" to R.string.lang_en)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.whats_new_ok)) } },
+        title = { Text(stringResource(R.string.settings_language)) },
+        text = {
+            Column {
+                options.forEach { (tag, label) ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                if (tag != current) {
+                                    AppSettings.setAppLang(context, tag)
+                                    (context as? android.app.Activity)?.recreate()
+                                }
+                                onDismiss()
+                            }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = tag == current, onClick = null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(label))
+                    }
+                }
+            }
+        },
     )
 }

@@ -27,6 +27,9 @@ import java.util.Locale
  */
 class SteeringTestActivity : Activity() {
 
+    override fun attachBaseContext(newBase: android.content.Context) =
+        super.attachBaseContext(dev.caraalink.LocaleWrap.wrap(newBase))
+
     private lateinit var session: MediaSession
     private var silence: AudioTrack? = null
     private lateinit var list: TextView

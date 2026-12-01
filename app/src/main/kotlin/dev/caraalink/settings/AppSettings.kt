@@ -27,6 +27,17 @@ object AppSettings {
     fun carConnectedOnce(context: Context): Boolean = prefs(context).getBoolean("car_connected_once", false)
     fun setCarConnectedOnce(context: Context) = prefs(context).edit().putBoolean("car_connected_once", true).apply()
 
+    /** UI language: "system", "in" (Indonesia) or "en". Applied by [dev.caraalink.LocaleWrap]. */
+    fun appLang(context: Context): String = prefs(context).getString("app_lang", "system") ?: "system"
+    fun setAppLang(context: Context, lang: String) = prefs(context).edit().putString("app_lang", lang).apply()
+
+    /** The app version this phone last opened, to show "what's new" once after an update. */
+    fun lastSeenVersionCode(context: Context): Int = prefs(context).getInt("last_seen_version", 0)
+    fun setLastSeenVersionCode(context: Context, code: Int) = prefs(context).edit().putInt("last_seen_version", code).apply()
+
+    /** Show the what's-new dialog only after a real update, never on a fresh install (lastSeen 0). */
+    fun shouldShowWhatsNew(lastSeen: Int, current: Int): Boolean = lastSeen != 0 && current > lastSeen
+
     fun frameRate(context: Context): Int =
         prefs(context).getString("video_frame_rate", "30")?.toIntOrNull() ?: 30
 

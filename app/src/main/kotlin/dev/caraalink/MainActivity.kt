@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.setValue
 import dev.caraalink.connection.ConnectionStateHolder
 import dev.caraalink.donation.Donation
@@ -30,6 +31,9 @@ enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_FERMATA, GUIDE_F
 
 /** The phone app: one Compose activity. */
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: android.content.Context) =
+        super.attachBaseContext(dev.caraalink.LocaleWrap.wrap(newBase))
 
     companion object {
         private const val TAG = "MainActivity"
@@ -115,8 +119,25 @@ class MainActivity : ComponentActivity() {
             else -> Screen.HOME
         }
         if (intent?.getBooleanExtra(EXTRA_ASK_PHONE_SCREEN, false) == true) askPhoneScreen.value = true
+        // Show "what's new" once after an update, then remember this version so it does not repeat.
+        val showWhatsNew = savedInstanceState == null &&
+            AppSettings.shouldShowWhatsNew(AppSettings.lastSeenVersionCode(this), BuildConfig.VERSION_CODE)
+        if (savedInstanceState == null) AppSettings.setLastSeenVersionCode(this, BuildConfig.VERSION_CODE)
         setContent {
             AaBridgeTheme {
+                var whatsNew by rememberSaveable { mutableStateOf(showWhatsNew) }
+                if (whatsNew) {
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { whatsNew = false },
+                        confirmButton = {
+                            androidx.compose.material3.TextButton(onClick = { whatsNew = false }) {
+                                androidx.compose.material3.Text(stringResource(R.string.whats_new_ok))
+                            }
+                        },
+                        title = { androidx.compose.material3.Text(stringResource(R.string.whats_new_title)) },
+                        text = { androidx.compose.material3.Text(stringResource(R.string.whats_new)) },
+                    )
+                }
                 var screen by rememberSaveable { mutableStateOf(firstScreen) }
                 var fromSettings by rememberSaveable { mutableStateOf(false) }
                 val back = {

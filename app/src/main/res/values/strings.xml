@@ -163,6 +163,20 @@
     <string name="settings_group_app">Aplikasi</string>
     <string name="settings_advanced_hint">Video, audio, pembaruan otomatis, debug</string>
     <string name="settings_updates_hint">Cek versi terbaru</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_language_hint">Bahasa tampilan aplikasi</string>
+    <string name="lang_system">Ikuti sistem</string>
+    <string name="lang_in">Indonesia</string>
+    <string name="lang_en">English</string>
+    <string name="settings_share">Bagikan aplikasi</string>
+    <string name="settings_share_hint">Kirim link ke sesama pemilik XL7</string>
+    <string name="share_text">AA Bridge XL7 — Android Auto dan YouTube di head unit Suzuki XL7. Unduh: https://s.id/bridge-xl7</string>
+    <string name="whats_new_title">Yang baru di versi ini</string>
+    <string name="whats_new">• Pilihan kualitas Lancar/Jernih di Beranda
+• Tombol cepat "Sambungkan" di Quick Settings dan pintasan ikon
+• Pengingat menyalakan server setelah HP restart
+• Bahasa Inggris dan tombol Bagikan</string>
+    <string name="whats_new_ok">Oke</string>
     <string name="settings_about_hint">Versi, kode HP, lisensi</string>
     <string name="settings_setup_hint">Ulangi langkah izin dan mode developer</string>
 

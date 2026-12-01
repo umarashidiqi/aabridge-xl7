@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Guide and FAQ content in Settings. One item = one step or one question. -->
+<resources>
+    <string-array name="guide_once_steps">
+        <item>Install Android Auto from the Play Store and sign in with a Google account.</item>
+        <item>Enable Android Auto developer mode: open Android Auto settings, scroll to the very bottom, tap Version 10 times. On Xiaomi, turn the phone sideways if Version is hidden behind the nav buttons.</item>
+        <item>Start the Android Auto server: tap ⋮ at the top right, then Start head unit server. Repeat after every phone restart.</item>
+        <item>In AA Bridge, allow notifications, location and microphone.</item>
+        <item>Pair the phone with the XL7 over Bluetooth as usual. Music, navigation and call audio go over this Bluetooth.</item>
+    </string-array>
+    <string-array name="guide_drive_steps">
+        <item>Turn on the phone hotspot.</item>
+        <item>On the XL7 screen: Settings → Network / Wi-Fi, then pick the phone hotspot.</item>
+        <item>Open the phone-link page on the XL7 and leave it open.</item>
+        <item>On the AA Bridge Home, pick Android Auto or Phone Screen mode, then tap Connect to the XL7.</item>
+        <item>First connection: unlock the phone, tap Continue in Android Auto, and allow everything including notification access.</item>
+        <item>Done. AA Bridge can be closed; the connection keeps running in the notification.</item>
+    </string-array>
+    <string-array name="guide_usb_steps">
+        <item>Use a USB data cable, not a charge-only cable.</item>
+        <item>Start the car, then plug the cable from the phone into the XL7 USB port.</item>
+        <item>Android asks which app to open: choose AA Bridge XL7, then Always. It is not asked again after that.</item>
+        <item>AA Bridge connects on its own and Android Auto (or Phone Screen) shows on the XL7. No hotspot needed.</item>
+        <item>When you finish driving, unplug the cable. The connection stops on its own.</item>
+        <item>No prompt when you plug in? Unplug and replug the cable, try another USB port, or use the hotspot.</item>
+    </string-array>
+    <string-array name="guide_phone_steps">
+        <item>Pick Phone Screen on Home, before or after connecting.</item>
+        <item>When the screen-share prompt appears, choose the whole screen or a single app, then tap Start.</item>
+        <item>Open YouTube or any app on the phone. Turn the phone sideways for full-screen video.</item>
+        <item>Control it from the phone; touches on the car screen are not passed through in this mode.</item>
+        <item>The moving-car guard can be set in Settings → Advanced → Phone Screen.</item>
+    </string-array>
+
+    <string-array name="guide_fermata_install_steps">
+        <item>Download Fermata Auto (fermata-auto-…-arm64.apk) from its official GitHub release page, then install it.</item>
+        <item>Open Fermata on the phone and allow all its requests.</item>
+        <item>In Fermata: menu ☰ → Settings → Addons, enable YouTube and Web browser.</item>
+        <item>Play one video on the phone to confirm Fermata works.</item>
+    </string-array>
+    <string-array name="guide_fermata_allow_steps">
+        <item>In Android Auto: ⋮ → Developer settings → tick Unknown sources.</item>
+        <item>Android Auto only runs full-screen apps (Fermata Auto) from a trusted head unit. Without root: AA Bridge → Settings → Advanced → turn on Developer head-unit identity. Android Auto reconnects.</item>
+        <item>If Fermata Auto still does not appear, the method proven on the XL7 is root (Magisk) and the Android Auto flag for external apps. The steps are in the project README; ask for help via Send log if needed.</item>
+    </string-array>
+    <string-array name="guide_fermata_play_steps">
+        <item>Connect to the XL7 in Android Auto mode.</item>
+        <item>On the XL7 screen, open the Android Auto app launcher (the grid icon).</item>
+        <item>Pick Fermata Auto, not plain Fermata (which is audio only).</item>
+        <item>Pick YouTube, search for a video, then play.</item>
+        <item>Sound but no picture? Then plain Fermata (audio) opened, or Fermata Auto is not allowed yet. Redo the previous section, or use Phone Screen mode.</item>
+    </string-array>
+
+    <string-array name="faq_questions">
+        <item>Car screen black or XL7 not found</item>
+        <item>\"Android Auto needs a tap\" appears</item>
+        <item>Stuck at \"Starting Android Auto…\" or \"Android Auto is not responding\"</item>
+        <item>The car says \"not available while driving\"</item>
+        <item>No sound in the car</item>
+        <item>Steering next/prev buttons do not change tracks</item>
+        <item>Android Auto dock on the left, or icons too small/large</item>
+        <item>Screen looks washed out or bluish</item>
+        <item>YouTube in Fermata has sound only</item>
+        <item>Why am I asked to donate, and how do I unlock it?</item>
+        <item>Donated but the app has not opened</item>
+        <item>Update fails with \"App not installed\"</item>
+        <item>Does this app use mobile data?</item>
+        <item>Can I use a USB cable?</item>
+    </string-array>
+    <string-array name="faq_answers">
+        <item>Make sure the phone hotspot is on, the XL7 has joined it, and the phone-link page is open on the car screen. Then tap Connect again. If it still fails, turn the hotspot off and on, or restart the head unit by switching the engine off briefly.</item>
+        <item>The Android Auto server is off, usually after a phone restart. Tap the notification, then ⋮ → Start head unit server.</item>
+        <item>In Android Auto: ⋮ → Stop head unit server, then Start head unit server. If it stays stuck: phone Settings → Apps → Android Auto → Force stop, then start the server again. If Android Auto refuses the car, open Android Auto settings → Forget all cars, then reconnect.</item>
+        <item>Android Auto asks for approval on the phone the first time. Unlock the phone, tap Continue, and allow everything including notification access.</item>
+        <item>Android Auto audio comes out over the phone\'s Bluetooth. Make sure the phone is connected to the XL7 over Bluetooth and the XL7 audio source is set to Bluetooth. Adjust it in Settings → Advanced → Android Auto mic / speaker.</item>
+        <item>While the head-unit screen shows AA Bridge, the steering next/prev buttons are held by the head unit and not passed to the phone — this applies to every mirroring app, including the built-in CarbitLink app. To make the steering buttons change tracks, switch the head-unit screen to the XL7\'s own BT Music app. Music keeps playing and AA Bridge stays connected in the background; switch back to the AA Bridge screen when you need navigation.</item>
+        <item>Open Settings → Android Auto display. Driver side Right moves the dock to the driver\'s side; Display size adjusts the icon and text size.</item>
+        <item>Settings → Android Auto display → Screen colour. Raise Contrast to around 110–120, or lower Blue to around 90. The change shows live in the car.</item>
+        <item>What opened is plain Fermata (audio), not Fermata Auto. See the YouTube with Fermata guide. Phone Screen mode can always be used as an alternative.</item>
+        <item>AA Bridge XL7 is built and maintained by one person. The 15-day free trial starts when the phone first connects to the XL7. After that, open the app and tap Donate on Saweria. Write the phone code in the donation message (at least Rp 5,000). The app opens on its own within seconds and stays valid forever on that phone. The session in the car is never cut off.</item>
+        <item>Make sure the phone code is written in the donation message and the phone is online, then tap Check my donation. Forgot to write the code? Contact support by email umar.namaku@gmail.com or Discord umarasik, with the phone code from Settings → About and the donor name on Saweria.</item>
+        <item>The installed app was built with a different key, for example a build from a computer. Uninstall AA Bridge XL7, then install the APK from the official download link (s.id/bridge-xl7). After that, later updates can install straight from the app.</item>
+        <item>Not for the connection to the car: the XL7 connects over the phone hotspot on the local network. Mobile data is only used by apps that actually use the internet, such as Maps, Spotify or YouTube.</item>
+        <item>Yes. Plug a USB data cable (not a charge-only cable) from the phone into the XL7 USB port, then choose AA Bridge XL7 when Android asks. AA Bridge connects on its own without a hotspot. If no prompt appears, unplug and replug the cable or try another USB port.</item>
+    </string-array>
+</resources>

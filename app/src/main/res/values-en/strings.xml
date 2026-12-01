@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Car screen -->
+    <string name="car_waiting_title">Start Android Auto on the phone</string>
+    <string name="car_waiting_body">Open Android Auto, tap ⋮, then Start head unit server.</string>
+    <string name="car_starting">Starting Android Auto…</string>
+    <string name="car_not_responding_title">Android Auto is not responding</string>
+    <string name="car_not_responding_body">On the phone: open Android Auto, tap ⋮, Stop head unit server, then Start head unit server.</string>
+    <string name="car_closed_title">Android Auto closed</string>
+    <string name="car_open_aa">Open Android Auto</string>
+    <string name="car_phone_consent_title">Allow screen sharing on the phone</string>
+    <string name="car_phone_consent_body">On the phone, tap Start on the screen-share prompt. For Android Auto, pick Android Auto mode in the app.</string>
+
+    <!-- Notifications -->
+    <string name="notif_needs_tap_title">Android Auto needs a tap</string>
+    <string name="notif_needs_tap_text">The XL7 is connected. Tap, then ⋮ → Start head unit server.</string>
+    <string name="notif_not_responding_title">Android Auto is not responding</string>
+    <string name="notif_not_responding_text">Tap, then ⋮ → Stop head unit server, then Start head unit server.</string>
+    <string name="notif_open_aa">Open Android Auto</string>
+    <string name="fgs_channel">Car connection</string>
+    <string name="fgs_stop">Disconnect</string>
+    <string name="fgs_connected_wireless">Connected to %1$s over hotspot</string>
+    <string name="fgs_connected_usb">Connected to %1$s over USB cable</string>
+    <string name="usb_open_failed">The USB cable could not be opened. Unplug and plug it back in, and choose AA Bridge XL7.</string>
+    <string name="fgs_waiting_car">Waiting for the XL7 to join the hotspot</string>
+
+    <!-- Home -->
+    <string name="home_ready_title">Ready to go</string>
+    <string name="home_ready_body">Turn on the phone hotspot and connect the XL7, or plug in a USB cable.</string>
+    <string name="quality_smooth">Smooth</string>
+    <string name="quality_clear">Sharp</string>
+    <string name="tile_connect_label">Connect to XL7</string>
+    <string name="shortcut_connect_short">Connect</string>
+    <string name="shortcut_connect_long">Connect to the XL7</string>
+    <string name="reminder_server_title">AA Bridge XL7</string>
+    <string name="reminder_server_text">The phone just restarted. Open AA Bridge, then Start head unit server before connecting.</string>
+    <string name="reminder_channel">Reminders</string>
+    <string name="home_usb_hint">Using a cable? Plug a USB data cable into the XL7 and choose AA Bridge XL7. It connects on its own, no button.</string>
+    <string name="tile_usb">USB cable</string>
+    <string name="home_connect_xl7">Connect to the XL7</string>
+    <string name="home_hotspot_settings">Hotspot settings</string>
+    <string name="home_not_found_title">XL7 not found</string>
+    <string name="home_not_found_body">Make sure the phone hotspot is on, the XL7 has joined it, and the phone-link page is open on the car screen.</string>
+    <string name="home_disconnect">Disconnect</string>
+    <string name="home_send_logs">Send log</string>
+    <string name="home_needs_tap_title">Start Android Auto</string>
+    <string name="home_needs_tap_body">The Android Auto server is off. One tap starts it.</string>
+    <string name="home_connected_body">Android Auto is showing on the car screen.</string>
+    <string name="home_hotspot_waiting_title">Waiting for the XL7</string>
+    <string name="home_hotspot_waiting_body">On the car screen, open the phone-link page and connect to this phone\'s hotspot. Leave that page open.</string>
+    <string name="home_hotspot_waiting_hint">Android Auto appears on the car screen on its own once connected. Keep the phone unlocked the first time.</string>
+    <string name="home_hotspot_address">This phone\'s address on the hotspot: %1$s</string>
+    <string name="home_hotspot_searching">Looking for the XL7 on the hotspot…</string>
+    <string name="home_hotspot_greeted">XL7 found, asking it to connect…</string>
+    <string name="home_hotspot_not_found">The XL7 is on the hotspot but has not answered yet. Make sure the phone-link page is open, then try again.</string>
+    <string name="open_aa">Open Android Auto</string>
+    <string name="ring_ready">Ready</string>
+    <string name="ring_connecting">Connecting</string>
+    <string name="ring_connected">Connected</string>
+    <string name="ring_needs_tap">Needs a tap</string>
+    <string name="ring_not_found">Not found</string>
+    <string name="tile_server">Server</string>
+    <string name="tile_hotspot">Hotspot</string>
+    <string name="tile_car">Car</string>
+
+    <!-- Donation -->
+    <string name="donate_title">Support AA Bridge XL7</string>
+    <string name="donate_body">Your %1$d-day free trial is over. Thanks for using AA Bridge XL7! This app is built and maintained by one person. To keep using it, support it with a donation through Saweria. One time, valid forever on this phone.</string>
+    <string name="donate_code_label">This phone\'s code</string>
+    <string name="donate_copy">Copy code</string>
+    <string name="donate_code_copied">Phone code copied</string>
+    <string name="donate_step1">1. Tap Donate on Saweria (the phone code is copied automatically).</string>
+    <string name="donate_step2">2. Paste the phone code in the donation message, at least Rp 5,000.</string>
+    <string name="donate_step3">3. Come back here. The app opens on its own within seconds once the donation arrives.</string>
+    <string name="donate_open_saweria">Donate on Saweria</string>
+    <string name="donate_check">Check my donation</string>
+    <string name="donate_checking">Checking the donation…</string>
+    <string name="donate_not_yet">No donation received for this code yet.</string>
+    <string name="donate_failed">Check failed: %1$s. Make sure the phone is online.</string>
+    <string name="donate_thanks">Thanks for your support! The app is unlocked.</string>
+    <string name="about_donor">Donor ✓ · %1$s</string>
+    <string name="about_device">Phone code: %1$s</string>
+
+    <!-- Updates -->
+    <string name="update_available">Update available: %1$s</string>
+    <string name="update_ask_install">Download and install now?</string>
+    <string name="update_no_apk">This release has no APK file, so its download page opens instead.</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading the AA Bridge XL7 update</string>
+    <string name="update_download_failed">Update download failed</string>
+    <string name="update_download_damaged">The update file was damaged in the download, try again</string>
+    <string name="update_check_failed">Update check failed: %1$s</string>
+    <string name="update_up_to_date">Already on the latest version (v%1$s)</string>
+    <string name="update_channel">App updates</string>
+    <string name="update_tap">Tap to download and install</string>
+    <string name="update_other_signer">The installed app was built with a different key (for example a build from a computer), so Android refuses to install an update over it.\n\nUninstall AA Bridge XL7 first, then install the APK from the release page. After that run Setup once more; later updates can install straight from the app.</string>
+    <string name="update_other_signer_short">The update cannot install over this version. Uninstall the app first, then install from the official download link.</string>
+    <string name="update_open_release">Open the release page</string>
+
+    <!-- Android Auto look -->
+    <string name="look_title">Android Auto display</string>
+    <string name="look_row_hint">Size, driver side, theme, colour, name, apps and wallpaper</string>
+    <string name="look_reconnecting">Reconnecting Android Auto…</string>
+    <string name="look_size">Display size</string>
+    <string name="look_size_hint">How big Android Auto\'s icons and text are on the XL7 screen. Android Auto reconnects briefly.</string>
+    <string name="look_size_small">Small</string>
+    <string name="look_size_normal">Normal</string>
+    <string name="look_size_large">Large</string>
+    <string name="look_size_xlarge">Extra large</string>
+    <string name="look_theme">Theme</string>
+    <string name="look_theme_hint">Follows the sun at your location automatically. Changes within seconds.</string>
+    <string name="look_theme_sun">Automatic</string>
+    <string name="look_theme_phone">Follow phone</string>
+    <string name="look_theme_day">Day</string>
+    <string name="look_theme_night">Night</string>
+    <string name="look_driver">Driver side</string>
+    <string name="look_driver_hint">The Android Auto dock and buttons move to the driver\'s side. The Indonesian XL7 is right-hand drive.</string>
+    <string name="look_driver_left">Left</string>
+    <string name="look_driver_right">Right</string>
+    <string name="look_color">Screen colour</string>
+    <string name="look_color_hint">Corrects an XL7 panel that looks washed out or too cool/warm. Takes effect live in the car as you slide. Does not apply in Phone Screen mode.</string>
+    <string name="look_color_brightness">Brightness</string>
+    <string name="look_color_contrast">Contrast</string>
+    <string name="look_color_red">Red</string>
+    <string name="look_color_green">Green</string>
+    <string name="look_color_blue">Blue</string>
+    <string name="look_color_reset">Reset</string>
+    <string name="look_name">Name in Android Auto</string>
+    <string name="look_name_hint">The head-unit name Android Auto shows. Applies on the next reconnect.</string>
+    <string name="look_apps">Apps and wallpaper</string>
+    <string name="look_apps_hint">Set in Android Auto\'s settings on the phone, then shown on the XL7 on the next connect. Choose the app order and hide unused ones under Customise launcher.</string>
+    <string name="look_open_aa">Open Android Auto settings</string>
+    <string name="mode_aa">Android Auto</string>
+    <string name="mode_phone">Phone Screen</string>
+    <string name="phone_screen_on_body">The phone screen is showing in the car. Turn the phone sideways for full-screen video.</string>
+    <string name="phone_screen_waiting_body">Tap Start on the phone to show the phone screen in the car.</string>
+    <string name="phone_screen_ask">Show the phone screen</string>
+    <string name="notif_phone_consent_title">Show the phone screen on the XL7</string>
+    <string name="notif_phone_consent_text">Tap, then Start, to share the phone screen to the car.</string>
+    <string name="phone_screen_moving">The car is moving: switching to Android Auto. This guard can be turned off in Settings → Advanced.</string>
+    <string name="restarted_after_crash">Reopened after a crash: %1$s</string>
+
+    <!-- Settings, help, about -->
+    <string name="settings">Settings</string>
+    <string name="help">Help</string>
+    <string name="settings_updates">Check for updates</string>
+    <string name="settings_about">About</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="help_setup_again">Run Setup again</string>
+
+    <string name="settings_status_donor">Donor ✓ · Thank you!</string>
+    <string name="settings_support">Support</string>
+    <string name="settings_group_guides">Guides</string>
+    <string name="settings_group_custom">Customise</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_advanced_hint">Video, audio, auto-update, debug</string>
+    <string name="settings_updates_hint">Check for the latest version</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_hint">App display language</string>
+    <string name="lang_system">Follow system</string>
+    <string name="lang_in">Indonesia</string>
+    <string name="lang_en">English</string>
+    <string name="settings_share">Share app</string>
+    <string name="settings_share_hint">Send the link to other XL7 owners</string>
+    <string name="share_text">AA Bridge XL7 — Android Auto and YouTube on the Suzuki XL7 head unit. Download: https://s.id/bridge-xl7</string>
+    <string name="whats_new_title">What\'s new in this version</string>
+    <string name="whats_new">• Smooth/Sharp quality choice on Home\n• A \"Connect\" Quick Settings tile and icon shortcut\n• A reminder to start the server after a phone restart\n• English and a Share button</string>
+    <string name="whats_new_ok">OK</string>
+    <string name="settings_about_hint">Version, phone code, licence</string>
+    <string name="settings_setup_hint">Redo the permission and developer-mode steps</string>
+
+    <!-- Steering-wheel test -->
+    <string name="steering_test_title">Steering-wheel test</string>
+    <string name="steering_test_summary">Check whether the steering next/prev buttons reach the phone over Bluetooth</string>
+    <string name="steering_test_body">Make sure the phone is connected to the XL7 over Bluetooth. While this screen is open, press next, prev and play/pause on the steering wheel. Each button that reaches the phone shows below. Try it with the XL7 audio source set to Bluetooth Audio too.</string>
+    <string name="steering_test_waiting">Waiting for a button…</string>
+
+    <!-- Support -->
+    <string name="support_title">Need help?</string>
+    <string name="support_hint">Contact the app\'s author. Include the phone code for donation questions.</string>
+    <string name="support_email">Email</string>
+    <string name="support_discord">Discord</string>
+    <string name="support_copied">%1$s copied</string>
+    <string name="support_email_subject">AA Bridge XL7 · %1$s</string>
+    <string name="support_email_body">Hello,\n\n(write your question or problem here)\n\n---\nVersion: %1$s\nPhone code: %2$s\nPhone: %3$s, Android %4$s</string>
+
+    <!-- Guides -->
+    <string name="guide_connect">How to connect to the XL7</string>
+    <string name="guide_connect_hint">One-time setup, then steps for each drive</string>
+    <string name="guide_fermata">YouTube with Fermata</string>
+    <string name="guide_fermata_hint">Watch YouTube on the XL7 screen through Android Auto</string>
+    <string name="guide_faq">FAQ and troubleshooting</string>
+    <string name="guide_faq_hint">Black screen, Android Auto stuck, sound, donation</string>
+    <string name="guide_once">Setup (one time)</string>
+    <string name="guide_drive">Each drive (hotspot)</string>
+    <string name="guide_phone_mode">Phone Screen mode</string>
+    <string name="guide_fermata_install">Install Fermata</string>
+    <string name="guide_fermata_allow">Allow Fermata Auto in Android Auto</string>
+    <string name="guide_fermata_play">Watch on the XL7</string>
+    <string name="guide_fermata_safety">Video is for passengers or when parked only. Do not watch while driving.</string>
+    <string name="guide_open_fermata">Open the Fermata download page</string>
+    <string name="guide_open_aa">Open Android Auto settings</string>
+    <string name="guide_open_advanced">Open Advanced settings</string>
+    <string name="guide_ask_help">Ask for help (send log)</string>
+    <string name="made_by">For the Suzuki XL7</string>
+    <string name="about_credit">Based on AA Bridge by Ali Morgan and CarAALink by JObersi10</string>
+    <string name="about_license">Free and open source, GPL-3.0</string>
+
+    <!-- Setup -->
+    <string name="setup_title">Setup</string>
+    <string name="setup_subtitle">One time, about 2 minutes.</string>
+    <string name="setup_perm_title">Allow notifications, location and microphone</string>
+    <string name="setup_perm_body">Notifications tell you when Android Auto needs a tap. Location is for night mode. Microphone is for voice commands.</string>
+    <string name="setup_perm_button">Allow</string>
+    <string name="setup_dev_title">Enable Android Auto developer mode</string>
+    <string name="setup_dev_body">In Android Auto settings, scroll to the very bottom and tap Version 10 times. If Version is hidden behind the nav buttons, turn the phone sideways or use gesture navigation.</string>
+    <string name="setup_dev_done">Done</string>
+    <string name="setup_server_title">Start the Android Auto server</string>
+    <string name="setup_server_body">Tap ⋮, then Start head unit server.</string>
+    <string name="setup_car_title">Connect to the XL7</string>
+    <string name="setup_car_body">With a cable: plug a USB data cable into the XL7 and choose AA Bridge XL7. Without a cable: turn on the phone hotspot, connect the XL7 to it from the Network menu on the head unit, open the phone-link page, then tap the button below.</string>
+    <string name="guide_usb">Use a USB cable</string>
+</resources>
