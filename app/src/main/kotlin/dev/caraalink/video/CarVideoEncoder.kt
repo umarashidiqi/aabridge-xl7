@@ -36,9 +36,15 @@ class CarVideoEncoder(
     @Volatile private var released = false
 
     fun start() {
+        val caps = runCatching { codec.codecInfo.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC) }.getOrNull()
         val cbrSupported = runCatching {
-            codec.codecInfo.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
-                .encoderCapabilities.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
+            caps!!.encoderCapabilities.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
+        }.getOrDefault(false)
+        // The Mi 8's Qualcomm encoder has no low-latency mode, and asking for it failed the whole
+        // configure, which then dropped Baseline and CBR too: the car got bursty High-profile video
+        // its decoder stuttered on. Ask only for what the encoder says it has.
+        val lowLatencySupported = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R && runCatching {
+            caps!!.isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_LowLatency)
         }.getOrDefault(false)
 
         val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height).apply {
@@ -53,7 +59,7 @@ class CarVideoEncoder(
             // 1920-wide frames exceed Level 3.1. QDLink 1.9.8 switches to 4.0 there too.
             val level = if (maxOf(width, height) >= 1920) MediaCodecInfo.CodecProfileLevel.AVCLevel4 else MediaCodecInfo.CodecProfileLevel.AVCLevel31
             setInteger(MediaFormat.KEY_LEVEL, level)
-            setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
+            if (lowLatencySupported) setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
             // Constant bitrate: a variable one spends the same budget in bursts, which is exactly
             // what a cheap head-unit decoder cannot absorb. Only when the encoder says it can.
             if (cbrSupported) {
@@ -93,26 +99,29 @@ class CarVideoEncoder(
         }
         val handler = Handler(thread.looper)
         codec.setCallback(callback, handler)
-        try {
-            codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-        } catch (e: Exception) {
-            // Some encoders reject the baseline/level/low-latency hints; retry plain.
-            log("encoder configure with hints failed, retrying plain: $e")
-            listOf(
-                MediaFormat.KEY_PROFILE,
-                MediaFormat.KEY_LEVEL,
-                MediaFormat.KEY_LOW_LATENCY,
-                MediaFormat.KEY_BITRATE_MODE,
-            ).forEach { format.removeKey(it) }
-            codec.reset()
-            codec.setCallback(callback, handler)
-            codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+        // Drop one hint at a time, least important first, so a hint the encoder rejects costs only
+        // itself and Baseline and CBR, the two the car's decoder cares about, stay as long as they can.
+        val droppable = listOf(MediaFormat.KEY_LOW_LATENCY, MediaFormat.KEY_LEVEL, MediaFormat.KEY_BITRATE_MODE, MediaFormat.KEY_PROFILE)
+        var dropped = 0
+        while (true) {
+            try {
+                codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                break
+            } catch (e: Exception) {
+                val next = droppable.drop(dropped).firstOrNull { format.containsKey(it) } ?: throw e
+                dropped = droppable.indexOf(next) + 1
+                log("encoder configure failed ($e), retrying without $next")
+                format.removeKey(next)
+                codec.reset()
+                codec.setCallback(callback, handler)
+            }
         }
         inputSurface = codec.createInputSurface()
         codec.start()
         log(
             "encoder started: ${codec.name} ${width}x$height ${fps}fps ${bitRate}bps " +
-                "gop=${keyFrameIntervalSeconds}s bitrateMode=${if (cbrSupported) "cbr" else "default"}",
+                "gop=${keyFrameIntervalSeconds}s bitrateMode=${if (format.containsKey(MediaFormat.KEY_BITRATE_MODE)) "cbr" else "default"} " +
+                "profile=${if (format.containsKey(MediaFormat.KEY_PROFILE)) "baseline" else "default"} lowLatency=${format.containsKey(MediaFormat.KEY_LOW_LATENCY)}",
         )
     }
 
