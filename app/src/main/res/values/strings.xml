@@ -27,6 +27,8 @@
     <string name="fgs_channel">Koneksi mobil</string>
     <string name="fgs_stop">Putuskan</string>
     <string name="fgs_connected_wireless">Tersambung ke %1$s lewat hotspot</string>
+    <string name="fgs_connected_usb">Tersambung ke %1$s lewat kabel USB</string>
+    <string name="usb_open_failed">Kabel USB tidak bisa dibuka. Cabut lalu colok lagi, dan pilih AA Bridge XL7.</string>
     <string name="fgs_waiting_car">Menunggu XL7 tersambung ke hotspot</string>
 
     <!-- Beranda -->

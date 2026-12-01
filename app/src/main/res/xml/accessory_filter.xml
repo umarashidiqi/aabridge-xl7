@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The AOA identity CarbitLink head units announce over USB; CarbitLink's own phone app filters on
+     the same pair (from AA Bridge upstream's reverse-engineering, see docs/CarbitLink-Protocol.md). -->
+<resources>
+    <usb-accessory
+        manufacturer="Carbit"
+        model="CarbitDriverOversea" />
+</resources>

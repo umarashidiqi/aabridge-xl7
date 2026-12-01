@@ -21,6 +21,8 @@ import java.util.ArrayDeque
 class CarSession(
     private val context: Context,
     private val onEnded: (String) -> Unit,
+    /** Set for a USB cable session (the phone is the head unit's AOA accessory); null for the hotspot. */
+    private val accessory: android.hardware.usb.UsbAccessory? = null,
 ) : MirrorHost {
 
     private val logger = DiagnosticLogger(context, "car-session")
@@ -68,12 +70,26 @@ class CarSession(
         if (pxc?.sendP2C(PxcChannel.ACQUIRE_BT_A2DP, body) != true) logger.log("ACQUIRE_BT_A2DP: P2C channel not open yet")
     }
 
-    fun start() {
+    /** False only when the USB accessory could not be opened; the hotspot always starts. */
+    fun start(): Boolean {
         context.getSystemService(android.media.AudioManager::class.java)
             .registerAudioPlaybackCallback(playbackCallback, android.os.Handler(android.os.Looper.getMainLooper()))
         dev.caraalink.aa.AaReconnectBus.onCarColorChanged = { display.refreshColor() }
         features.start()
+        val usb = accessory
+        if (usb != null) {
+            val conn = dev.caraalink.usb.UsbAccessoryConnection.open(context, usb)
+            if (conn == null) {
+                logger.log("USB: openAccessory failed for ${usb.manufacturer}/${usb.model}")
+                release()
+                return false
+            }
+            logger.log("USB: ${usb.manufacturer}/${usb.model} opened, starting the ADB link")
+            transport = AdbTransport(conn, logger, channels(), ::onTransportClosed).also { it.start() }
+            return true
+        }
         transport = SocketTransport(logger, channels(), ::onTransportClosed, allowLan = true).also { it.start() }
+        return true
     }
 
     private fun channels(): (String) -> StreamHandler? {

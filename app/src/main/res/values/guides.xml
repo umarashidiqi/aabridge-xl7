@@ -15,6 +15,7 @@
         <item>Di Beranda AA Bridge, pilih mode Android Auto atau Layar HP, lalu ketuk Sambungkan ke XL7.</item>
         <item>Pertama kali tersambung: buka kunci HP, ketuk Continue di Android Auto, dan izinkan semuanya termasuk akses notifikasi.</item>
         <item>Selesai. AA Bridge boleh ditutup; koneksi tetap berjalan di notifikasi.</item>
+        <item>Pakai kabel: colok kabel data USB dari HP ke port USB XL7. Saat Android bertanya aplikasi mana, pilih AA Bridge XL7 dan Selalu. Tanpa hotspot.</item>
     </string-array>
     <string-array name="guide_phone_steps">
         <item>Pilih Layar HP di Beranda, sebelum atau sesudah tersambung.</item>
@@ -56,6 +57,7 @@
         <item>Sudah donasi tapi aplikasi belum terbuka</item>
         <item>Update gagal dengan \"App not installed\"</item>
         <item>Apakah aplikasi ini menghabiskan kuota?</item>
+        <item>Bisa pakai kabel USB?</item>
     </string-array>
     <string-array name="faq_answers">
         <item>Pastikan hotspot HP menyala, XL7 tersambung ke hotspot itu, dan halaman phone-link terbuka di layar mobil. Lalu ketuk Sambungkan lagi. Kalau masih gagal, matikan dan nyalakan hotspot, atau restart head unit dengan mematikan mesin sebentar.</item>
@@ -70,5 +72,6 @@
         <item>Pastikan kode HP tertulis di pesan donasi dan HP terhubung internet, lalu ketuk Cek donasi saya. Lupa menulis kode? Hubungi support lewat email umar.namaku@gmail.com atau Discord umarasik, sertakan kode HP dari Pengaturan → Tentang dan nama donatur di Saweria.</item>
         <item>Aplikasi yang terpasang dibuat dengan kunci lain, misalnya build dari komputer. Hapus AA Bridge XL7, lalu pasang APK dari halaman rilis GitHub. Setelah itu update berikutnya bisa langsung dari aplikasi.</item>
         <item>Tidak untuk koneksi ke mobil: XL7 tersambung lewat hotspot HP di jaringan lokal. Kuota hanya terpakai oleh aplikasi yang memang memakai internet, seperti Maps, Spotify atau YouTube.</item>
+        <item>Bisa. Colok kabel data USB (bukan kabel charge saja) dari HP ke port USB XL7, lalu pilih AA Bridge XL7 saat Android bertanya. AA Bridge tersambung sendiri tanpa hotspot. Kalau tidak muncul pertanyaan, cabut-colok kabel atau coba port USB lain.</item>
     </string-array>
 </resources>

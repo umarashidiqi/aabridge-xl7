@@ -11,7 +11,7 @@ enum class ConnectionPhase {
     ERROR,
 }
 
-enum class CarLink { NONE, HOTSPOT }
+enum class CarLink { NONE, HOTSPOT, USB }
 
 /** Hotspot progress for Home; IDLE once connected or when nothing is happening. */
 enum class WirelessPhase { IDLE, NOT_FOUND, WAITING_HOTSPOT }

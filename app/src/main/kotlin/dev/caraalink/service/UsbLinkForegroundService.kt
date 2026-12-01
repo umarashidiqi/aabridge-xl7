@@ -75,6 +75,7 @@ class UsbLinkForegroundService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        registerReceiver(usbDetachReceiver, IntentFilter(android.hardware.usb.UsbManager.ACTION_USB_ACCESSORY_DETACHED))
         registerReceiver(screenReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF).apply {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_USER_PRESENT)
@@ -86,6 +87,11 @@ class UsbLinkForegroundService : Service() {
         Log.i(TAG, "onStartCommand: action=${intent?.action}")
         when (intent?.action) {
             ACTION_START_HOTSPOT -> beginHotspot()
+            ACTION_START_USB -> {
+                @Suppress("DEPRECATION")
+                val accessory = intent.getParcelableExtra<android.hardware.usb.UsbAccessory>(android.hardware.usb.UsbManager.EXTRA_ACCESSORY)
+                beginUsb(accessory)
+            }
             ACTION_PHONE_SCREEN_START -> startPhoneScreen(
                 intent.getIntExtra(EXTRA_RESULT_CODE, 0),
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -112,6 +118,7 @@ class UsbLinkForegroundService : Service() {
         session = null
         ConnectionStateHolder.removeListener(stateListener)
         runCatching { unregisterReceiver(screenReceiver) }
+        runCatching { unregisterReceiver(usbDetachReceiver) }
         releaseWakeLock()
         super.onDestroy()
     }
@@ -335,11 +342,65 @@ class UsbLinkForegroundService : Service() {
         }, "hotspot-discovery").apply { isDaemon = true }.start()
     }
 
+    // --- USB cable: the phone is the head unit's AOA accessory, as with CarbitLink's own app ---
+
+    /** Unplugged: end the cable session; a hotspot session is left alone. */
+    private val usbDetachReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (ConnectionStateHolder.snapshot.link != CarLink.USB) return
+            phoneLog.log("USB: cable unplugged")
+            stopping = true
+            stopSelfCleanly()
+        }
+    }
+
+    /**
+     * The car's USB port opened AA Bridge. Replaces any hotspot wait or session: one link at a
+     * time, and the cable is what the driver just chose. Android Auto keeps running and the new
+     * session takes it over.
+     */
+    private fun beginUsb(accessory: android.hardware.usb.UsbAccessory?) {
+        startForegroundWithMic()
+        if (accessory == null) {
+            phoneLog.log("USB: start without an accessory -- ignored")
+            if (session == null) stopSelf()
+            return
+        }
+        phoneLog.log("USB: ${accessory.manufacturer}/${accessory.model} attached")
+        stopping = false
+        acquireWakeLock()
+        cancelWaitTimeout()
+        discoveryAttempt++
+        session?.stop()
+        session = null
+        ConnectionStateHolder.update {
+            it.copy(link = CarLink.USB, wireless = WirelessPhase.IDLE, phase = ConnectionPhase.DISCONNECTED, hotspotStatus = HotspotStatus.IDLE)
+        }
+        lateinit var s: CarSession
+        s = CarSession(this, { reason ->
+            handler.post {
+                if (session !== s) return@post
+                phoneLog.log("USB session ended: $reason")
+                session = null
+                stopping = true
+                stopSelfCleanly()
+            }
+        }, accessory)
+        session = s
+        s.onNeedsPhoneConsent = { handler.post { if (session === s) notifyPhoneConsent() } }
+        if (!s.start()) {
+            ConnectionStateHolder.update { it.copy(phase = ConnectionPhase.ERROR, lastError = getString(R.string.usb_open_failed)) }
+            session = null
+            stopping = true
+            stopSelfCleanly()
+        }
+    }
+
     private fun startSession() {
         session?.stop()
         session = null
         lateinit var s: CarSession
-        s = CarSession(this) { reason -> handler.post { if (session === s) onSessionEnded(reason) } }
+        s = CarSession(this, { reason -> handler.post { if (session === s) onSessionEnded(reason) } })
         session = s
         s.onNeedsPhoneConsent = { handler.post { if (session === s) notifyPhoneConsent() } }
         s.start()
@@ -484,6 +545,7 @@ class UsbLinkForegroundService : Service() {
 
     // Drivers see this on every drive, so plain words; the raw error stays in the logs.
     private fun statusText(snapshot: ConnectionSnapshot): String = when {
+        snapshot.phase == ConnectionPhase.STREAMING && snapshot.link == CarLink.USB -> getString(R.string.fgs_connected_usb, snapshot.carName ?: "")
         snapshot.phase == ConnectionPhase.STREAMING -> getString(R.string.fgs_connected_wireless, snapshot.carName ?: "")
         else -> getString(R.string.fgs_waiting_car)
     }
@@ -501,6 +563,7 @@ class UsbLinkForegroundService : Service() {
 
         const val ACTION_STOP = "dev.caraalink.service.action.STOP"
         const val ACTION_START_HOTSPOT = "dev.caraalink.service.action.START_HOTSPOT"
+        const val ACTION_START_USB = "dev.caraalink.service.action.START_USB"
         const val ACTION_PHONE_SCREEN_START = "dev.caraalink.service.action.PHONE_SCREEN_START"
         const val ACTION_SET_MODE = "dev.caraalink.service.action.SET_MODE"
         const val EXTRA_MODE = "mode"

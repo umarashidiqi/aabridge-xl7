@@ -38,9 +38,28 @@ class MainActivity : ComponentActivity() {
 
     private val askPhoneScreen = mutableStateOf(false)
 
+    /**
+     * Plugging the phone into the car opens AA Bridge with the accessory (manifest filter, the
+     * same Carbit identity CarbitLink's own app matches). Start the cable session from here.
+     * Reopened from recents, the intent is old: the cable may be long gone.
+     */
+    private fun startUsbIfAttached(intent: android.content.Intent?) {
+        if (intent?.action != android.hardware.usb.UsbManager.ACTION_USB_ACCESSORY_ATTACHED) return
+        if (intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        @Suppress("DEPRECATION")
+        val accessory = intent.getParcelableExtra<android.hardware.usb.UsbAccessory>(android.hardware.usb.UsbManager.EXTRA_ACCESSORY) ?: return
+        Log.i(TAG, "USB accessory attached: ${accessory.manufacturer}/${accessory.model}")
+        startForegroundService(
+            android.content.Intent(this, dev.caraalink.service.UsbLinkForegroundService::class.java)
+                .setAction(dev.caraalink.service.UsbLinkForegroundService.ACTION_START_USB)
+                .putExtra(android.hardware.usb.UsbManager.EXTRA_ACCESSORY, accessory),
+        )
+    }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        startUsbIfAttached(intent)
         if (intent.getBooleanExtra(EXTRA_ASK_PHONE_SCREEN, false)) askPhoneScreen.value = true
     }
 
@@ -57,6 +76,7 @@ class MainActivity : ComponentActivity() {
         }
         dev.caraalink.update.UpdateChecker.checkIfDue(this)
         if (savedInstanceState == null) Donation.syncTrial(this)
+        if (savedInstanceState == null) startUsbIfAttached(intent)
         val carConnected = { ConnectionStateHolder.snapshot.phase.isCarConnected() }
         val firstScreen = when {
             !AppSettings.setupComplete(this) -> Screen.SETUP
