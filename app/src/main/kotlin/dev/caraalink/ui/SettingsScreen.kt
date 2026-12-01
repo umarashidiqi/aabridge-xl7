@@ -135,7 +135,6 @@ fun SettingsScreen(
 private fun StatusCard(onDonate: () -> Unit) {
     val context = LocalContext.current
     val donor = Donation.isUnlocked(context)
-    val left = Donation.daysLeft(context)
     val shape = RoundedCornerShape(20.dp)
     Row(
         Modifier
@@ -155,14 +154,8 @@ private fun StatusCard(onDonate: () -> Unit) {
             Text(stringResource(R.string.app_name), color = Dash.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text("v${BuildConfig.VERSION_NAME} · ${stringResource(R.string.car_model)}", color = Dash.Muted, fontSize = 13.sp)
             Spacer(Modifier.height(4.dp))
-            val status = when {
-                donor -> stringResource(R.string.settings_status_donor)
-                !Donation.enabled -> null
-                left == null -> stringResource(R.string.settings_status_not_started, Donation.TRIAL_DAYS)
-                left > 0 -> stringResource(R.string.settings_status_free, left)
-                else -> stringResource(R.string.settings_status_locked)
-            }
-            status?.let { Text(it, color = if (donor) Dash.Teal else Dash.Amber, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+            // Only donors see a line here; the trial is left unsaid, the Dukung button is enough.
+            if (donor) Text(stringResource(R.string.settings_status_donor), color = Dash.Teal, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
         if (!donor && Donation.enabled) {
             Text(

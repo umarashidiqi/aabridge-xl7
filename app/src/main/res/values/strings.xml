@@ -145,9 +145,6 @@
 
     <!-- Pengaturan -->
     <string name="settings_status_donor">Donatur ✓ · Terima kasih!</string>
-    <string name="settings_status_free">Sisa %1$d hari coba gratis</string>
-    <string name="settings_status_not_started">Coba gratis %1$d hari, mulai saat pertama tersambung ke XL7</string>
-    <string name="settings_status_locked">Masa coba selesai</string>
     <string name="settings_support">Dukung</string>
     <string name="settings_group_guides">Panduan</string>
     <string name="settings_group_custom">Kustomisasi</string>
