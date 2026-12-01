@@ -222,3 +222,18 @@ From live logs on one car, not from decompiled code.
   preflight on the phone: it needs the phone unlocked, the Welcome screen accepted and notification
   access granted. A car once declined there stays on Android Auto's rejected list
   (`CarInfo authorization: REJECTED`) until "Forget all cars".
+
+## Steering-wheel buttons (from CarbitLink-EasyConnection 6.6.2, net.easyconn.carman.wws)
+
+Facts read from the phone app, for interoperability:
+
+- `0x00010020` C2P is `ECP_C2P_ENABLE_DOWNLOAD_PHONE_AUDIO` (`{"tts","vr","talkie","music","autoChangeToBT"}`):
+  the head unit says which phone audio it would take over the link. Not a button message.
+- `0x00010350` C2P is `ECP_C2P_SEND_BTN_EVENT_TO_PHONE`, body `{"code": <key>, "type": 2|4}`
+  (2 = down, 4 = up). The XL7 never sent it to us.
+- `0x00020210` P2C is `ECP_P2C_ACQUIRE_BT_A2DP`, body `{"sendPlayEvent": <music playing>}`. The phone
+  app sends it whenever music starts (and in split-mirror mode), only while Bluetooth A2DP is
+  connected. It asks the head unit to take its audio from the phone's Bluetooth.
+- Observed on the XL7: with only Bluetooth and its own BT Music app, the steering-wheel buttons
+  reach the phone over AVRCP; with the CarbitLink mirror up and no `ACQUIRE_BT_A2DP`, they reach
+  neither AVRCP nor the link.

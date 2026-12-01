@@ -150,6 +150,13 @@ class PxcChannel(
     companion object {
         const val CLIENT_INFO = 0x10010
         const val P2C_CHANNEL = 0x20000
+        /**
+         * ECP_P2C_ACQUIRE_BT_A2DP, `{"sendPlayEvent": bool}`: asks the head unit to take its audio
+         * from the phone's Bluetooth while the mirror stays up. CarbitLink's phone app sends it
+         * whenever music starts (MusicServiceManager), and with Bluetooth as its source the XL7
+         * sends its steering-wheel buttons to the phone over AVRCP.
+         */
+        const val ACQUIRE_BT_A2DP = 0x20210
         const val HEARTBEAT = 0x70000000
     }
 }

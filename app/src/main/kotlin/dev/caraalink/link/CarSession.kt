@@ -53,7 +53,24 @@ class CarSession(
     private var waitingForKey = true
 
     /** Opens the ports the car connects to; the car shows up on its first CLIENT_INFO. */
+    /** Music started on the phone: ask the car for Bluetooth audio again, as CarbitLink's app does. */
+    private val playbackCallback = object : android.media.AudioManager.AudioPlaybackCallback() {
+        override fun onPlaybackConfigChanged(configs: MutableList<android.media.AudioPlaybackConfiguration>) {
+            val playing = configs.any { it.audioAttributes.usage == android.media.AudioAttributes.USAGE_MEDIA }
+            if (playing && !mediaPlaying) acquireBluetoothAudio(true)
+            mediaPlaying = playing
+        }
+    }
+    @Volatile private var mediaPlaying = false
+
+    private fun acquireBluetoothAudio(playing: Boolean) {
+        val body = JSONObject().put("sendPlayEvent", playing).toString().toByteArray(Charsets.UTF_8)
+        if (pxc?.sendP2C(PxcChannel.ACQUIRE_BT_A2DP, body) != true) logger.log("ACQUIRE_BT_A2DP: P2C channel not open yet")
+    }
+
     fun start() {
+        context.getSystemService(android.media.AudioManager::class.java)
+            .registerAudioPlaybackCallback(playbackCallback, android.os.Handler(android.os.Looper.getMainLooper()))
         dev.caraalink.aa.AaReconnectBus.onCarColorChanged = { display.refreshColor() }
         features.start()
         transport = SocketTransport(logger, channels(), ::onTransportClosed, allowLan = true).also { it.start() }
@@ -110,6 +127,7 @@ class CarSession(
         pollThread = null
         AndroidAutoServer.cancelNeedsTap(context)
         dev.caraalink.aa.AaReconnectBus.onVideoSettingsChanged = null
+        runCatching { context.getSystemService(android.media.AudioManager::class.java).unregisterAudioPlaybackCallback(playbackCallback) }
         dev.caraalink.aa.AaReconnectBus.onCarColorChanged = null
         // Android Auto stays up between car connections: the next hotspot session takes it over, and
         // closing it mid-handshake wedges its server ("Already connected" later).
@@ -529,6 +547,10 @@ class CarSession(
         }
         logger.log("data stream open; encoded so far=$framesEncoded, requesting keyframe")
         ConnectionStateHolder.update { it.copy(phase = ConnectionPhase.STREAMING) }
+        // The car is showing us now: have it play the phone's Bluetooth audio, so its steering-wheel
+        // buttons come to the phone too.
+        mediaPlaying = context.getSystemService(android.media.AudioManager::class.java).isMusicActive
+        acquireBluetoothAudio(mediaPlaying)
         encoder?.requestKeyFrame()
         display.redraw()
     }
