@@ -48,6 +48,14 @@ fun AboutScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = Dash.Text)
             Text(BuildConfig.VERSION_NAME, style = MaterialTheme.typography.bodyLarge, color = Dash.Muted)
+            // The code is what a donor quotes when asking for help with an unlock.
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val donor = dev.caraalink.donation.Donation.isUnlocked(context)
+            Text(
+                stringResource(if (donor) R.string.about_donor else R.string.about_device, dev.caraalink.donation.Donation.deviceCode(context)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (donor) Dash.Teal else Dash.Muted,
+            )
             Spacer(Modifier.height(20.dp))
             Link(stringResource(R.string.made_by), AUTHOR_URL)
             Link(stringResource(R.string.about_credit), CREDIT_URL)

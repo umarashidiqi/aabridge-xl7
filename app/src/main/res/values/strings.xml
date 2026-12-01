@@ -57,6 +57,24 @@
     <string name="tile_server">Server</string>
     <string name="tile_hotspot">Hotspot</string>
     <string name="tile_car">Mobil</string>
+    <!-- Donasi -->
+    <string name="donate_title">Dukung AA Bridge XL7</string>
+    <string name="donate_body">Terima kasih sudah memakai AA Bridge XL7 %1$d kali. Aplikasi ini dibuat dan dirawat sendiri. Untuk lanjut memakainya, dukung dengan donasi lewat Saweria. Cukup sekali, berlaku selamanya di HP ini.</string>
+    <string name="donate_code_label">Kode HP ini</string>
+    <string name="donate_copy">Salin kode</string>
+    <string name="donate_code_copied">Kode HP disalin</string>
+    <string name="donate_step1">1. Ketuk Donasi di Saweria (kode HP otomatis tersalin).</string>
+    <string name="donate_step2">2. Tempel kode HP di kolom pesan donasi, minimal Rp 10.000.</string>
+    <string name="donate_step3">3. Kembali ke sini. Aplikasi terbuka sendiri dalam beberapa detik setelah donasi diterima.</string>
+    <string name="donate_open_saweria">Donasi di Saweria</string>
+    <string name="donate_check">Cek donasi saya</string>
+    <string name="donate_checking">Mengecek donasi…</string>
+    <string name="donate_not_yet">Donasi untuk kode ini belum diterima.</string>
+    <string name="donate_failed">Gagal mengecek: %1$s. Pastikan HP terhubung ke internet.</string>
+    <string name="donate_thanks">Terima kasih atas dukungannya! Aplikasi sudah terbuka.</string>
+    <string name="about_donor">Donatur ✓ · %1$s</string>
+    <string name="about_device">Kode HP: %1$s</string>
+
     <!-- Pembaruan -->
     <string name="update_available">Pembaruan tersedia: %1$s</string>
     <string name="update_ask_install">Unduh dan pasang sekarang?</string>

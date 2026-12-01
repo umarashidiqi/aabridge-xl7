@@ -50,6 +50,15 @@ val updateOwner: String = providers.gradleProperty("updateOwner").orNull?.takeIf
 val updateRepo: String = providers.gradleProperty("updateRepo").orNull?.takeIf { it.isNotBlank() } ?: "aabridge-xl7"
 
 /**
+ * The donation Worker (server/donation-worker) and the public key its unlock tokens verify against
+ * (tools/donation-keys.mjs). A blank API leaves the donation gate off, so a build made before the
+ * Worker exists never locks anyone out.
+ */
+val donationApi: String = providers.gradleProperty("donationApi").orNull ?: ""
+val donationPubkey: String = providers.gradleProperty("donationPubkey").orNull
+    ?: "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkL7pi2USXpYWTKUKyU8qa+e0KNVlFmo+kDUaSwyhs4Z9foftpIG+8ZTKJUpCrvRsHPl3GX7JKytooM+3rSRfgw=="
+
+/**
  * Stamped into BuildConfig and into the release tag, so both come from one place.
  * Bump the fallback here when cutting a release by hand.
  */
@@ -74,6 +83,8 @@ android {
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
         buildConfigField("String", "UPDATE_OWNER", "\"$updateOwner\"")
         buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
+        buildConfigField("String", "DONATION_API", "\"$donationApi\"")
+        buildConfigField("String", "DONATION_PUBKEY", "\"$donationPubkey\"")
     }
 
     buildFeatures {

@@ -1,0 +1,59 @@
+// Pure parts of the donation Worker, shared with its tests (node --test). Web Crypto only, so the
+// same code runs on Cloudflare Workers and on Node.
+
+/** XL7-4F2A-91C3 and anything a donor might type for it ("xl7 4f2a91c3") read as XL74F2A91C3. */
+export function normalizeCode(raw) {
+  if (!raw) return null;
+  const m = String(raw).toUpperCase().match(/XL7[\s\-_.]*([0-9A-F]{4})[\s\-_.]*([0-9A-F]{4})/);
+  return m ? `XL7-${m[1]}-${m[2]}` : null;
+}
+
+/** The first device code in a donation message, or null. */
+export function findCode(message) {
+  return normalizeCode(message);
+}
+
+/** What the token signs; the app checks exactly this string. */
+export function unlockMessage(code) {
+  return `aabridge-xl7:unlock:v1:${code}`;
+}
+
+/**
+ * Saweria signs version+id+amount_raw+donator_name+donator_email with HMAC-SHA256 keyed by the
+ * stream key, sent hex in Saweria-Callback-Signature. Not documented by Saweria: taken from
+ * SuspiciousLookingOwl/saweria-webhook-express, so a mismatch is logged, not fatal, when the
+ * URL secret already matched.
+ */
+export function hmacData(p) {
+  return ["version", "id", "amount_raw", "donator_name", "donator_email"].map((k) => p[k] ?? "").join("");
+}
+
+export async function hmacHex(key, data) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(data)));
+  return [...sig].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function timingSafeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+/** Whether a webhook body is a donation that unlocks a phone; the reason when it is not. */
+export function judgeDonation(body, minAmount) {
+  if (!body || body.type !== "donation") return { ok: false, reason: "not a donation" };
+  const code = findCode(body.message);
+  if (!code) return { ok: false, reason: "no device code in the message" };
+  const amount = Number(body.amount_raw);
+  if (!(amount >= minAmount)) return { ok: false, reason: `amount ${amount} below ${minAmount}`, code };
+  return { ok: true, code, amount };
+}
+
+/** ECDSA P-256 over [unlockMessage], base64 of the raw r||s (the app turns it into DER). */
+export async function signUnlock(privateJwk, code) {
+  const key = await crypto.subtle.importKey("jwk", privateJwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(unlockMessage(code)));
+  return btoa(String.fromCharCode(...new Uint8Array(sig)));
+}

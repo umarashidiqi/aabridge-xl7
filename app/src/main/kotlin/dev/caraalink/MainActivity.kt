@@ -11,7 +11,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import dev.caraalink.connection.ConnectionStateHolder
+import dev.caraalink.donation.Donation
 import dev.caraalink.settings.AppSettings
+import dev.caraalink.ui.DonateScreen
+import dev.caraalink.ui.isCarConnected
 import dev.caraalink.ui.AboutScreen
 import dev.caraalink.ui.CustomizeScreen
 import dev.caraalink.ui.HelpScreen
@@ -20,7 +24,7 @@ import dev.caraalink.ui.SettingsScreen
 import dev.caraalink.ui.SetupScreen
 import dev.caraalink.ui.theme.AaBridgeTheme
 
-enum class Screen { SETUP, HOME, SETTINGS, HELP, ABOUT, CUSTOMIZE }
+enum class Screen { SETUP, HOME, SETTINGS, HELP, ABOUT, CUSTOMIZE, DONATE }
 
 /** The phone app: one Compose activity. */
 class MainActivity : ComponentActivity() {
@@ -51,7 +55,13 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, getString(R.string.restarted_after_crash, summary), Toast.LENGTH_LONG).show()
         }
         dev.caraalink.update.UpdateChecker.checkIfDue(this)
-        val firstScreen = if (AppSettings.setupComplete(this)) Screen.HOME else Screen.SETUP
+        if (savedInstanceState == null) Donation.countOpen(this)
+        val carConnected = { ConnectionStateHolder.snapshot.phase.isCarConnected() }
+        val firstScreen = when {
+            !AppSettings.setupComplete(this) -> Screen.SETUP
+            Donation.mustDonate(this, carConnected()) -> Screen.DONATE
+            else -> Screen.HOME
+        }
         if (intent?.getBooleanExtra(EXTRA_ASK_PHONE_SCREEN, false) == true) askPhoneScreen.value = true
         setContent {
             AaBridgeTheme {
@@ -62,12 +72,15 @@ class MainActivity : ComponentActivity() {
                     if (screen == Screen.HOME) fromSettings = false
                 }
                 // The notification lands on Home whatever screen was open.
-                if (askPhoneScreen.value && screen != Screen.SETUP) screen = Screen.HOME
-                BackHandler(enabled = screen != Screen.HOME && screen != Screen.SETUP) { back() }
+                if (askPhoneScreen.value && screen != Screen.SETUP && screen != Screen.DONATE) screen = Screen.HOME
+                // Back on the donation screen leaves the app, as on Home.
+                BackHandler(enabled = screen != Screen.HOME && screen != Screen.SETUP && screen != Screen.DONATE) { back() }
                 when (screen) {
                     Screen.SETUP -> SetupScreen(onDone = { screen = Screen.HOME })
+                    Screen.DONATE -> DonateScreen(onUnlocked = { screen = Screen.HOME })
                     Screen.HOME -> HomeScreen(
                         onOpenSettings = { screen = Screen.SETTINGS },
+                        onNeedDonation = { screen = Screen.DONATE },
                         askPhoneScreen = askPhoneScreen.value,
                         onPhoneScreenAsked = { askPhoneScreen.value = false },
                     )

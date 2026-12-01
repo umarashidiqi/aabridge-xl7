@@ -52,6 +52,7 @@ import dev.caraalink.connection.ConnectionSnapshot
 import dev.caraalink.connection.ConnectionStateHolder
 import dev.caraalink.diagnostics.DiagnosticLogger
 import dev.caraalink.service.UsbLinkForegroundService
+import dev.caraalink.donation.Donation
 import dev.caraalink.settings.AppSettings
 import dev.caraalink.ui.theme.Dash
 import dev.caraalink.wireless.HotspotStatus
@@ -144,7 +145,12 @@ private fun setCarMode(context: Context, mode: AppSettings.CarMode) {
 }
 
 @Composable
-fun HomeScreen(onOpenSettings: () -> Unit, askPhoneScreen: Boolean = false, onPhoneScreenAsked: () -> Unit = {}) {
+fun HomeScreen(
+    onOpenSettings: () -> Unit,
+    onNeedDonation: () -> Unit = {},
+    askPhoneScreen: Boolean = false,
+    onPhoneScreenAsked: () -> Unit = {},
+) {
     val context = LocalContext.current
     val serverRunning = rememberServerRunning()
     val connection = rememberConnection()
@@ -277,7 +283,7 @@ fun HomeScreen(onOpenSettings: () -> Unit, askPhoneScreen: Boolean = false, onPh
                 GlowButton(stringResource(R.string.phone_screen_ask), askPrompt)
                 Spacer(Modifier.height(4.dp))
             }
-            HomeActions(state)
+            HomeActions(state, onNeedDonation)
             SendLogsLink()
         }
     }
@@ -285,11 +291,14 @@ fun HomeScreen(onOpenSettings: () -> Unit, askPhoneScreen: Boolean = false, onPh
 
 /** The main and secondary actions; each state offers its own next step. */
 @Composable
-private fun HomeActions(state: HomeState) {
+private fun HomeActions(state: HomeState, onNeedDonation: () -> Unit) {
     val context = LocalContext.current
     when (state) {
         HomeState.READY, HomeState.NOT_FOUND -> {
-            GlowButton(stringResource(R.string.home_connect_xl7), { startHotspot(context) })
+            // The only gate: before a new connection, never during one.
+            GlowButton(stringResource(R.string.home_connect_xl7), {
+                if (Donation.mustDonate(context, carConnected = false)) onNeedDonation() else startHotspot(context)
+            })
             Spacer(Modifier.height(4.dp))
             DashLink(stringResource(R.string.home_hotspot_settings)) { openHotspotSettings(context) }
         }

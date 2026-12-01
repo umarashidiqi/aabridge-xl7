@@ -1,0 +1,18 @@
+name = "aabridge-xl7-donation"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Smallest donation, in rupiah, that unlocks a phone. Change here and redeploy; no app update needed.
+MIN_AMOUNT = "10000"
+
+# Filled in by `npx wrangler kv namespace create DONATIONS` (see README.md).
+[[kv_namespaces]]
+binding = "DONATIONS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Secrets, never in this file (npx wrangler secret put <NAME>):
+#   WEBHOOK_SECRET      random string, also in the webhook URL Saweria calls
+#   SAWERIA_STREAM_KEY  Saweria's stream key, to check its signature header
+#   ADMIN_SECRET        random string for POST /grant
+#   SIGNING_KEY         contents of ~/.aabridge-xl7-release/donation-signing.jwk

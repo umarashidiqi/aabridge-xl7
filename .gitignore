@@ -34,3 +34,7 @@ usbmon-*.log
 cl*.txt
 # AA Bridge "Send logs" archives (head-unit serial, CarbitLink OTA credentials)
 AABridge-logs-*.zip
+
+# donation Worker (wrangler)
+node_modules/
+.wrangler/
