@@ -79,10 +79,19 @@ Di Beranda, pilih **Android Auto** atau **Layar HP**.
 
 ### Fermata Auto (YouTube di dalam Android Auto)
 
-Android Auto hanya menjalankan aplikasi layar penuh seperti Fermata Auto di head unit developer Google.
-Nyalakan **Pengaturan → Lanjutan → Android Auto → Identitas head unit developer (Fermata Auto)**,
-lalu buka Fermata Auto dari peluncur Android Auto. Ini bergantung pada pengaturan server Google; kalau
-Fermata Auto tetap tidak muncul, pakai mode Layar HP.
+Android Auto hanya menjalankan aplikasi layar penuh seperti Fermata Auto kalau diizinkan. Dua cara:
+
+1. **Tanpa root:** nyalakan **Pengaturan → Lanjutan → Android Auto → Identitas head unit developer**.
+   Bergantung pada pengaturan server Google, jadi tidak selalu berhasil.
+2. **Dengan root (Magisk):** set flag Android Auto untuk aplikasi luar di
+   `/data/user/0/com.google.android.gms/databases/phenotype.db` (tabel `FlagOverrides`, paket
+   `com.google.android.projection.gearhead`), antara lain `AppValidation__should_bypass_validation`,
+   `UnknownSources__allow_full_screen_apps` dan `UnknownSources__enabled` = true. Akses database perlu
+   `su --mount-master`. Daftar lengkapnya mengikuti tweak "Patch custom apps" di
+   [AndroidAutoX](https://github.com/Xiddoc/AndroidAutoX); di Play Services yang masih memakai format
+   lama, aplikasi itu sendiri tidak bisa menulisnya. Cara ini terbukti di XL7.
+
+Kalau keduanya tidak berhasil, pakai mode Layar HP.
 
 ## Kalau ada masalah
 
