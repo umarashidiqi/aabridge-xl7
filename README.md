@@ -117,6 +117,14 @@ Kode HP juga ada di Pengaturan → Tentang. Cara kerjanya ada di
 - **Kirim log:** di beranda ada tombol **Kirim log**. File log berisi nomor seri head unit, jadi
   jangan diunggah ke tempat umum.
 
+## Support
+
+- **Email:** umar.namaku@gmail.com
+- **Discord:** umarasik
+
+Sertakan **kode HP** (Pengaturan → Tentang) kalau pertanyaannya soal donasi, dan **Kirim log** dari
+Beranda kalau soal koneksi.
+
 ## Batasan
 
 - Mode developer Android Auto bukan fitur resmi, jadi update Android Auto bisa merusaknya.

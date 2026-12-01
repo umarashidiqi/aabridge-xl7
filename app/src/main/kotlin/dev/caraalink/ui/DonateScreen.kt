@@ -142,8 +142,10 @@ fun DonateScreen(onUnlocked: () -> Unit) {
                 Spacer(Modifier.height(8.dp))
                 Text(it, color = Dash.Amber, fontSize = 14.sp, textAlign = TextAlign.Center)
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
         }
+        SupportCard()
+        Spacer(Modifier.height(24.dp))
     }
 }
 

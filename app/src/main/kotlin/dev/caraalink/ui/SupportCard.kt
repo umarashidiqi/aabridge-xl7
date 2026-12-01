@@ -1,0 +1,113 @@
+package dev.caraalink.ui
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Face
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.caraalink.BuildConfig
+import dev.caraalink.R
+import dev.caraalink.donation.Donation
+import dev.caraalink.ui.theme.Dash
+
+const val SUPPORT_EMAIL = "umar.namaku@gmail.com"
+const val SUPPORT_DISCORD_NAME = "umarasik"
+const val SUPPORT_DISCORD_ID = "593383394919055384"
+
+/**
+ * Where to get help: email, prefilled with the version and the phone's code so a donation or a
+ * bug can be found, and Discord. Shown in Settings, on the donation page and under the FAQ.
+ */
+@Composable
+fun SupportCard(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .clip(shape)
+            .background(Dash.Tile)
+            .border(1.dp, Dash.TileBorder, shape)
+            .padding(16.dp),
+    ) {
+        Text(stringResource(R.string.support_title), color = Dash.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(4.dp))
+        Text(stringResource(R.string.support_hint), color = Dash.Muted, fontSize = 13.sp)
+        Spacer(Modifier.height(12.dp))
+        ContactRow(Icons.Rounded.Email, stringResource(R.string.support_email), SUPPORT_EMAIL) {
+            val code = Donation.deviceCode(context)
+            val body = context.getString(R.string.support_email_body, BuildConfig.VERSION_NAME, code, android.os.Build.MODEL, android.os.Build.VERSION.RELEASE)
+            val mail = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$SUPPORT_EMAIL"))
+                .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.support_email_subject, code))
+                .putExtra(Intent.EXTRA_TEXT, body)
+            runCatching { context.startActivity(Intent.createChooser(mail, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                .onFailure { copy(context, SUPPORT_EMAIL) }
+        }
+        Spacer(Modifier.height(8.dp))
+        ContactRow(Icons.Rounded.Face, stringResource(R.string.support_discord), SUPPORT_DISCORD_NAME) {
+            // Copy the name first: the profile link only works with the Discord app or a signed-in browser.
+            copy(context, SUPPORT_DISCORD_NAME)
+            runCatching {
+                context.startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.com/users/$SUPPORT_DISCORD_ID")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        }
+    }
+}
+
+private fun copy(context: android.content.Context, text: String) {
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(text, text))
+    Toast.makeText(context, context.getString(R.string.support_copied, text), Toast.LENGTH_SHORT).show()
+}
+
+@Composable
+private fun ContactRow(icon: ImageVector, label: String, value: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Dash.Teal.copy(alpha = 0.06f))
+            .clickable(onClick = onClick)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(Dash.Teal.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = Dash.Teal, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(label, color = Dash.Muted, fontSize = 12.sp)
+            Text(value, color = Dash.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}

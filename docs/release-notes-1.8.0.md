@@ -9,7 +9,7 @@ lewat donasi di [saweria.co/umardev](https://saweria.co/umardev) sebelum bisa di
   itu, termasuk setelah aplikasi dipasang ulang.
 - Sesi yang sedang berjalan di mobil tidak pernah diputus, dan layar mobil tidak pernah menampilkan
   permintaan donasi.
-- Lupa menulis kode HP di pesan donasi? Hubungi pembuatnya dengan kode HP dari **Pengaturan → Tentang**.
+- Lupa menulis kode HP di pesan donasi? Hubungi support dengan kode HP dari **Pengaturan → Tentang**.
 
 ## Pengaturan baru
 - Kartu status di atas: versi, status donasi, dan tombol Dukung.

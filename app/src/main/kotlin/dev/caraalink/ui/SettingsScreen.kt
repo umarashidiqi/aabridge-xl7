@@ -106,6 +106,7 @@ fun SettingsScreen(
                 onGuide(Guide.FAQ)
             }
         }
+        SupportCard()
         GroupLabel(R.string.settings_group_custom)
         DashGroup {
             SettingsRow(painterResource(R.drawable.ic_car), stringResource(R.string.look_title), stringResource(R.string.look_row_hint), onClick = onCustomize)

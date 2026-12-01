@@ -93,6 +93,7 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
                 }
             }
         }
+        if (guide == Guide.FAQ) SupportCard()
         Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) { SendLogsLink() }
     }
 }

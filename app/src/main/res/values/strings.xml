@@ -156,6 +156,15 @@
     <string name="settings_about_hint">Versi, kode HP, lisensi, kode sumber</string>
     <string name="settings_setup_hint">Ulangi langkah izin dan mode developer</string>
 
+    <!-- Support -->
+    <string name="support_title">Butuh bantuan?</string>
+    <string name="support_hint">Hubungi pembuat aplikasi. Sertakan kode HP kalau soal donasi.</string>
+    <string name="support_email">Email</string>
+    <string name="support_discord">Discord</string>
+    <string name="support_copied">%1$s disalin</string>
+    <string name="support_email_subject">AA Bridge XL7 · %1$s</string>
+    <string name="support_email_body">Halo,\n\n(tulis pertanyaan atau masalahnya di sini)\n\n---\nVersi: %1$s\nKode HP: %2$s\nHP: %3$s, Android %4$s</string>
+
     <!-- Panduan -->
     <string name="guide_connect">Cara menyambung ke XL7</string>
     <string name="guide_connect_hint">Persiapan sekali, lalu langkah setiap berkendara</string>
