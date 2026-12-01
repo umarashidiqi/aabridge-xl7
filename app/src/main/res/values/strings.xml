@@ -33,7 +33,7 @@
 
     <!-- Beranda -->
     <string name="home_ready_title">Siap berangkat</string>
-    <string name="home_ready_body">Colok kabel USB ke XL7, atau nyalakan hotspot HP, sambungkan XL7 ke hotspot itu, lalu ketuk tombol di bawah.</string>
+    <string name="home_ready_body">Nyalakan hotspot HP lalu sambungkan XL7, atau colok kabel USB.</string>
     <string name="quality_smooth">Lancar</string>
     <string name="quality_clear">Jernih</string>
     <string name="tile_connect_label">Sambungkan XL7</string>
