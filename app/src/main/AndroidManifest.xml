@@ -4,6 +4,7 @@
     <!-- The phone is the USB accessory when cabled; optional, the hotspot needs no USB. -->
     <uses-feature android:name="android.hardware.usb.accessory" android:required="false" />
 
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
@@ -73,6 +74,27 @@
             android:name=".service.UsbLinkForegroundService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|microphone|mediaProjection" />
+
+        <!-- Quick Settings tile: one tap to connect from the notification shade. -->
+        <service
+            android:name=".service.ConnectTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_car"
+            android:label="@string/tile_connect_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- After a reboot, remind the user to start the Android Auto head unit server again. -->
+        <receiver
+            android:name=".service.BootReminderReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
 
         <provider

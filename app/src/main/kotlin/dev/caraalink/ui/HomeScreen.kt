@@ -297,6 +297,17 @@ private fun HomeActions(state: HomeState, onNeedDonation: () -> Unit) {
     val context = LocalContext.current
     when (state) {
         HomeState.READY, HomeState.NOT_FOUND -> {
+            // Picture choice before connecting; it writes the Advanced video keys, read at the next connect.
+            var quality by remember { mutableStateOf(AppSettings.quality(context)) }
+            ChoiceRow(
+                listOf(stringResource(R.string.quality_smooth), stringResource(R.string.quality_clear)),
+                selected = if (quality == AppSettings.Quality.SMOOTH) 0 else 1,
+                onSelect = { i ->
+                    quality = if (i == 0) AppSettings.Quality.SMOOTH else AppSettings.Quality.CLEAR
+                    AppSettings.setQuality(context, quality)
+                },
+                modifier = Modifier.padding(bottom = 10.dp),
+            )
             // The only gate: before a new connection, never during one.
             GlowButton(stringResource(R.string.home_connect_xl7), {
                 if (Donation.mustDonate(context, carConnected = false)) onNeedDonation() else startHotspot(context)

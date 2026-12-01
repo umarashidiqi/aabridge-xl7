@@ -23,6 +23,7 @@ import dev.caraalink.ui.GuideScreen
 import dev.caraalink.ui.HomeScreen
 import dev.caraalink.ui.SettingsScreen
 import dev.caraalink.ui.SetupScreen
+import dev.caraalink.ui.startHotspot
 import dev.caraalink.ui.theme.AaBridgeTheme
 
 enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_FERMATA, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE }
@@ -34,6 +35,28 @@ class MainActivity : ComponentActivity() {
         private const val TAG = "MainActivity"
         /** From the phone screen notification: open Home and show Android's screen-share prompt. */
         const val EXTRA_ASK_PHONE_SCREEN = "ask_phone_screen"
+        /** From the home-screen shortcut: connect over the hotspot as soon as the app opens. */
+        const val ACTION_CONNECT = "dev.caraalink.action.CONNECT"
+    }
+
+    /** Long-press-the-icon shortcut. Dynamic, so its intent targets this build's own package. */
+    private fun publishConnectShortcut() {
+        val intent = android.content.Intent(this, MainActivity::class.java).setAction(ACTION_CONNECT)
+        val shortcut = androidx.core.content.pm.ShortcutInfoCompat.Builder(this, "connect")
+            .setShortLabel(getString(R.string.shortcut_connect_short))
+            .setLongLabel(getString(R.string.shortcut_connect_long))
+            .setIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(this, R.drawable.ic_car))
+            .setIntent(intent)
+            .build()
+        runCatching { androidx.core.content.pm.ShortcutManagerCompat.addDynamicShortcuts(this, listOf(shortcut)) }
+    }
+
+    /** The "Sambungkan" shortcut: start the hotspot session, unless setup or a donation comes first. */
+    private fun connectFromShortcut(intent: android.content.Intent?) {
+        if (intent?.action != ACTION_CONNECT) return
+        if (!AppSettings.setupComplete(this)) return
+        if (Donation.mustDonate(this, ConnectionStateHolder.snapshot.phase.isCarConnected())) return
+        startHotspot(this)
     }
 
     private val askPhoneScreen = mutableStateOf(false)
@@ -65,6 +88,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         startUsbIfAttached(intent)
+        connectFromShortcut(intent)
         if (intent.getBooleanExtra(EXTRA_ASK_PHONE_SCREEN, false)) askPhoneScreen.value = true
     }
 
@@ -82,6 +106,8 @@ class MainActivity : ComponentActivity() {
         dev.caraalink.update.UpdateChecker.checkIfDue(this)
         if (savedInstanceState == null) Donation.syncTrial(this)
         if (savedInstanceState == null) startUsbIfAttached(intent)
+        if (savedInstanceState == null) connectFromShortcut(intent)
+        if (savedInstanceState == null) publishConnectShortcut()
         val carConnected = { ConnectionStateHolder.snapshot.phase.isCarConnected() }
         val firstScreen = when {
             !AppSettings.setupComplete(this) -> Screen.SETUP

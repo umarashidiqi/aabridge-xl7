@@ -33,6 +33,27 @@ object AppSettings {
     fun videoBitrateKbps(context: Context): Int =
         prefs(context).getString("video_bitrate_kbps", "6000")?.toIntOrNull() ?: 6000
 
+    /**
+     * The Home one-tap picture choice. It is just the three Advanced video keys set together, so the
+     * Advanced screen still fine-tunes them. The light-stream switch is the tell: on means Lancar.
+     */
+    enum class Quality { SMOOTH, CLEAR }
+
+    /** The three Advanced video keys for a preset: (bitrate kbps, 720p cap, light stream). Pure, so it is testable. */
+    fun qualityValues(q: Quality): Triple<String, Boolean, Boolean> =
+        if (q == Quality.SMOOTH) Triple("2500", true, true) else Triple("6000", false, false)
+
+    fun quality(context: Context): Quality = if (lightStream(context)) Quality.SMOOTH else Quality.CLEAR
+
+    fun setQuality(context: Context, q: Quality) {
+        val (bitrate, downscale, light) = qualityValues(q)
+        prefs(context).edit()
+            .putString("video_bitrate_kbps", bitrate)
+            .putBoolean("video_downscale_720p", downscale)
+            .putBoolean("video_light_stream", light)
+            .apply()
+    }
+
     /** Density for a [width]x[height] video at the chosen UI size (Tampilan Android Auto). */
     fun videoDpi(context: Context, width: Int, height: Int): Int =
         AaLook.uiSizeDpi(AaLook.baseDpi(width, height), aaUiSize(context))

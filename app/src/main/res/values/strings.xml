@@ -34,6 +34,14 @@
     <!-- Beranda -->
     <string name="home_ready_title">Siap berangkat</string>
     <string name="home_ready_body">Colok kabel USB ke XL7, atau nyalakan hotspot HP, sambungkan XL7 ke hotspot itu, lalu ketuk tombol di bawah.</string>
+    <string name="quality_smooth">Lancar</string>
+    <string name="quality_clear">Jernih</string>
+    <string name="tile_connect_label">Sambungkan XL7</string>
+    <string name="shortcut_connect_short">Sambungkan</string>
+    <string name="shortcut_connect_long">Sambungkan ke XL7</string>
+    <string name="reminder_server_title">AA Bridge XL7</string>
+    <string name="reminder_server_text">HP baru dinyalakan. Buka AA Bridge lalu Start head unit server sebelum menyambung.</string>
+    <string name="reminder_channel">Pengingat</string>
     <string name="home_usb_hint">Pakai kabel? Colok kabel data USB ke XL7 dan pilih AA Bridge XL7. Tersambung sendiri, tanpa tombol.</string>
     <string name="tile_usb">Kabel USB</string>
     <string name="home_connect_xl7">Sambungkan ke XL7</string>
