@@ -86,6 +86,10 @@ object AaServiceDiscovery {
     const val SENSOR_NIGHT_MODE = 10
     const val SENSOR_DRIVING_STATUS_DATA = 13
 
+    /** Google's Desktop Head Unit, the identity Android Auto trusts with full-screen apps. */
+    const val DHU_MAKE = "Google"
+    const val DHU_MODEL = "Desktop Head Unit"
+
     /** Control-channel channel ids (`ChannelId.hpp`). */
     const val CHANNEL_MEDIA_SINK_VIDEO = 3
     const val CHANNEL_MEDIA_SINK_MEDIA_AUDIO = 4
@@ -120,6 +124,12 @@ object AaServiceDiscovery {
         val driverPosition: Int = DRIVER_POSITION_LEFT,
         /** Declare only the required system sink, so AA plays media and guidance on the phone itself. */
         val phoneMediaAudio: Boolean = false,
+        /**
+         * Introduce ourselves as Google's Desktop Head Unit. Android Auto lets full-screen
+         * (PROJECTION) apps such as Fermata Auto run on that one, behind a Google server flag;
+         * aa-proxy-rs's developer mode does the same (src/mitm.rs).
+         */
+        val devHeadUnit: Boolean = false,
     )
 
     /**
@@ -205,6 +215,7 @@ object AaServiceDiscovery {
             touchHeight = (resolution.height - heightMargin).coerceAtLeast(1),
             widthMargin = widthMargin, heightMargin = heightMargin,
             phoneMediaAudio = AppSettings.aaAudioRoute(context) == AppSettings.AaAudioRoute.PHONE_DIRECT,
+            devHeadUnit = AppSettings.devHeadUnitIdentity(context),
         )
     }
 
@@ -335,13 +346,14 @@ object AaServiceDiscovery {
             .message(1, ping) // ping_configuration
             .build()
 
+        val make = if (config.devHeadUnit) DHU_MAKE else "AA Bridge"
         val headUnitInfo = AaProtobuf.Writer()
-            .string(1, "AA Bridge")   // make
-            .string(2, "Universal")   // model
+            .string(1, make)                                              // make
+            .string(2, if (config.devHeadUnit) DHU_MODEL else "Universal") // model
             .string(3, "2026")        // year
             .string(4, "caraalink")   // vehicle_id
-            .string(5, "AA Bridge")   // head_unit_make
-            .string(6, "AA Bridge")   // head_unit_model
+            .string(5, make)                                              // head_unit_make
+            .string(6, if (config.devHeadUnit) DHU_MODEL else "AA Bridge") // head_unit_model
             .string(7, "1")           // head_unit_software_build
             .string(8, "0.1.0")       // head_unit_software_version
             .build()
@@ -412,6 +424,14 @@ object AaServiceDiscovery {
             .build()
 
         val builder = AaProtobuf.Writer()
+        // The legacy top-level identity, which Android Auto's CarInfo is also filled from.
+        if (config.devHeadUnit) {
+            builder.string(2, DHU_MAKE)              // make
+                .string(3, DHU_MODEL)                // model
+                .string(7, DHU_MAKE)                 // head_unit_make
+                .string(8, DHU_MODEL)                // head_unit_model
+        }
+        builder
             .message(1, videoService)                // channels (repeated)
             .message(1, audioService)
             .message(1, inputService)
@@ -432,5 +452,6 @@ object AaServiceDiscovery {
         "video=${config.resolution.width}x${config.resolution.height}" +
             "@${if (config.frameRate == FPS_60) 60 else 30}fps h264bp density=${config.density}, " +
             "touch=${config.touchWidth}x${config.touchHeight}, name='${config.displayName}', " +
-            "audio=${if (config.phoneMediaAudio) "phone" else "aa-media"}"
+            "audio=${if (config.phoneMediaAudio) "phone" else "aa-media"}" +
+            if (config.devHeadUnit) ", devHeadUnit=true" else ""
 }

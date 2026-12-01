@@ -25,13 +25,14 @@ class SettingsActivity : AppCompatActivity() {
         // which CarSession arms dev.caraalink.aa.AaReconnectBus to do.
         private val videoSettingKeys = setOf(
             "video_frame_rate", "video_dpi_auto", "video_dpi_manual", "aa_auto_crop", "video_downscale_720p",
+            "aa_dev_head_unit",
         )
         private val prefsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key in videoSettingKeys) {
                 updateDpiSummary()
                 val reconnect = dev.caraalink.aa.AaReconnectBus.onVideoSettingsChanged
                 if (reconnect != null) {
-                    Toast.makeText(requireContext(), "Reconnecting Android Auto with the new setting…", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Menyambung ulang Android Auto dengan pengaturan baru…", Toast.LENGTH_SHORT).show()
                     reconnect()
                 }
             }
@@ -70,9 +71,9 @@ class SettingsActivity : AppCompatActivity() {
             val context = requireContext()
             val config = dev.caraalink.aa.AaServiceDiscovery.configFromSettings(context)
             findPreference<androidx.preference.SwitchPreferenceCompat>("video_dpi_auto")?.summary =
-                "Scale density to the chosen resolution (currently sending density=${config.density})"
+                "Ukuran tampilan Android Auto disesuaikan dengan resolusi (sekarang density=${config.density})"
             findPreference<Preference>("video_dpi_manual")?.summary =
-                "Only used when auto-detect is off (currently sending density=${config.density})"
+                "Hanya dipakai jika DPI otomatis mati (sekarang density=${config.density})"
         }
     }
 }

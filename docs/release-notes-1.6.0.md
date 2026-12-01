@@ -16,3 +16,11 @@ Di **Pengaturan → Lanjutan → Layar HP → Batasi layar HP saat berjalan** (n
 - **Nyala**: di atas 10 km/jam (GPS), mobil otomatis pindah ke Android Auto.
 - **Mati**: layar HP tetap tampil saat berjalan, misalnya untuk tontonan anak-anak di kursi belakang.
   Jangan menonton sambil menyetir.
+
+## Baru: Fermata Auto (video) di Android Auto
+Pengaturan → Lanjutan → Android Auto → **Identitas head unit developer (Fermata Auto)**.
+AA Bridge lalu mengaku sebagai Desktop Head Unit Google, satu-satunya head unit yang diizinkan
+Android Auto menjalankan aplikasi layar penuh seperti Fermata Auto.
+- Bawaan mati. Setelah dinyalakan, Android Auto menyambung ulang dan bisa meminta izin mobil baru.
+- Bergantung pada pengaturan server Google, jadi bisa berhenti berfungsi tanpa update apa pun.
+  Mode Layar HP tetap jalan pasti.

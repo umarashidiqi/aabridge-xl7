@@ -138,6 +138,10 @@ object AppSettings {
     fun limitPhoneWhileDriving(context: Context): Boolean =
         prefs(context).getBoolean("phone_limit_driving", true)
 
+    /** Pose as Google's Desktop Head Unit, so Android Auto admits Fermata Auto's video. */
+    fun devHeadUnitIdentity(context: Context): Boolean =
+        prefs(context).getBoolean("aa_dev_head_unit", false)
+
     fun updateAutoCheck(context: Context): Boolean =
         prefs(context).getBoolean("update_auto_check", true)
 }

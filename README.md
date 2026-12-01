@@ -66,6 +66,13 @@ Di Beranda, pilih **Android Auto** atau **Layar HP**.
   mobil pindah ke Android Auto. Bisa dimatikan kalau layar HP untuk penumpang. Jangan menonton
   sambil menyetir.
 
+### Fermata Auto (YouTube di dalam Android Auto)
+
+Android Auto hanya menjalankan aplikasi layar penuh seperti Fermata Auto di head unit developer Google.
+Nyalakan **Pengaturan → Lanjutan → Android Auto → Identitas head unit developer (Fermata Auto)**,
+lalu buka Fermata Auto dari peluncur Android Auto. Ini bergantung pada pengaturan server Google; kalau
+Fermata Auto tetap tidak muncul, pakai mode Layar HP.
+
 ## Kalau ada masalah
 
 - **"Android Auto perlu diketuk":** server Android Auto mati setiap HP di-restart. Ketuk

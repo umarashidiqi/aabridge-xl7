@@ -84,4 +84,12 @@ class AaServiceDiscoveryTest {
     fun `an unknown panel picks nothing`() {
         assertEquals(null, AaServiceDiscovery.panelFitResolution(0, 0, portrait = false))
     }
+
+    @Test
+    fun `developer head unit mode introduces itself as Google's Desktop Head Unit`() {
+        val dhu = String(AaServiceDiscovery.build(AaServiceDiscovery.Config(devHeadUnit = true)), Charsets.ISO_8859_1)
+        val plain = String(AaServiceDiscovery.build(AaServiceDiscovery.Config()), Charsets.ISO_8859_1)
+        assertEquals(true, dhu.contains("Desktop Head Unit"))
+        assertEquals(false, plain.contains("Desktop Head Unit"))
+    }
 }

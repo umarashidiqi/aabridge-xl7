@@ -55,6 +55,11 @@
             android:title="Potong otomatis ke bentuk layar"
             android:summary="Android Auto menggambar pas dengan rasio layar XL7, tanpa bingkai hitam."
             android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="aa_dev_head_unit"
+            android:title="Identitas head unit developer (Fermata Auto)"
+            android:summary="Mengaku sebagai Desktop Head Unit Google agar Android Auto mengizinkan Fermata Auto (video). Android Auto tersambung ulang dan bisa meminta izin mobil baru."
+            android:defaultValue="false" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="Layar HP">
