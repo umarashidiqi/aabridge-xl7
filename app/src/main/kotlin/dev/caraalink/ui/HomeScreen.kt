@@ -157,7 +157,9 @@ fun HomeScreen(
     val carConnected = connection.phase.isCarConnected()
     var mode by remember { mutableStateOf(AppSettings.carMode(context)) }
     val phoneMode = mode == AppSettings.CarMode.PHONE
-    val state = homeState(serverRunning, carConnected, connection.wireless, phoneMode)
+    // Gearslip needs no Google server, like the phone screen mode.
+    val gearslip = AppSettings.aaSource(context) == AppSettings.AaSource.GEARSLIP
+    val state = homeState(serverRunning, carConnected, connection.wireless, phoneMode || gearslip)
     val askPrompt = rememberPhoneScreenPrompt()
     // Ask as soon as the car waits for it, or when the driver came here from the notification.
     LaunchedEffect(connection.needsPhoneConsent, askPhoneScreen) {
@@ -259,7 +261,7 @@ fun HomeScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(36.dp, Alignment.CenterHorizontally)) {
                 Telltale(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server),
                     // The phone screen mode does not use Android Auto, so a stopped server is no fault there.
-                    when { serverRunning -> Lamp.ON; phoneMode -> Lamp.OFF; else -> Lamp.ALERT })
+                    when { serverRunning -> Lamp.ON; phoneMode || gearslip -> Lamp.OFF; else -> Lamp.ALERT })
                 Telltale(
                     painterResource(R.drawable.ic_wifi),
                     stringResource(R.string.tile_hotspot),

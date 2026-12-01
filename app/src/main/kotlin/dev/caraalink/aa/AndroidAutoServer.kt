@@ -37,6 +37,57 @@ object AndroidAutoServer {
     ).firstOrNull { it.resolveActivity(context.packageManager) != null }
         ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+    // --- Gearslip, the open Android Auto replacement, on this phone ---
+
+    const val GEARSLIP_PACKAGE = "app.seb3thehacker.gearslip"
+    const val GEARSLIP_DOWNLOAD = "https://github.com/umarashidiqi/gearslip-aabridge/releases/latest"
+    private const val GEARSLIP_ACTION = "app.seb3thehacker.gearslip.action.CONNECT_LOCAL"
+    private const val GEARSLIP_NOTIFICATION_ID = 6
+
+    fun gearslipInstalled(context: Context): Boolean =
+        runCatching { context.packageManager.getPackageInfo(GEARSLIP_PACKAGE, 0) }.isSuccess
+
+    private fun gearslipIntent(port: Int) = Intent(GEARSLIP_ACTION)
+        .setPackage(GEARSLIP_PACKAGE)
+        .putExtra("port", port)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    /**
+     * Asks Gearslip to dial [port] on 127.0.0.1. Android blocks an activity start from the
+     * background, so a notification carries the same intent for one tap.
+     */
+    fun launchGearslip(context: Context, port: Int) {
+        if (!gearslipInstalled(context)) {
+            notifyGearslip(context, Intent(Intent.ACTION_VIEW, Uri.parse(GEARSLIP_DOWNLOAD)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), missing = true)
+            return
+        }
+        runCatching { context.startActivity(gearslipIntent(port)) }
+        notifyGearslip(context, gearslipIntent(port), missing = false)
+    }
+
+    fun cancelGearslip(context: Context) =
+        context.getSystemService(NotificationManager::class.java).cancel(GEARSLIP_NOTIFICATION_ID)
+
+    private fun notifyGearslip(context: Context, intent: Intent, missing: Boolean) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, context.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_HIGH),
+        )
+        val open = PendingIntent.getActivity(context, 2, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val title = if (missing) R.string.notif_gearslip_missing_title else R.string.notif_gearslip_title
+        val text = if (missing) R.string.notif_gearslip_missing_text else R.string.notif_gearslip_text
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_bridge)
+            .setContentTitle(context.getString(title))
+            .setContentText(context.getString(text))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+        runCatching { manager.notify(GEARSLIP_NOTIFICATION_ID, notification) }
+    }
+
     fun openSettings(context: Context): Boolean {
         val intent = settingsIntent(context) ?: return false
         return runCatching { context.startActivity(intent) }.isSuccess

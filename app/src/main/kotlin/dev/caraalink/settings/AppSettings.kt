@@ -16,6 +16,8 @@ object AppSettings {
     enum class AaFillMode { FIT, FILL }
     /** What the car shows: Android Auto, or the phone's own screen. */
     enum class CarMode { AA, PHONE }
+    /** Who plays the phone's side of Android Auto: Google's app, or Gearslip on this phone. */
+    enum class AaSource { GOOGLE, GEARSLIP }
 
     private fun prefs(context: Context) =
         PreferenceManager.getDefaultSharedPreferences(context)
@@ -144,6 +146,11 @@ object AppSettings {
         if (prefs(context).getString("car_mode", "aa") == "phone") CarMode.PHONE else CarMode.AA
     fun setCarMode(context: Context, mode: CarMode) =
         prefs(context).edit().putString("car_mode", if (mode == CarMode.PHONE) "phone" else "aa").apply()
+
+    fun aaSource(context: Context): AaSource =
+        if (prefs(context).getString("aa_source", "google") == "gearslip") AaSource.GEARSLIP else AaSource.GOOGLE
+    fun setAaSource(context: Context, source: AaSource) =
+        prefs(context).edit().putString("aa_source", if (source == AaSource.GEARSLIP) "gearslip" else "google").apply()
 
     /** On: the phone screen gives way to Android Auto once the car drives off. */
     fun limitPhoneWhileDriving(context: Context): Boolean =

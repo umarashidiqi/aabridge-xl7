@@ -57,6 +57,27 @@ fun CustomizeScreen(onBack: () -> Unit) {
         }
     }
     SubScreen(stringResource(R.string.look_title), onBack) {
+        Section(R.string.look_source, R.string.look_source_hint) {
+            var source by remember { mutableStateOf(AppSettings.aaSource(context)) }
+            ChoiceRow(
+                listOf(stringResource(R.string.look_source_google), stringResource(R.string.look_source_gearslip)),
+                selected = if (source == AppSettings.AaSource.GEARSLIP) 1 else 0,
+                onSelect = { i ->
+                    source = if (i == 1) AppSettings.AaSource.GEARSLIP else AppSettings.AaSource.GOOGLE
+                    AppSettings.setAaSource(context, source)
+                    reconnect()
+                },
+            )
+            if (source == AppSettings.AaSource.GEARSLIP && !AndroidAutoServer.gearslipInstalled(context)) {
+                Spacer(Modifier.height(10.dp))
+                GlowButton(stringResource(R.string.look_source_download), {
+                    context.startActivity(
+                        android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(AndroidAutoServer.GEARSLIP_DOWNLOAD))
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                })
+            }
+        }
         Section(R.string.look_size, R.string.look_size_hint) {
             var size by remember { mutableStateOf(AppSettings.aaUiSize(context)) }
             val sizes = AaLook.UiSize.entries

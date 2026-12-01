@@ -11,6 +11,13 @@
     <string name="car_not_responding_body">Di HP: buka Android Auto, ketuk ⋮, Stop head unit server, lalu Start head unit server.</string>
     <string name="car_closed_title">Android Auto ditutup</string>
     <string name="car_open_aa">Buka Android Auto</string>
+    <string name="car_gearslip_title">Buka Gearslip di HP</string>
+    <string name="car_gearslip_body">Di Gearslip, ketuk Sambungkan ke AA Bridge. Ketuk notifikasinya kalau Gearslip tidak terbuka sendiri.</string>
+    <string name="car_gearslip_open">Coba lagi</string>
+    <string name="notif_gearslip_title">Sambungkan Gearslip ke XL7</string>
+    <string name="notif_gearslip_text">Ketuk untuk membuka Gearslip dan menyambungkannya ke AA Bridge.</string>
+    <string name="notif_gearslip_missing_title">Gearslip belum terpasang</string>
+    <string name="notif_gearslip_missing_text">Ketuk untuk mengunduh Gearslip versi AA Bridge.</string>
     <string name="car_phone_consent_title">Izinkan berbagi layar di HP</string>
     <string name="car_phone_consent_body">Di HP, ketuk Mulai pada pertanyaan berbagi layar. Untuk Android Auto, pilih mode Android Auto di aplikasi.</string>
     <!-- Nama menu di Android Auto, persis seperti yang tertulis di sana. -->
@@ -96,6 +103,11 @@
     <string name="look_title">Tampilan Android Auto</string>
     <string name="look_row_hint">Ukuran, setir, tema, warna, nama, aplikasi dan wallpaper</string>
     <string name="look_reconnecting">Menyambung ulang Android Auto…</string>
+    <string name="look_source">Sumber Android Auto</string>
+    <string name="look_source_hint">Google: aplikasi Android Auto resmi. Gearslip: pengganti Android Auto yang terbuka, tanpa batasan Google (browser, Waze, peluncur bebas). Masih tahap uji coba.</string>
+    <string name="look_source_google">Android Auto Google</string>
+    <string name="look_source_gearslip">Gearslip</string>
+    <string name="look_source_download">Unduh Gearslip versi AA Bridge</string>
     <string name="look_size">Ukuran tampilan</string>
     <string name="look_size_hint">Besar ikon dan teks Android Auto di layar XL7. Android Auto tersambung ulang sebentar.</string>
     <string name="look_size_small">Kecil</string>

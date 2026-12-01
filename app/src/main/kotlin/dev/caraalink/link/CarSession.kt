@@ -161,10 +161,20 @@ class CarSession(
     // below, so two calls could race through; this flag closes that gap.
     @Volatile private var openingAa = false
 
+    private fun gearslipMode() = AppSettings.aaSource(context) == AppSettings.AaSource.GEARSLIP
+
     private fun openAndroidAuto() {
         if (released) return
         if (dev.caraalink.aa.AaSessionProbe.active != null) {
+            // Still waiting on Gearslip: ask it again, it may have been closed.
+            if (gearslipMode() && dev.caraalink.aa.AaSessionProbe.active?.isConnectionActive != true) {
+                AndroidAutoServer.launchGearslip(context, dev.caraalink.aa.AaSessionProbe.GEARSLIP_PORT)
+            }
             showAaSurface()
+            return
+        }
+        if (gearslipMode()) {
+            openGearslip()
             return
         }
         synchronized(this) {
@@ -213,6 +223,34 @@ class CarSession(
             openingAa = false
             main.post { if (!released) showAaSurface() }
         }, "AA-server-check").start()
+    }
+
+    /**
+     * Gearslip mode: listen on loopback, then ask Gearslip on this phone to dial in. No server to
+     * check and no Google teardown to wait out; the probe keeps listening until the session ends.
+     */
+    private fun openGearslip() {
+        logger.log("openAndroidAuto: Gearslip -- listening on 127.0.0.1:${dev.caraalink.aa.AaSessionProbe.GEARSLIP_PORT}")
+        val probe = dev.caraalink.aa.AaSessionProbe(
+            context,
+            dev.caraalink.aa.AaSessionProbe.Config(listenPort = dev.caraalink.aa.AaSessionProbe.GEARSLIP_PORT),
+        )
+        probe.onEstablished = {
+            AndroidAutoServer.cancelGearslip(context)
+            // Back from "Buka Gearslip" once it connects, also after a reconnect.
+            main.post { if (!released && display.mode != CarDisplay.Mode.AA && display.screen == CarScreen.WAITING_GEARSLIP) showAaSurface() }
+        }
+        dev.caraalink.aa.AaSessionProbe.markOwnedBySession(probe)
+        probe.start()
+        AndroidAutoServer.launchGearslip(context, dev.caraalink.aa.AaSessionProbe.GEARSLIP_PORT)
+        showAaSurface()
+    }
+
+    /** Gearslip has not connected (or went away): say so on the car, and keep listening for it. */
+    private fun waitForGearslip() {
+        aaWatchdog.removeCallbacks(aaWatchdogTick)
+        logger.log("Gearslip not connected -- showing the car how to start it")
+        display.showStatus(CarScreen.WAITING_GEARSLIP)
     }
 
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
@@ -305,6 +343,7 @@ class CarSession(
                         if (lostServer(connectionActive = false, inactiveForMs = now - inactiveSince)) {
                             logger.log("AA watchdog: no connection for ${now - inactiveSince}ms -- server lost")
                             inactiveSince = 0L
+                            if (gearslipMode()) { waitForGearslip(); return }
                             stopOwnedProbe()
                             if (mayAutoOpenAa(released, display.screen)) openAndroidAuto()
                             return
@@ -317,6 +356,7 @@ class CarSession(
                         if (startupMs > AA_WATCHDOG_STARTUP_MS) {
                             // The server accepts but never answers ("goes deaf"); say so instead of a black screen.
                             logger.log("AA watchdog: no video after ${startupMs}ms startup grace -- not responding")
+                            if (gearslipMode()) { waitForGearslip(); return }
                             dev.caraalink.diagnostics.PerfStats.aaReconnects++
                             stopOwnedProbe()
                             onAaNotResponding()
@@ -387,8 +427,10 @@ class CarSession(
                     aaDecoder = dec
                     myProbe?.attachVideoSink { ts, nal -> aaDecoder?.feed(ts, nal) }
                 } else {
-                    // End the session for real when leaving AA, not on a restart's teardown.
+                    // End the session for real when leaving AA, not on a restart's teardown. Waiting
+                    // for Gearslip is not leaving: its probe has to keep listening.
                     if (display.mode != dev.caraalink.video.CarDisplay.Mode.AA &&
+                        display.screen != CarScreen.WAITING_GEARSLIP &&
                         dev.caraalink.aa.AaSessionProbe.active === myProbe
                     ) {
                         myProbe?.stop()

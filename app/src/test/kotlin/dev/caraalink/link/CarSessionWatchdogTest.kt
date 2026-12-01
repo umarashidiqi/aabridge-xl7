@@ -18,6 +18,8 @@ class CarSessionWatchdogTest {
     @Test
     fun phoneScreenModeKeepsAndroidAutoClosed() {
         assertFalse(CarSession.mayAutoOpenAa(released = false, screen = CarScreen.PHONE_CONSENT))
+        // Waiting for Gearslip is waiting, not closed: a tap on the car screen asks it again.
+        assertTrue(CarSession.mayAutoOpenAa(released = false, screen = CarScreen.WAITING_GEARSLIP))
         assertTrue(CarSession.opensAaFirst(AppSettings.CarMode.AA))
         assertFalse(CarSession.opensAaFirst(AppSettings.CarMode.PHONE))
     }

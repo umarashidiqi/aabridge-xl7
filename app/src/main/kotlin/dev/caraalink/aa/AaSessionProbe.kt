@@ -61,6 +61,12 @@ class AaSessionProbe(
         val retryDelayMs: Long = 2_000,
         /** True only for the on-phone Car Preview session -- see AaServiceDiscovery.configFromSettings(). */
         val preview: Boolean = false,
+        /**
+         * Listen on 127.0.0.1:[listenPort] instead of dialling [port]: a phone-side Android Auto
+         * (Gearslip) on this same phone connects to us. The protocol is the same either way, since
+         * the head unit speaks first and is the TLS client whichever end opened the TCP connection.
+         */
+        val listenPort: Int? = null,
     )
 
     companion object {
@@ -68,6 +74,27 @@ class AaSessionProbe(
         private const val SHUTDOWN_ACK_TIMEOUT_MS = 1_000L
         private const val SENSOR_NIGHT_MODE = 10L
         private const val DEAF_ATTEMPTS_BEFORE_NOTICE = 2
+        /** A listening socket on 127.0.0.1 only, never on the hotspot. [port] 0 picks a free one. */
+        internal fun bindLoopback(port: Int, acceptTimeoutMs: Int): java.net.ServerSocket = java.net.ServerSocket().apply {
+            reuseAddress = true
+            bind(InetSocketAddress(java.net.InetAddress.getByName("127.0.0.1"), port), 1)
+            soTimeout = acceptTimeoutMs
+        }
+
+        /** The next connection from this phone itself; anything else is closed unread. */
+        internal fun acceptLoopbackOnly(ss: java.net.ServerSocket, log: (String) -> Unit): Socket {
+            while (true) {
+                val s = ss.accept()
+                if (s.inetAddress.isLoopbackAddress) return s
+                log("refused ${s.remoteSocketAddress}: not loopback")
+                runCatching { s.close() }
+            }
+        }
+
+        /** Gearslip's port on loopback; it is told this number when AA Bridge opens it. */
+        const val GEARSLIP_PORT = 5288
+        /** One accept() wait; on timeout the loop just waits again. */
+        private const val ACCEPT_TIMEOUT_MS = 120_000
 
         @Volatile
         var active: AaSessionProbe? = null
@@ -116,6 +143,7 @@ class AaSessionProbe(
     @Volatile
     private var lastAttemptDeaf = false
     private var socket: Socket? = null
+    @Volatile private var serverSocket: java.net.ServerSocket? = null
     private var worker: Thread? = null
 
     /**
@@ -362,6 +390,8 @@ class AaSessionProbe(
             }
             runCatching { socket?.close() }
             socket = null
+            runCatching { serverSocket?.close() }
+            serverSocket = null
             worker?.interrupt()
             worker = null
             // Each reconnect builds a brand-new AaSessionProbe (openAndroidAuto()),
@@ -394,7 +424,8 @@ class AaSessionProbe(
         var attempt = 0
         var deafStreak = 0
         try {
-            while (running.get() && (everEstablished || attempt < config.maxAttempts)) {
+            // Listening never gives up: Gearslip may be opened minutes after the car connects.
+            while (running.get() && (everEstablished || config.listenPort != null || attempt < config.maxAttempts)) {
                 attempt++
                 logger.log(
                     if (everEstablished) "--- reconnecting (auto-reconnect, session was live before)"
@@ -430,8 +461,22 @@ class AaSessionProbe(
             running.set(false)
             runCatching { socket?.close() }
             socket = null
+            runCatching { serverSocket?.close() }
+            serverSocket = null
             if (active === this) active = null
         }
+    }
+
+    /**
+     * Waits for a phone-side Android Auto on this phone. Loopback only: the port is never reachable
+     * from the hotspot, and anything that is not 127.0.0.1 is closed unread.
+     */
+    private fun acceptLocal(port: Int): Socket {
+        val ss = serverSocket ?: bindLoopback(port, ACCEPT_TIMEOUT_MS).also {
+            serverSocket = it
+            logger.log("listening on 127.0.0.1:$port for Gearslip")
+        }
+        return acceptLoopbackOnly(ss, logger::log).also { logger.log("accepted ${it.remoteSocketAddress}") }
     }
 
     /** @return true if a full session ran (handshake + observation) rather than failing. */
@@ -440,11 +485,19 @@ class AaSessionProbe(
         var versionAnswered = false
         return try {
             val identity = AaIdentity.load(context)
-            val s = Socket().apply {
-                // Nagle held our small acks and touch writes about 30 ms each.
-                tcpNoDelay = true
-                connect(InetSocketAddress(config.host, config.port), config.connectTimeoutMs)
-                soTimeout = config.readTimeoutMs
+            val listenPort = config.listenPort
+            val s = if (listenPort != null) {
+                acceptLocal(listenPort).apply {
+                    tcpNoDelay = true
+                    soTimeout = config.readTimeoutMs
+                }
+            } else {
+                Socket().apply {
+                    // Nagle held our small acks and touch writes about 30 ms each.
+                    tcpNoDelay = true
+                    connect(InetSocketAddress(config.host, config.port), config.connectTimeoutMs)
+                    soTimeout = config.readTimeoutMs
+                }
             }
             socket = s
             val input = DataInputStream(s.getInputStream())
@@ -849,7 +902,8 @@ class AaSessionProbe(
         } catch (e: Exception) {
             logger.log("failed: ${e.javaClass.simpleName}: ${e.message}")
             Log.w(TAG, "session failed", e)
-            lastAttemptDeaf = e is java.net.SocketTimeoutException && !versionAnswered
+            // A quiet accept() is Gearslip not opened yet, not a server gone deaf.
+            lastAttemptDeaf = config.listenPort == null && e is java.net.SocketTimeoutException && !versionAnswered
             false
         } finally {
             isConnectionActive = false
