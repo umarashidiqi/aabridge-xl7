@@ -15,7 +15,14 @@
         <item>Di Beranda AA Bridge, pilih mode Android Auto atau Layar HP, lalu ketuk Sambungkan ke XL7.</item>
         <item>Pertama kali tersambung: buka kunci HP, ketuk Continue di Android Auto, dan izinkan semuanya termasuk akses notifikasi.</item>
         <item>Selesai. AA Bridge boleh ditutup; koneksi tetap berjalan di notifikasi.</item>
-        <item>Pakai kabel: colok kabel data USB dari HP ke port USB XL7. Saat Android bertanya aplikasi mana, pilih AA Bridge XL7 dan Selalu. Tanpa hotspot.</item>
+    </string-array>
+    <string-array name="guide_usb_steps">
+        <item>Pakai kabel data USB, bukan kabel yang hanya untuk mengisi daya.</item>
+        <item>Nyalakan mobil, lalu colok kabel dari HP ke port USB XL7.</item>
+        <item>Android bertanya aplikasi mana yang dibuka: pilih AA Bridge XL7, lalu Selalu. Berikutnya tidak ditanya lagi.</item>
+        <item>AA Bridge tersambung sendiri dan Android Auto (atau Layar HP) tampil di XL7. Hotspot tidak perlu dinyalakan.</item>
+        <item>Selesai berkendara, cabut kabelnya. Sambungan berhenti sendiri.</item>
+        <item>Tidak ada pertanyaan saat dicolok? Cabut-colok kabel, coba port USB lain, atau pakai hotspot.</item>
     </string-array>
     <string-array name="guide_phone_steps">
         <item>Pilih Layar HP di Beranda, sebelum atau sesudah tersambung.</item>

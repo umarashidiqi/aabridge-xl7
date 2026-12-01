@@ -63,6 +63,7 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
                 StepSection(R.string.guide_once, R.array.guide_once_steps) {
                     GlowButton(stringResource(R.string.guide_open_aa), { AndroidAutoServer.openSettings(context) })
                 }
+                StepSection(R.string.guide_usb, R.array.guide_usb_steps)
                 StepSection(R.string.guide_drive, R.array.guide_drive_steps)
                 StepSection(R.string.guide_phone_mode, R.array.guide_phone_steps)
             }

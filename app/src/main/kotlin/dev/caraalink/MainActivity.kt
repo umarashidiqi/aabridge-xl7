@@ -49,6 +49,11 @@ class MainActivity : ComponentActivity() {
         @Suppress("DEPRECATION")
         val accessory = intent.getParcelableExtra<android.hardware.usb.UsbAccessory>(android.hardware.usb.UsbManager.EXTRA_ACCESSORY) ?: return
         Log.i(TAG, "USB accessory attached: ${accessory.manufacturer}/${accessory.model}")
+        // The same gate as the Connect button: before a new connection, never during one.
+        if (Donation.mustDonate(this, ConnectionStateHolder.snapshot.phase.isCarConnected())) {
+            Log.i(TAG, "USB: donation due -- showing the donation page instead of connecting")
+            return
+        }
         startForegroundService(
             android.content.Intent(this, dev.caraalink.service.UsbLinkForegroundService::class.java)
                 .setAction(dev.caraalink.service.UsbLinkForegroundService.ACTION_START_USB)

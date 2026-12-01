@@ -260,9 +260,11 @@ fun HomeScreen(
                 Telltale(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server),
                     // The phone screen mode does not use Android Auto, so a stopped server is no fault there.
                     when { serverRunning -> Lamp.ON; phoneMode -> Lamp.OFF; else -> Lamp.ALERT })
+                // Over the cable the middle lamp is the cable, not a hotspot nobody turned on.
+                val usb = connection.link == dev.caraalink.connection.CarLink.USB
                 Telltale(
                     painterResource(R.drawable.ic_wifi),
-                    stringResource(R.string.tile_hotspot),
+                    stringResource(if (usb) R.string.tile_usb else R.string.tile_hotspot),
                     if (carConnected || state == HomeState.WAITING_HOTSPOT) Lamp.ON else Lamp.OFF,
                 )
                 Telltale(painterResource(R.drawable.ic_car), stringResource(R.string.tile_car), if (carConnected) Lamp.ON else Lamp.OFF)
@@ -301,6 +303,14 @@ private fun HomeActions(state: HomeState, onNeedDonation: () -> Unit) {
             })
             Spacer(Modifier.height(4.dp))
             DashLink(stringResource(R.string.home_hotspot_settings)) { openHotspotSettings(context) }
+            // The cable needs no button: plugging in opens AA Bridge and connects.
+            Text(
+                stringResource(R.string.home_usb_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = Dash.Muted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            )
         }
         HomeState.WAITING_HOTSPOT, HomeState.CONNECTED -> DashLink(stringResource(R.string.home_disconnect)) { stopLink(context) }
         HomeState.NEEDS_TAP -> AmberButton(stringResource(R.string.open_aa), { AndroidAutoServer.openSettings(context) })
