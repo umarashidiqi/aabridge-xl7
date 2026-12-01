@@ -46,7 +46,7 @@ async function webhook(request, env, url) {
     console.log("saweria signature not checked: SAWERIA_STREAM_KEY not set");
   }
 
-  const verdict = judgeDonation(body, Number(env.MIN_AMOUNT ?? 10000));
+  const verdict = judgeDonation(body, Number(env.MIN_AMOUNT ?? 5000));
   console.log("donation", body.id, body.amount_raw, verdict.ok ? `unlocks ${verdict.code}` : verdict.reason);
   if (!verdict.ok) return json(200, { unlocked: false, reason: verdict.reason });
 

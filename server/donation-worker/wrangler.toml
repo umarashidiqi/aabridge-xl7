@@ -4,7 +4,7 @@ compatibility_date = "2026-11-01"
 
 [vars]
 # Smallest donation, in rupiah, that unlocks a phone. Change here and redeploy; no app update needed.
-MIN_AMOUNT = "10000"
+MIN_AMOUNT = "5000"
 
 # Filled in by `npx wrangler kv namespace create DONATIONS` (see README.md).
 [[kv_namespaces]]
