@@ -25,7 +25,7 @@ import dev.caraalink.ui.SettingsScreen
 import dev.caraalink.ui.SetupScreen
 import dev.caraalink.ui.theme.AaBridgeTheme
 
-enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_FERMATA, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE }
+enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_FERMATA, GUIDE_GEARSLIP, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE }
 
 /** The phone app: one Compose activity. */
 class MainActivity : ComponentActivity() {
@@ -94,6 +94,7 @@ class MainActivity : ComponentActivity() {
                             screen = when (guide) {
                                 Guide.CONNECT -> Screen.GUIDE_CONNECT
                                 Guide.FERMATA -> Screen.GUIDE_FERMATA
+                                Guide.GEARSLIP -> Screen.GUIDE_GEARSLIP
                                 Guide.FAQ -> Screen.GUIDE_FAQ
                             }
                         },
@@ -104,6 +105,7 @@ class MainActivity : ComponentActivity() {
                     )
                     Screen.GUIDE_CONNECT -> GuideScreen(Guide.CONNECT, onBack = back)
                     Screen.GUIDE_FERMATA -> GuideScreen(Guide.FERMATA, onBack = back)
+                    Screen.GUIDE_GEARSLIP -> GuideScreen(Guide.GEARSLIP, onBack = back)
                     Screen.GUIDE_FAQ -> GuideScreen(Guide.FAQ, onBack = back)
                     Screen.CUSTOMIZE -> CustomizeScreen(onBack = back)
                     Screen.ABOUT -> AboutScreen(onBack = back)

@@ -66,6 +66,14 @@ Di **Pengaturan → Tampilan Android Auto**:
 - **Aplikasi dan wallpaper**: diatur di pengaturan Android Auto di HP (Display → Customise launcher /
   Wallpaper). Ada tombol pintas ke sana.
 
+## Gearslip (Android Auto tanpa Google)
+
+Pengaturan → Tampilan Android Auto → **Sumber Android Auto: Gearslip**. AA Bridge lalu menampilkan
+[Gearslip](https://github.com/umarashidiqi/gearslip-aabridge) di layar XL7 alih-alih Android Auto
+Google: peta pilihan sendiri, browser saat parkir, peluncur bebas. Gearslip tersambung ke AA Bridge
+lewat `127.0.0.1:5288` di HP yang sama (tidak terlihat dari hotspot). Panduan di Pengaturan →
+Gearslip (tanpa Google).
+
 ## Mode Layar HP
 
 Di Beranda, pilih **Android Auto** atau **Layar HP**.

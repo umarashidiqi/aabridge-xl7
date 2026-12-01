@@ -43,6 +43,20 @@
         <item>Hanya ada suara tanpa gambar? Berarti yang terbuka Fermata audio, atau Fermata Auto belum diizinkan. Ulangi bagian sebelumnya, atau pakai mode Layar HP.</item>
     </string-array>
 
+    <string-array name="guide_gearslip_steps">
+        <item>Unduh dan pasang Gearslip versi AA Bridge (tombol di bawah). Versi ini menggantikan Gearslip resmi kalau sudah terpasang.</item>
+        <item>Buka Gearslip sekali dan selesaikan persiapannya. Saat ditanya sertifikat Android Auto, tidak perlu sertifikat Google: pilih yang dibuat sendiri.</item>
+        <item>Di AA Bridge: Pengaturan → Tampilan Android Auto → Sumber Android Auto → Gearslip. Atau di Persiapan, ketuk Pakai Gearslip.</item>
+        <item>Sambungkan ke XL7 seperti biasa. Gearslip terbuka dan tersambung sendiri; kalau tidak, ketuk notifikasi Sambungkan Gearslip ke XL7.</item>
+        <item>Di layar XL7 tampil peluncur Gearslip: peta (Waze, OsmAnd, Organic Maps), musik, telepon, pesan, dan Browser.</item>
+    </string-array>
+    <string-array name="guide_gearslip_tips">
+        <item>YouTube video di layar mobil saja: buka Fermata Auto → YouTube, atau Browser → m.youtube.com (saat parkir).</item>
+        <item>Tombol YouTube di peluncur memutar suaranya saja, dan YouTube meminta Premium untuk itu.</item>
+        <item>Chrome hanya bisa diputar kalau sedang terbuka di HP. Untuk web di mobil, pakai Browser bawaan Gearslip.</item>
+        <item>Kembali ke Android Auto Google kapan saja dengan mengganti Sumber Android Auto.</item>
+    </string-array>
+
     <string-array name="faq_questions">
         <item>Layar mobil hitam atau XL7 tidak ditemukan</item>
         <item>Muncul \"Android Auto perlu diketuk\"</item>

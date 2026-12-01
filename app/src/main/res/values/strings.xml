@@ -180,6 +180,10 @@
     <string name="guide_connect_hint">Persiapan sekali, lalu langkah setiap berkendara</string>
     <string name="guide_fermata">YouTube dengan Fermata</string>
     <string name="guide_fermata_hint">Tonton YouTube di layar XL7 lewat Android Auto</string>
+    <string name="guide_gearslip">Gearslip (tanpa Google)</string>
+    <string name="guide_gearslip_hint">Peta, musik dan browser di XL7 tanpa Android Auto Google</string>
+    <string name="guide_gearslip_setup">Pasang dan sambungkan</string>
+    <string name="guide_gearslip_tips_title">Tips</string>
     <string name="guide_faq">FAQ dan solusi masalah</string>
     <string name="guide_faq_hint">Layar hitam, Android Auto macet, suara, donasi</string>
     <string name="guide_once">Persiapan (sekali saja)</string>

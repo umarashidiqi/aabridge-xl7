@@ -45,7 +45,7 @@ import dev.caraalink.settings.SettingsActivity
 import dev.caraalink.ui.theme.Dash
 
 /** The three guides reachable from Settings. */
-enum class Guide { CONNECT, FERMATA, FAQ }
+enum class Guide { CONNECT, FERMATA, GEARSLIP, FAQ }
 
 private const val FERMATA_RELEASES = "https://github.com/AndreyPavlenko/Fermata/releases/latest"
 
@@ -55,6 +55,7 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
     val title = when (guide) {
         Guide.CONNECT -> R.string.guide_connect
         Guide.FERMATA -> R.string.guide_fermata
+        Guide.GEARSLIP -> R.string.guide_gearslip
         Guide.FAQ -> R.string.guide_faq
     }
     SubScreen(stringResource(title), onBack) {
@@ -81,6 +82,14 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
                     })
                 }
                 StepSection(R.string.guide_fermata_play, R.array.guide_fermata_play_steps)
+            }
+            Guide.GEARSLIP -> {
+                StepSection(R.string.guide_gearslip_setup, R.array.guide_gearslip_steps) {
+                    GlowButton(stringResource(R.string.look_source_download), {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AndroidAutoServer.GEARSLIP_DOWNLOAD)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    })
+                }
+                StepSection(R.string.guide_gearslip_tips_title, R.array.guide_gearslip_tips)
             }
             Guide.FAQ -> {
                 val questions = stringArrayResource(R.array.faq_questions)

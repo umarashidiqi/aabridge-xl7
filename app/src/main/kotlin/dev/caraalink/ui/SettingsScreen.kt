@@ -102,6 +102,9 @@ fun SettingsScreen(
             SettingsRow(rememberVectorPainter(Icons.Rounded.PlayArrow), stringResource(R.string.guide_fermata), stringResource(R.string.guide_fermata_hint)) {
                 onGuide(Guide.FERMATA)
             }
+            SettingsRow(painterResource(R.drawable.ic_car), stringResource(R.string.guide_gearslip), stringResource(R.string.guide_gearslip_hint)) {
+                onGuide(Guide.GEARSLIP)
+            }
             SettingsRow(painterResource(R.drawable.ic_help), stringResource(R.string.guide_faq), stringResource(R.string.guide_faq_hint)) {
                 onGuide(Guide.FAQ)
             }
