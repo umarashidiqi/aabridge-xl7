@@ -44,6 +44,8 @@ object UpdateChecker {
         val apkUrl: String?,
         /** Hex SHA-256 GitHub published for that asset, or null if it published none. */
         val apkSha256: String? = null,
+        /** The release notes as written on GitHub, shortened for a dialog. */
+        val notes: String = "",
     )
 
     private fun logger(context: Context) = DiagnosticLogger(context, "update-checker")
@@ -62,9 +64,11 @@ object UpdateChecker {
             logger(context).log("update check: ${result.exceptionOrNull() ?: outcome ?: "up to date"}")
             android.os.Handler(android.os.Looper.getMainLooper()).post {
                 when {
-                    result.isFailure -> if (manual) toast(context, "Update check failed: ${result.exceptionOrNull()?.message}")
+                    result.isFailure -> if (manual) {
+                        toast(context, context.getString(dev.caraalink.R.string.update_check_failed, result.exceptionOrNull()?.message ?: ""))
+                    }
                     outcome != null -> promptUpdate(context, outcome)
-                    manual -> toast(context, "Already on the latest release")
+                    manual -> toast(context, context.getString(dev.caraalink.R.string.update_up_to_date, BuildConfig.VERSION_NAME))
                 }
             }
         }, "UpdateChecker").start()
@@ -90,10 +94,11 @@ object UpdateChecker {
         if (isPrerelease(tag) && !isPrerelease(BuildConfig.VERSION_NAME)) return null
         val asset = apkAsset(json)
         return UpdateInfo(
-            "Update available: v$tag",
+            "v$tag",
             json.getString("html_url"),
             asset?.url,
             asset?.sha256,
+            shortNotes(json.optString("body")),
         )
     }
 
@@ -116,6 +121,18 @@ object UpdateChecker {
             if (diff != 0) return diff > 0
         }
         return false
+    }
+
+    /** The release notes without Markdown headings, cut to fit a dialog. */
+    internal fun shortNotes(body: String?, max: Int = 600): String {
+        val text = body.orEmpty()
+            .lineSequence()
+            .map { it.trimEnd() }
+            .filterNot { it.startsWith("# ") }
+            .map { it.removePrefix("## ").replace("**", "") }
+            .joinToString("\n")
+            .trim()
+        return if (text.length <= max) text else text.take(max).substringBeforeLast('\n').trimEnd() + "\n…"
     }
 
     /** True for `1.4.0-beta1`: anything with a suffix after the numeric parts. */
@@ -214,19 +231,20 @@ object UpdateChecker {
         notify(context, info)
         val activity = context as? android.app.Activity ?: return
         if (activity.isFinishing || activity.isDestroyed) return
+        val ask = activity.getString(
+            if (info.apkUrl != null) dev.caraalink.R.string.update_ask_install else dev.caraalink.R.string.update_no_apk,
+        )
         AlertDialog.Builder(activity)
-            .setTitle(info.title)
-            .setMessage(
-                if (info.apkUrl != null) "Download and install now?" else "No APK attached to this release -- opening its GitHub page instead.",
-            )
-            .setPositiveButton("Download") { _, _ ->
+            .setTitle(activity.getString(dev.caraalink.R.string.update_available, info.title))
+            .setMessage(if (info.notes.isBlank()) ask else info.notes + "\n\n" + ask)
+            .setPositiveButton(dev.caraalink.R.string.update_download) { _, _ ->
                 if (info.apkUrl != null) {
                     downloadAndInstall(context, info.apkUrl, info.title, info.apkSha256)
                 } else {
                     openPage(context, info.htmlUrl)
                 }
             }
-            .setNegativeButton("Later", null)
+            .setNegativeButton(dev.caraalink.R.string.update_later, null)
             .show()
     }
 
@@ -244,8 +262,8 @@ object UpdateChecker {
         val dest = File(dir, "update.apk")
         dest.delete()
         val request = DownloadManager.Request(Uri.parse(apkUrl))
-            .setTitle(title)
-            .setDescription("Downloading AA Bridge update")
+            .setTitle(context.getString(dev.caraalink.R.string.update_available, title))
+            .setDescription(context.getString(dev.caraalink.R.string.update_downloading))
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setDestinationUri(Uri.fromFile(dest))
         val manager = context.getSystemService(DownloadManager::class.java)
@@ -258,9 +276,9 @@ object UpdateChecker {
                 // broadcast lands.
                 Thread({
                     val problem = when {
-                        !dest.exists() -> "Update download failed"
-                        expectedSha256 == null -> null
-                        !matchesSha256(dest, expectedSha256) -> "Update download was damaged -- try again"
+                        !dest.exists() -> context.getString(dev.caraalink.R.string.update_download_failed)
+                        expectedSha256 != null && !matchesSha256(dest, expectedSha256) ->
+                            context.getString(dev.caraalink.R.string.update_download_damaged)
                         else -> null
                     }
                     if (problem != null) dest.delete()
@@ -268,6 +286,13 @@ object UpdateChecker {
                         if (problem != null) {
                             toast(context, problem)
                             logger(context).log("update APK rejected: $problem")
+                            return@post
+                        }
+                        // Android refuses an update signed with another key ("App not installed").
+                        // That happens after a build from a computer; say what to do instead.
+                        if (!sameSigner(context, dest)) {
+                            logger(context).log("update APK signed with a different key -- asking to reinstall")
+                            explainOtherSigner(context, info = title)
                             return@post
                         }
                         install(context, dest)
@@ -300,11 +325,36 @@ object UpdateChecker {
         context.startActivity(install)
     }
 
+    /** Whether [apk] is signed by the same key as the installed app. Unknown counts as the same. */
+    private fun sameSigner(context: Context, apk: File): Boolean = runCatching {
+        val pm = context.packageManager
+        val flags = android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+        val downloaded = pm.getPackageArchiveInfo(apk.path, flags)?.signingInfo?.apkContentsSigners ?: return@runCatching true
+        val installed = pm.getPackageInfo(context.packageName, flags).signingInfo?.apkContentsSigners ?: return@runCatching true
+        downloaded.map { it.toCharsString() }.toSet() == installed.map { it.toCharsString() }.toSet()
+    }.getOrDefault(true)
+
+    private fun explainOtherSigner(context: Context, info: String) {
+        val activity = context as? android.app.Activity
+        if (activity == null || activity.isFinishing || activity.isDestroyed) {
+            toast(context, context.getString(dev.caraalink.R.string.update_other_signer_short))
+            return
+        }
+        AlertDialog.Builder(activity)
+            .setTitle(activity.getString(dev.caraalink.R.string.update_available, info))
+            .setMessage(dev.caraalink.R.string.update_other_signer)
+            .setPositiveButton(dev.caraalink.R.string.update_open_release) { _, _ ->
+                openPage(context, "https://github.com/$OWNER/$REPO/releases/latest")
+            }
+            .setNegativeButton(dev.caraalink.R.string.update_later, null)
+            .show()
+    }
+
     private fun notify(context: Context, info: UpdateInfo) {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "App updates", NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(CHANNEL_ID, context.getString(dev.caraalink.R.string.update_channel), NotificationManager.IMPORTANCE_DEFAULT),
             )
         }
         // Tapping the notification re-opens the app rather than a browser --
@@ -314,9 +364,9 @@ object UpdateChecker {
         val pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(dev.caraalink.R.drawable.ic_stat_bridge)
-            .setContentTitle(info.title)
+            .setContentTitle(context.getString(dev.caraalink.R.string.update_available, info.title))
             .setSubText(context.getString(dev.caraalink.R.string.made_by))
-            .setContentText("Tap to download and install")
+            .setContentText(context.getString(dev.caraalink.R.string.update_tap))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()

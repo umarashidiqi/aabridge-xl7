@@ -115,4 +115,12 @@ class UpdateCheckerTest {
             file.delete()
         }
     }
+
+    @Test
+    fun `release notes lose their Markdown headings and fit a dialog`() {
+        val notes = UpdateChecker.shortNotes("# AA Bridge XL7 1.6.0\n\n## Baru\n- **Layar HP** di mobil")
+        assertEquals("Baru\n- Layar HP di mobil", notes)
+        val long = UpdateChecker.shortNotes((1..100).joinToString("\n") { "- baris $it" }, max = 50)
+        assertTrue(long.length <= 52 && long.endsWith("…"))
+    }
 }

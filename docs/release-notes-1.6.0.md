@@ -31,3 +31,8 @@ Pengaturan → **Tampilan Android Auto**:
 - **Tema**: Otomatis (matahari), Ikuti HP, Siang, Malam. Berubah dalam beberapa detik.
 - **Nama di Android Auto**: bawaannya "Suzuki XL7".
 - **Aplikasi dan wallpaper**: tombol pintas ke pengaturan Android Auto, dengan petunjuk menunya.
+
+## Pembaruan aplikasi
+- Pengecekan pembaruan dari repo umarashidiqi/aabridge-xl7, sekarang berbahasa Indonesia dan menampilkan catatan rilisnya.
+- Kalau aplikasi yang terpasang dibuat dengan kunci lain (misalnya build dari komputer), aplikasi menjelaskan
+  bahwa versi lama harus dihapus dulu, bukan gagal dengan "App not installed".

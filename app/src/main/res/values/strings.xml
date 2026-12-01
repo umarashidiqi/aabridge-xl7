@@ -57,6 +57,23 @@
     <string name="tile_server">Server</string>
     <string name="tile_hotspot">Hotspot</string>
     <string name="tile_car">Mobil</string>
+    <!-- Pembaruan -->
+    <string name="update_available">Pembaruan tersedia: %1$s</string>
+    <string name="update_ask_install">Unduh dan pasang sekarang?</string>
+    <string name="update_no_apk">Rilis ini tidak punya file APK, jadi halaman GitHub-nya yang dibuka.</string>
+    <string name="update_download">Unduh</string>
+    <string name="update_later">Nanti</string>
+    <string name="update_downloading">Mengunduh pembaruan AA Bridge XL7</string>
+    <string name="update_download_failed">Unduhan pembaruan gagal</string>
+    <string name="update_download_damaged">File pembaruan rusak saat diunduh, coba lagi</string>
+    <string name="update_check_failed">Gagal mengecek pembaruan: %1$s</string>
+    <string name="update_up_to_date">Sudah versi terbaru (v%1$s)</string>
+    <string name="update_channel">Pembaruan aplikasi</string>
+    <string name="update_tap">Ketuk untuk mengunduh dan memasang</string>
+    <string name="update_other_signer">Aplikasi yang terpasang dibuat dengan kunci lain (misalnya build dari komputer), jadi Android menolak memasang pembaruan di atasnya.\n\nHapus dulu AA Bridge XL7, lalu pasang APK dari halaman rilis. Setelah itu jalankan Persiapan sekali lagi; pembaruan berikutnya bisa langsung dari aplikasi.</string>
+    <string name="update_other_signer_short">Pembaruan tidak bisa dipasang di atas versi ini. Hapus aplikasi dulu, lalu pasang dari GitHub.</string>
+    <string name="update_open_release">Buka halaman rilis</string>
+
     <!-- Tampilan Android Auto -->
     <string name="look_title">Tampilan Android Auto</string>
     <string name="look_row_hint">Ukuran, tema, nama, aplikasi dan wallpaper</string>
