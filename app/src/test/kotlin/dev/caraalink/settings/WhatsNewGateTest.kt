@@ -23,7 +23,8 @@ class WhatsNewGateTest {
     @Test
     fun `locale mapping`() {
         assertEquals("en", LocaleWrap.localeFor("en")?.language)
-        assertEquals("in", LocaleWrap.localeFor("in")?.language)
+        // The JVM may report Indonesian as the legacy "in" or the newer "id"; both are Indonesian.
+        assertTrue(LocaleWrap.localeFor("in")?.language in setOf("in", "id"))
         assertNull(LocaleWrap.localeFor("system"))
         assertNull(LocaleWrap.localeFor(null))
     }
