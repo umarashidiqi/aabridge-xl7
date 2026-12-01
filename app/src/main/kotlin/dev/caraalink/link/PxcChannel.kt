@@ -19,7 +19,16 @@ class PxcChannel(
     private val onClientInfo: (JSONObject) -> Unit,
     /** Body for the reply to a car request, or null for an empty ack. */
     private val replyBody: (cmd: Int) -> ByteArray? = { null },
+    /**
+     * The phone's Bluetooth name. EasyConnection sends it in its CLIENT_INFO reply; without it the
+     * head unit answered CAR_BLUETOOTH_INFO empty and routed no steering-wheel keys to the phone.
+     */
+    private val bluetoothName: () -> String = { "" },
+    private val versionCode: Int = 0,
 ) : StreamHandler {
+
+    /** The head unit's own supportFunction, echoed back as EasyConnection does. */
+    private var supportFunction = 0L
 
     private val buffers = HashMap<Int, ByteArray>()
     private val channelOf = HashMap<Int, Int>()
@@ -107,23 +116,32 @@ class PxcChannel(
         }
         when {
             cmd == CLIENT_INFO -> {
-                runCatching { onClientInfo(JSONObject(String(body, Charsets.UTF_8))) }
-                stream.write(head(cmd + 1, clientInfoReply(), 0))
+                runCatching {
+                    val info = JSONObject(String(body, Charsets.UTF_8))
+                    supportFunction = info.optLong("supportFunction")
+                    onClientInfo(info)
+                }
+                val reply = clientInfoReply()
+                logger.log("PXC CLIENT_INFO reply " + String(reply, Charsets.UTF_8))
+                stream.write(head(cmd + 1, reply, 0))
             }
             needsReply(cmd) -> stream.write(head(cmd + 1, replyBody(cmd) ?: ByteArray(0), 0))
         }
     }
 
     /** Key names from CarbitLink's CLIENT_INFO reply builder; RSA fields omitted. */
-    private fun clientInfoReply(): ByteArray = JSONObject()
+    internal fun clientInfoReply(): ByteArray = JSONObject()
         .put("pxcVersion", "1.0.2")
-        .put("phoneUUID", "caraalink-" + Build.MODEL.replace(' ', '_'))
+        .put("phoneUUID", "caraalink-" + Build.MODEL.orEmpty().replace(' ', '_'))
         .put("phoneBrand", Build.BRAND)
         .put("phoneModel", Build.MODEL)
         .put("phoneOsVersion", Build.VERSION.SDK_INT.toString())
         .put("phoneOs", "android")
         .put("token", 0)
+        .put("versionCode", versionCode)
+        .put("bluetoothName", bluetoothName())
         .put("supportH264IFrame", true)
+        .put("supportFunction", supportFunction)
         .toString().toByteArray(Charsets.UTF_8)
 
     private fun head(cmd: Int, body: ByteArray, extra: Int): ByteArray {

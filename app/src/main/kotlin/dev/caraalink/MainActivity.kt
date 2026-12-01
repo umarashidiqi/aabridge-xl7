@@ -81,6 +81,13 @@ class MainActivity : ComponentActivity() {
         }
         dev.caraalink.update.UpdateChecker.checkIfDue(this)
         if (savedInstanceState == null) Donation.syncTrial(this)
+        // Installed before setup asked for Bluetooth: ask once here, for the steering-wheel keys.
+        if (savedInstanceState == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
+            AppSettings.setupComplete(this) &&
+            checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(android.Manifest.permission.BLUETOOTH_CONNECT), 7)
+        }
         if (savedInstanceState == null) startUsbIfAttached(intent)
         val carConnected = { ConnectionStateHolder.snapshot.phase.isCarConnected() }
         val firstScreen = when {

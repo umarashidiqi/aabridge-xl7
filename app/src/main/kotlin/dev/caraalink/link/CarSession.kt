@@ -65,13 +65,43 @@ class CarSession(
     }
     @Volatile private var mediaPlaying = false
 
+    /** The name the car sees over Bluetooth; the device name when Bluetooth access is not granted. */
+    private fun phoneBluetoothName(): String {
+        val bt = runCatching {
+            context.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter?.name
+        }.getOrNull()
+        return bt?.takeIf { it.isNotBlank() }
+            ?: android.provider.Settings.Global.getString(context.contentResolver, android.provider.Settings.Global.DEVICE_NAME)
+            ?: android.os.Build.MODEL
+    }
+
+    // Which car the phone's Bluetooth audio is connected to, logged with each A2DP request: the
+    // steering-wheel keys only reach the phone that is the car's Bluetooth audio source.
+    @Volatile private var a2dp: android.bluetooth.BluetoothProfile? = null
+    private val a2dpListener = object : android.bluetooth.BluetoothProfile.ServiceListener {
+        override fun onServiceConnected(profile: Int, proxy: android.bluetooth.BluetoothProfile) { a2dp = proxy }
+        override fun onServiceDisconnected(profile: Int) { a2dp = null }
+    }
+
+    private fun logBluetoothAudio() {
+        val devices = runCatching {
+            a2dp?.connectedDevices?.joinToString { "${it.name} ${it.address}" }
+        }.getOrElse { "no Bluetooth permission" }
+        logger.log("Bluetooth: name=${phoneBluetoothName()} A2DP=${devices ?: "not ready"}")
+    }
+
     private fun acquireBluetoothAudio(playing: Boolean) {
+        logBluetoothAudio()
         val body = JSONObject().put("sendPlayEvent", playing).toString().toByteArray(Charsets.UTF_8)
         if (pxc?.sendP2C(PxcChannel.ACQUIRE_BT_A2DP, body) != true) logger.log("ACQUIRE_BT_A2DP: P2C channel not open yet")
     }
 
     /** False only when the USB accessory could not be opened; the hotspot always starts. */
     fun start(): Boolean {
+        runCatching {
+            context.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter
+                ?.getProfileProxy(context, a2dpListener, android.bluetooth.BluetoothProfile.A2DP)
+        }
         context.getSystemService(android.media.AudioManager::class.java)
             .registerAudioPlaybackCallback(playbackCallback, android.os.Handler(android.os.Looper.getMainLooper()))
         dev.caraalink.aa.AaReconnectBus.onCarColorChanged = { display.refreshColor() }
@@ -93,7 +123,7 @@ class CarSession(
     }
 
     private fun channels(): (String) -> StreamHandler? {
-        val pxc = PxcChannel(logger, { info -> onClientInfo(info) }, features::replyBody).also { this.pxc = it }
+        val pxc = PxcChannel(logger, { info -> onClientInfo(info) }, features::replyBody, ::phoneBluetoothName, dev.caraalink.BuildConfig.VERSION_CODE).also { this.pxc = it }
         val ctrl = MirrorControlChannel(logger, this, context, clamp = { cfg -> cfg.clampedTo(streamLimits()) })
         val data = MirrorDataChannel(logger, this)
         return { service ->
@@ -144,6 +174,10 @@ class CarSession(
         AndroidAutoServer.cancelNeedsTap(context)
         dev.caraalink.aa.AaReconnectBus.onVideoSettingsChanged = null
         runCatching { context.getSystemService(android.media.AudioManager::class.java).unregisterAudioPlaybackCallback(playbackCallback) }
+        a2dp?.let { p ->
+            runCatching { context.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter?.closeProfileProxy(android.bluetooth.BluetoothProfile.A2DP, p) }
+        }
+        a2dp = null
         dev.caraalink.aa.AaReconnectBus.onCarColorChanged = null
         // Android Auto stays up between car connections: the next hotspot session takes it over, and
         // closing it mid-handshake wedges its server ("Already connected" later).

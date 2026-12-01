@@ -67,6 +67,8 @@ private val SETUP_PERMISSIONS = buildList {
     add(Manifest.permission.ACCESS_FINE_LOCATION)
     add(Manifest.permission.ACCESS_COARSE_LOCATION)
     add(Manifest.permission.RECORD_AUDIO)
+    // The phone's Bluetooth name for the car, so its steering-wheel keys reach this phone.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(Manifest.permission.BLUETOOTH_CONNECT)
 }.toTypedArray()
 
 private fun Context.granted(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED

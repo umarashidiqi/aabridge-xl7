@@ -173,4 +173,6 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.mockito:mockito-core:5.11.0")
+    // Real org.json for tests of the PXC JSON bodies; android.jar only has stubs.
+    testImplementation("org.json:json:20240303")
 }
