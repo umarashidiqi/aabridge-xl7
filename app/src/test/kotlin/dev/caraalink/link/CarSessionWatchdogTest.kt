@@ -1,5 +1,6 @@
 package dev.caraalink.link
 
+import dev.caraalink.settings.AppSettings
 import dev.caraalink.video.CarScreen
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -12,6 +13,13 @@ class CarSessionWatchdogTest {
         assertFalse(CarSession.mayAutoOpenAa(released = true, screen = CarScreen.STARTING))
         assertFalse(CarSession.mayAutoOpenAa(released = false, screen = CarScreen.CLOSED))
         assertTrue(CarSession.mayAutoOpenAa(released = false, screen = CarScreen.STARTING))
+    }
+
+    @Test
+    fun phoneScreenModeKeepsAndroidAutoClosed() {
+        assertFalse(CarSession.mayAutoOpenAa(released = false, screen = CarScreen.PHONE_CONSENT))
+        assertTrue(CarSession.opensAaFirst(AppSettings.CarMode.AA))
+        assertFalse(CarSession.opensAaFirst(AppSettings.CarMode.PHONE))
     }
 
     @Test

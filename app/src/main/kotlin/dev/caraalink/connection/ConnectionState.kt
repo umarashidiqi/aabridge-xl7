@@ -33,6 +33,8 @@ data class ConnectionSnapshot(
     val hotspotPeer: String? = null,
     /** The car shows the phone's own screen instead of Android Auto. */
     val phoneScreen: Boolean = false,
+    /** Phone screen mode is waiting on the driver to answer Android's screen-share prompt. */
+    val needsPhoneConsent: Boolean = false,
 )
 
 /**

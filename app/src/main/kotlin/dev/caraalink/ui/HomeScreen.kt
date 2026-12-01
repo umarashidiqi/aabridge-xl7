@@ -52,6 +52,7 @@ import dev.caraalink.connection.ConnectionSnapshot
 import dev.caraalink.connection.ConnectionStateHolder
 import dev.caraalink.diagnostics.DiagnosticLogger
 import dev.caraalink.service.UsbLinkForegroundService
+import dev.caraalink.settings.AppSettings
 import dev.caraalink.ui.theme.Dash
 import dev.caraalink.wireless.HotspotStatus
 import kotlinx.coroutines.Dispatchers
@@ -114,12 +115,49 @@ private fun stopLink(context: Context) {
     context.startService(Intent(context, UsbLinkForegroundService::class.java).setAction(UsbLinkForegroundService.ACTION_STOP))
 }
 
+/** Sends the driver's answer to Android's screen-share prompt to the service, which owns the projection. */
 @Composable
-fun HomeScreen(onOpenSettings: () -> Unit) {
+private fun rememberPhoneScreenPrompt(): () -> Unit {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode != Activity.RESULT_OK || result.data == null) return@rememberLauncherForActivityResult
+        context.startForegroundService(
+            Intent(context, UsbLinkForegroundService::class.java)
+                .setAction(UsbLinkForegroundService.ACTION_PHONE_SCREEN_START)
+                .putExtra(UsbLinkForegroundService.EXTRA_RESULT_CODE, result.resultCode)
+                .putExtra(UsbLinkForegroundService.EXTRA_RESULT_DATA, result.data),
+        )
+    }
+    return { launcher.launch(context.getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent()) }
+}
+
+/** Saves the mode, and switches the car over now if one is connected. */
+private fun setCarMode(context: Context, mode: AppSettings.CarMode) {
+    AppSettings.setCarMode(context, mode)
+    if (ConnectionStateHolder.snapshot.phase.isCarConnected()) {
+        context.startService(
+            Intent(context, UsbLinkForegroundService::class.java)
+                .setAction(UsbLinkForegroundService.ACTION_SET_MODE)
+                .putExtra(UsbLinkForegroundService.EXTRA_MODE, if (mode == AppSettings.CarMode.PHONE) "phone" else "aa"),
+        )
+    }
+}
+
+@Composable
+fun HomeScreen(onOpenSettings: () -> Unit, askPhoneScreen: Boolean = false, onPhoneScreenAsked: () -> Unit = {}) {
+    val context = LocalContext.current
     val serverRunning = rememberServerRunning()
     val connection = rememberConnection()
     val carConnected = connection.phase.isCarConnected()
-    val state = homeState(serverRunning, carConnected, connection.wireless)
+    var mode by remember { mutableStateOf(AppSettings.carMode(context)) }
+    val phoneMode = mode == AppSettings.CarMode.PHONE
+    val state = homeState(serverRunning, carConnected, connection.wireless, phoneMode)
+    val askPrompt = rememberPhoneScreenPrompt()
+    // Ask as soon as the car waits for it, or when the driver came here from the notification.
+    LaunchedEffect(connection.needsPhoneConsent, askPhoneScreen) {
+        if (askPhoneScreen) onPhoneScreenAsked()
+        if (connection.needsPhoneConsent && !connection.phoneScreen) askPrompt()
+    }
     val carName = stringResource(R.string.car_model)
     val alert = state == HomeState.NEEDS_TAP || state == HomeState.NOT_FOUND
     Column(
@@ -160,7 +198,11 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
             val body = when (state) {
                 HomeState.READY -> R.string.home_ready_body
                 HomeState.NEEDS_TAP -> R.string.home_needs_tap_body
-                HomeState.CONNECTED -> if (connection.phoneScreen) R.string.phone_screen_on_body else R.string.home_connected_body
+                HomeState.CONNECTED -> when {
+                    connection.phoneScreen -> R.string.phone_screen_on_body
+                    phoneMode -> R.string.phone_screen_waiting_body
+                    else -> R.string.home_connected_body
+                }
                 HomeState.WAITING_HOTSPOT -> R.string.home_hotspot_waiting_body
                 HomeState.NOT_FOUND -> R.string.home_not_found_body
             }
@@ -209,7 +251,9 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(36.dp, Alignment.CenterHorizontally)) {
-                Telltale(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server), if (serverRunning) Lamp.ON else Lamp.ALERT)
+                Telltale(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server),
+                    // The phone screen mode does not use Android Auto, so a stopped server is no fault there.
+                    when { serverRunning -> Lamp.ON; phoneMode -> Lamp.OFF; else -> Lamp.ALERT })
                 Telltale(
                     painterResource(R.drawable.ic_wifi),
                     stringResource(R.string.tile_hotspot),
@@ -218,7 +262,22 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
                 Telltale(painterResource(R.drawable.ic_car), stringResource(R.string.tile_car), if (carConnected) Lamp.ON else Lamp.OFF)
             }
             Spacer(Modifier.height(16.dp))
-            HomeActions(state, connection.phoneScreen)
+            ModeToggle(
+                stringResource(R.string.mode_aa),
+                stringResource(R.string.mode_phone),
+                selected = if (phoneMode) 1 else 0,
+                onSelect = { i ->
+                    mode = if (i == 1) AppSettings.CarMode.PHONE else AppSettings.CarMode.AA
+                    setCarMode(context, mode)
+                },
+            )
+            Spacer(Modifier.height(12.dp))
+            // Cancelled the prompt: one tap asks again.
+            if (state == HomeState.CONNECTED && phoneMode && !connection.phoneScreen) {
+                GlowButton(stringResource(R.string.phone_screen_ask), askPrompt)
+                Spacer(Modifier.height(4.dp))
+            }
+            HomeActions(state)
             SendLogsLink()
         }
     }
@@ -226,39 +285,8 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
 
 /** The main and secondary actions; each state offers its own next step. */
 @Composable
-private fun HomeActions(state: HomeState, phoneScreen: Boolean) {
+private fun HomeActions(state: HomeState) {
     val context = LocalContext.current
-    // Android asks the driver every time; the answer goes to the service, which owns the projection.
-    val askCapture = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode != Activity.RESULT_OK || result.data == null) return@rememberLauncherForActivityResult
-        context.startForegroundService(
-            Intent(context, UsbLinkForegroundService::class.java)
-                .setAction(UsbLinkForegroundService.ACTION_PHONE_SCREEN_START)
-                .putExtra(UsbLinkForegroundService.EXTRA_RESULT_CODE, result.resultCode)
-                .putExtra(UsbLinkForegroundService.EXTRA_RESULT_DATA, result.data),
-        )
-    }
-    if (state == HomeState.CONNECTED) {
-        if (phoneScreen) {
-            GlowButton(stringResource(R.string.phone_screen_hide), {
-                context.startService(
-                    Intent(context, UsbLinkForegroundService::class.java).setAction(UsbLinkForegroundService.ACTION_PHONE_SCREEN_STOP),
-                )
-            })
-        } else {
-            GlowButton(stringResource(R.string.phone_screen_show), {
-                askCapture.launch(context.getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent())
-            })
-            Text(
-                stringResource(R.string.phone_screen_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = Dash.Muted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 6.dp),
-            )
-        }
-        Spacer(Modifier.height(4.dp))
-    }
     when (state) {
         HomeState.READY, HomeState.NOT_FOUND -> {
             GlowButton(stringResource(R.string.home_connect_xl7), { startHotspot(context) })

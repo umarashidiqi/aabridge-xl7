@@ -11,6 +11,8 @@
     <string name="car_not_responding_body">Di HP: buka Android Auto, ketuk ⋮, Stop head unit server, lalu Start head unit server.</string>
     <string name="car_closed_title">Android Auto ditutup</string>
     <string name="car_open_aa">Buka Android Auto</string>
+    <string name="car_phone_consent_title">Izinkan berbagi layar di HP</string>
+    <string name="car_phone_consent_body">Di HP, ketuk Mulai pada pertanyaan berbagi layar. Untuk Android Auto, pilih mode Android Auto di aplikasi.</string>
     <!-- Nama menu di Android Auto, persis seperti yang tertulis di sana. -->
     <string name="menu_start_server" translatable="false">Start head unit server</string>
     <string name="menu_stop_server" translatable="false">Stop head unit server</string>
@@ -55,11 +57,14 @@
     <string name="tile_server">Server</string>
     <string name="tile_hotspot">Hotspot</string>
     <string name="tile_car">Mobil</string>
-    <string name="phone_screen_show">Tampilkan layar HP di mobil</string>
-    <string name="phone_screen_hide">Kembali ke Android Auto</string>
-    <string name="phone_screen_hint">Hanya saat parkir. Otomatis kembali ke Android Auto begitu mobil berjalan.</string>
-    <string name="phone_screen_on_body">Layar HP tampil di mobil. Miringkan HP untuk video layar penuh. Tombol Home/Back di mobil kembali ke Android Auto.</string>
-    <string name="phone_screen_moving">Layar HP hanya bisa ditampilkan saat mobil berhenti.</string>
+    <string name="mode_aa">Android Auto</string>
+    <string name="mode_phone">Layar HP</string>
+    <string name="phone_screen_on_body">Layar HP tampil di mobil. Miringkan HP untuk video layar penuh.</string>
+    <string name="phone_screen_waiting_body">Ketuk Mulai di HP untuk menampilkan layar HP di mobil.</string>
+    <string name="phone_screen_ask">Tampilkan layar HP</string>
+    <string name="notif_phone_consent_title">Tampilkan layar HP di XL7</string>
+    <string name="notif_phone_consent_text">Ketuk, lalu Mulai, untuk berbagi layar HP ke mobil.</string>
+    <string name="phone_screen_moving">Mobil berjalan: pindah ke Android Auto. Pengaman ini bisa dimatikan di Pengaturan → Lanjutan.</string>
     <string name="restarted_after_crash">Dibuka ulang setelah crash: %1$s</string>
 
     <!-- Pengaturan, bantuan, tentang -->

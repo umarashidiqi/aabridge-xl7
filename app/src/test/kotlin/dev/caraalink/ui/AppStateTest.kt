@@ -32,4 +32,11 @@ class AppStateTest {
         assertEquals(HomeState.NOT_FOUND, homeState(true, false, WirelessPhase.NOT_FOUND))
         assertEquals(HomeState.CONNECTED, homeState(true, true, WirelessPhase.IDLE))
     }
+
+    @Test
+    fun phoneScreenModeNeedsNoServer() {
+        assertEquals(HomeState.CONNECTED, homeState(false, true, phoneMode = true))
+        assertEquals(HomeState.READY, homeState(false, false, phoneMode = true))
+        assertEquals(HomeState.WAITING_HOTSPOT, homeState(false, false, WirelessPhase.WAITING_HOTSPOT, phoneMode = true))
+    }
 }

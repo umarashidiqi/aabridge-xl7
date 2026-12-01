@@ -5,9 +5,14 @@ import dev.caraalink.connection.ConnectionPhase
 
 enum class HomeState { READY, NEEDS_TAP, CONNECTED, NOT_FOUND, WAITING_HOTSPOT }
 
-/** The server comes first: without it nothing works, car or not. */
-fun homeState(serverRunning: Boolean, carConnected: Boolean, wireless: WirelessPhase = WirelessPhase.IDLE): HomeState = when {
-    !serverRunning -> HomeState.NEEDS_TAP
+/** The server comes first: without it Android Auto cannot run. The phone screen mode needs none. */
+fun homeState(
+    serverRunning: Boolean,
+    carConnected: Boolean,
+    wireless: WirelessPhase = WirelessPhase.IDLE,
+    phoneMode: Boolean = false,
+): HomeState = when {
+    !serverRunning && !phoneMode -> HomeState.NEEDS_TAP
     carConnected -> HomeState.CONNECTED
     wireless == WirelessPhase.WAITING_HOTSPOT -> HomeState.WAITING_HOTSPOT
     wireless == WirelessPhase.NOT_FOUND -> HomeState.NOT_FOUND

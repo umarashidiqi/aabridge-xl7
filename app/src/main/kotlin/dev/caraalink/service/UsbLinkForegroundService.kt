@@ -93,7 +93,9 @@ class UsbLinkForegroundService : Service() {
                     @Suppress("DEPRECATION") intent.getParcelableExtra(EXTRA_RESULT_DATA)
                 },
             )
-            ACTION_PHONE_SCREEN_STOP -> stopPhoneScreen("stopped on the phone")
+            ACTION_SET_MODE -> setMode(
+                if (intent.getStringExtra(EXTRA_MODE) == "phone") AppSettings.CarMode.PHONE else AppSettings.CarMode.AA,
+            )
             ACTION_STOP -> {
                 stopping = true
                 stopSelfCleanly()
@@ -103,7 +105,7 @@ class UsbLinkForegroundService : Service() {
     }
 
     override fun onDestroy() {
-        stopPhoneScreen("service stopped", restoreForeground = false)
+        stopPhoneScreen("service stopped", restoreForeground = false, askAgain = false)
         cancelWaitTimeout()
         session?.stop()
         session = null
@@ -119,8 +121,58 @@ class UsbLinkForegroundService : Service() {
 
     private var projection: MediaProjection? = null
     private val parkedGuard by lazy {
-        ParkedGuard(this) { kmh -> handler.post { stopPhoneScreen("car moving at $kmh km/h") } }
+        ParkedGuard(this) { kmh ->
+            handler.post {
+                // The guard hands the car back to Android Auto, and the app follows.
+                AppSettings.setCarMode(this, AppSettings.CarMode.AA)
+                stopPhoneScreen("car moving at $kmh km/h", askAgain = false)
+                session?.switchToAa()
+            }
+        }
     }
+    private fun guarded() = AppSettings.limitPhoneWhileDriving(this)
+
+    /** The driver picked a mode on Home while the car is connected. */
+    private fun setMode(mode: AppSettings.CarMode) {
+        AppSettings.setCarMode(this, mode)
+        val s = session ?: return
+        if (!s.canShowPhone) return
+        phoneLog.log("mode: $mode")
+        if (mode == AppSettings.CarMode.AA) {
+            stopPhoneScreen("switched to Android Auto", askAgain = false)
+            cancelPhoneConsent()
+            s.switchToAa()
+        } else if (projection == null) {
+            s.askForPhoneScreen()
+        }
+    }
+
+    /** Shown when Home is not in front: Android's prompt needs an activity. */
+    private fun notifyPhoneConsent() {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(PHONE_CHANNEL_ID, getString(R.string.mode_phone), NotificationManager.IMPORTANCE_HIGH),
+        )
+        val open = PendingIntent.getActivity(
+            this, 1,
+            Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_ASK_PHONE_SCREEN, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = NotificationCompat.Builder(this, PHONE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_bridge)
+            .setContentTitle(getString(R.string.notif_phone_consent_title))
+            .setContentText(getString(R.string.notif_phone_consent_text))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+        runCatching { manager.notify(PHONE_NOTIFICATION_ID, n) }
+    }
+
+    private fun cancelPhoneConsent() =
+        getSystemService(NotificationManager::class.java).cancel(PHONE_NOTIFICATION_ID)
 
     /**
      * [resultCode]/[data] are the driver's answer to Android's screen-capture prompt. Android 14
@@ -134,7 +186,7 @@ class UsbLinkForegroundService : Service() {
             phoneLog.log("phone screen: not started (consent=${data != null} car=${s?.canShowPhone} running=${projection != null})")
             return
         }
-        if (!parkedGuard.mayStart()) {
+        if (guarded() && !parkedGuard.mayStart()) {
             phoneLog.log("phone screen: refused, car moving at ${parkedGuard.lastSpeedKmh()} km/h")
             toast(R.string.phone_screen_moving)
             startForegroundWithMic()
@@ -152,23 +204,27 @@ class UsbLinkForegroundService : Service() {
             override fun onStop() { handler.post { if (projection === p) stopPhoneScreen("projection ended") } }
         }, handler)
         projection = p
-        s.onPhoneScreenEndedByCar = { handler.post { stopPhoneScreen("Home/Back on the car") } }
+        cancelPhoneConsent()
         s.showPhoneScreen(p)
-        parkedGuard.start()
+        if (guarded()) parkedGuard.start()
         phoneLog.log("phone screen: on the car")
     }
 
-    private fun stopPhoneScreen(reason: String, restoreForeground: Boolean = true) {
+    /**
+     * [askAgain]: still in the phone screen mode with the car connected, so the car goes back to
+     * asking and the driver gets the prompt again.
+     */
+    private fun stopPhoneScreen(reason: String, restoreForeground: Boolean = true, askAgain: Boolean = true) {
         val p = projection ?: return
         projection = null
         parkedGuard.stop()
         phoneLog.log("phone screen: off ($reason)")
         if (reason.startsWith("car moving")) toast(R.string.phone_screen_moving)
         session?.hidePhoneScreen()
-        session?.onPhoneScreenEndedByCar = null
         runCatching { p.stop() }
         // Drop the mediaProjection type again; Android stops a service that keeps it without a projection.
         if (restoreForeground && !stopping) runCatching { startForegroundWithMic() }
+        if (askAgain && !stopping && AppSettings.carMode(this) == AppSettings.CarMode.PHONE) session?.askForPhoneScreen()
     }
 
     private fun toast(text: Int) = handler.post { android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show() }
@@ -284,6 +340,7 @@ class UsbLinkForegroundService : Service() {
         lateinit var s: CarSession
         s = CarSession(this) { reason -> handler.post { if (session === s) onSessionEnded(reason) } }
         session = s
+        s.onNeedsPhoneConsent = { handler.post { if (session === s) notifyPhoneConsent() } }
         s.start()
     }
 
@@ -305,7 +362,8 @@ class UsbLinkForegroundService : Service() {
 
     /** The car closed its connections: reopen the ports and let it dial again. */
     private fun onSessionEnded(reason: String) {
-        stopPhoneScreen("car link ended")
+        stopPhoneScreen("car link ended", askAgain = false)
+        cancelPhoneConsent()
         session = null
         if (stopping) return
         wirelessLog.log("wireless session ended: $reason")
@@ -352,7 +410,8 @@ class UsbLinkForegroundService : Service() {
     }
 
     private fun cleanUp() {
-        stopPhoneScreen("link stopped", restoreForeground = false)
+        stopPhoneScreen("link stopped", restoreForeground = false, askAgain = false)
+        cancelPhoneConsent()
         cancelWaitTimeout()
         discoveryAttempt++
         session?.stop()
@@ -442,7 +501,10 @@ class UsbLinkForegroundService : Service() {
         const val ACTION_STOP = "dev.caraalink.service.action.STOP"
         const val ACTION_START_HOTSPOT = "dev.caraalink.service.action.START_HOTSPOT"
         const val ACTION_PHONE_SCREEN_START = "dev.caraalink.service.action.PHONE_SCREEN_START"
-        const val ACTION_PHONE_SCREEN_STOP = "dev.caraalink.service.action.PHONE_SCREEN_STOP"
+        const val ACTION_SET_MODE = "dev.caraalink.service.action.SET_MODE"
+        const val EXTRA_MODE = "mode"
+        private const val PHONE_CHANNEL_ID = "phone_screen"
+        private const val PHONE_NOTIFICATION_ID = 5
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"
     }

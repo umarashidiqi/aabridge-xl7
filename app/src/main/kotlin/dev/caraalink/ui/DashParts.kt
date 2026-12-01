@@ -151,6 +151,39 @@ fun AmberButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
     }
 }
 
+/** Two-way choice in one pill, e.g. Android Auto | Layar HP; [selected] is 0 or 1. */
+@Composable
+fun ModeToggle(left: String, right: String, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .border(BorderStroke(1.dp, Dash.Teal.copy(alpha = 0.35f)), RoundedCornerShape(16.dp))
+            .padding(4.dp),
+    ) {
+        listOf(left, right).forEachIndexed { i, label ->
+            val on = i == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (on) Dash.Teal.copy(alpha = 0.18f) else Color.Transparent)
+                    .clickable { if (!on) onSelect(i) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label,
+                    color = if (on) Dash.Teal else Dash.Muted,
+                    fontSize = 14.sp,
+                    fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold,
+                )
+            }
+        }
+    }
+}
+
 /** The quiet secondary action under the main one. */
 @Composable
 fun DashLink(text: String, onClick: () -> Unit) {

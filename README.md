@@ -53,6 +53,19 @@ Saat pertama kali tersambung, Android Auto meminta persetujuan di HP. Buka kunci
 Android Auto muncul sendiri di layar mobil. Aplikasi boleh ditutup setelah itu; koneksi tetap
 berjalan di notifikasi.
 
+## Mode Layar HP
+
+Di Beranda, pilih **Android Auto** atau **Layar HP**.
+
+- **Layar HP** menampilkan layar HP apa adanya di XL7, misalnya untuk YouTube.
+- Saat tersambung, Android meminta izin berbagi layar; ketuk **Mulai**. Kalau aplikasi sedang di
+  belakang, izinnya muncul lewat notifikasi.
+- Kendalikan dari HP; sentuhan di layar mobil tidak diteruskan di mode ini. Miringkan HP untuk video
+  layar penuh.
+- **Pengaman saat berjalan** (Pengaturan → Lanjutan → Layar HP) menyala bawaan: di atas 10 km/jam
+  mobil pindah ke Android Auto. Bisa dimatikan kalau layar HP untuk penumpang. Jangan menonton
+  sambil menyetir.
+
 ## Kalau ada masalah
 
 - **"Android Auto perlu diketuk":** server Android Auto mati setiap HP di-restart. Ketuk

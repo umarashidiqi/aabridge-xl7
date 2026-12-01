@@ -1,0 +1,18 @@
+# AA Bridge XL7 1.6.0
+
+## Baru: dua mode, pilih sendiri
+Di Beranda ada pilihan **Android Auto | Layar HP**.
+
+- **Android Auto**: seperti sebelumnya.
+- **Layar HP**: layar HP tampil apa adanya di XL7, jadi YouTube dan aplikasi video lain bisa ditonton.
+  - Android meminta izin berbagi layar setiap kali tersambung; ketuk **Mulai**.
+  - Miringkan HP untuk video layar penuh.
+  - Suara keluar lewat Bluetooth HP ke mobil.
+  - Sentuhan di layar mobil tidak berfungsi di mode ini, jadi kendalikan dari HP.
+  - Tombol Home/Back di mobil tidak mengakhiri mode ini, supaya tidak terhenti kalau tersentuh penumpang. Ganti mode dari HP.
+
+## Pengaman saat berjalan
+Di **Pengaturan → Lanjutan → Layar HP → Batasi layar HP saat berjalan** (nyala bawaan):
+- **Nyala**: di atas 10 km/jam (GPS), mobil otomatis pindah ke Android Auto.
+- **Mati**: layar HP tetap tampil saat berjalan, misalnya untuk tontonan anak-anak di kursi belakang.
+  Jangan menonton sambil menyetir.

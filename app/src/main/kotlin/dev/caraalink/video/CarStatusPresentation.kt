@@ -19,7 +19,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import dev.caraalink.R
 
-enum class CarScreen { WAITING, STARTING, NOT_RESPONDING, CLOSED }
+enum class CarScreen { WAITING, STARTING, NOT_RESPONDING, CLOSED, PHONE_CONSENT }
 
 /** Full-screen car message shown whenever Android Auto isn't on the car screen. */
 class CarStatusPresentation(
@@ -41,9 +41,10 @@ class CarStatusPresentation(
             CarScreen.STARTING -> R.string.car_starting
             CarScreen.NOT_RESPONDING -> R.string.car_not_responding_title
             CarScreen.CLOSED -> R.string.car_closed_title
+            CarScreen.PHONE_CONSENT -> R.string.car_phone_consent_title
         }
         // Amber when the driver has to act, as on the phone.
-        val needsDriver = screen == CarScreen.WAITING || screen == CarScreen.NOT_RESPONDING
+        val needsDriver = screen == CarScreen.WAITING || screen == CarScreen.NOT_RESPONDING || screen == CarScreen.PHONE_CONSENT
         column.addView(text(title, 30f, if (needsDriver) AMBER else TEXT, bold = true))
         when (screen) {
             CarScreen.WAITING -> {
@@ -59,6 +60,7 @@ class CarStatusPresentation(
                 spaced(dp(48), dp(48)),
             )
             CarScreen.CLOSED -> column.addView(openButton(), spaced())
+            CarScreen.PHONE_CONSENT -> column.addView(text(R.string.car_phone_consent_body, 18f, MUTED))
         }
         setContentView(FrameLayout(context).apply {
             setBackgroundColor(BACKGROUND)

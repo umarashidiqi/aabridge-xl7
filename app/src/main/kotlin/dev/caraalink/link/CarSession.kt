@@ -7,6 +7,7 @@ import dev.caraalink.connection.ConnectionPhase
 import dev.caraalink.connection.ConnectionStateHolder
 
 import dev.caraalink.diagnostics.DiagnosticLogger
+import dev.caraalink.settings.AppSettings
 import dev.caraalink.video.CarDisplay
 import dev.caraalink.video.CarScreen
 import dev.caraalink.video.CarVideoEncoder
@@ -116,7 +117,7 @@ class CarSession(
         encoder?.release()
         encoder = null
         display.release()
-        ConnectionStateHolder.update { it.copy(phoneScreen = false) }
+        ConnectionStateHolder.update { it.copy(phoneScreen = false, needsPhoneConsent = false) }
         synchronized(frameLock) { dataStream = null; pullQueue.clear() }
     }
 
@@ -443,7 +444,7 @@ class CarSession(
         // First point the car display exists; once per session, since every CONFIG_CAPTURE lands here.
         if (!autoLaunchedAa) {
             autoLaunchedAa = true
-            openAndroidAuto()
+            if (opensAaFirst(AppSettings.carMode(context))) openAndroidAuto() else askForPhoneScreen()
         }
     }
 
@@ -466,19 +467,41 @@ class CarSession(
     override fun onKey(key: Int) {
         logger.log("car key $key")
         if (key != MirrorControlChannel.KEY_HOME && key != MirrorControlChannel.KEY_BACK) return
-        // Home or Back on the car leaves the phone screen first, Android Auto only after that.
-        if (display.showingPhone) onPhoneScreenEndedByCar?.invoke() else closeAa()
+        // In the phone screen mode the mode is changed on the phone, so a passenger's tap cannot end it.
+        if (AppSettings.carMode(context) == AppSettings.CarMode.PHONE) return
+        closeAa()
     }
 
-    /** The service owns the projection, so the car's Home/Back asks it to end the phone screen. */
-    var onPhoneScreenEndedByCar: (() -> Unit)? = null
+    /** The car is ready for the phone screen and the driver has to answer Android's prompt. */
+    var onNeedsPhoneConsent: (() -> Unit)? = null
+
+    /** Phone screen mode without a projection yet: Android Auto off, the car says what to do. */
+    fun askForPhoneScreen() = main.post {
+        if (released) return@post
+        aaWatchdog.removeCallbacksAndMessages(null)
+        pollThread?.interrupt()
+        stopOwnedProbe()
+        AndroidAutoServer.cancelNeedsTap(context)
+        display.showStatus(CarScreen.PHONE_CONSENT)
+        ConnectionStateHolder.update { it.copy(needsPhoneConsent = true) }
+        onNeedsPhoneConsent?.invoke()
+    }
+
+    /** Back to Android Auto from the phone screen mode. */
+    fun switchToAa() = main.post {
+        if (released) return@post
+        if (display.showingPhone) hidePhoneScreen()
+        ConnectionStateHolder.update { it.copy(needsPhoneConsent = false) }
+        display.showStatus(CarScreen.STARTING)
+        openAndroidAuto()
+    }
 
     /** Whether the car is far enough along to show the phone: it has asked for a picture. */
     val canShowPhone: Boolean get() = encoder != null && !released
 
     fun showPhoneScreen(projection: android.media.projection.MediaProjection) {
         display.showPhone(projection)
-        ConnectionStateHolder.update { it.copy(phoneScreen = true) }
+        ConnectionStateHolder.update { it.copy(phoneScreen = true, needsPhoneConsent = false) }
         encoder?.requestKeyFrame()
     }
 
@@ -615,9 +638,12 @@ class CarSession(
 
         private const val LOST_SERVER_MS = 30_000L
 
-        /** Automatic reopens (restarts, retries, polls) must not undo an unplug or a deliberate exit. */
+        /** The first thing a fresh car link shows: Android Auto, or the wait for the phone screen. */
+        internal fun opensAaFirst(mode: AppSettings.CarMode): Boolean = mode == AppSettings.CarMode.AA
+
+        /** Automatic reopens (restarts, retries, polls) must not undo an unplug, a deliberate exit or the phone screen mode. */
         internal fun mayAutoOpenAa(released: Boolean, screen: CarScreen): Boolean =
-            !released && screen != CarScreen.CLOSED
+            !released && screen != CarScreen.CLOSED && screen != CarScreen.PHONE_CONSENT
 
         /** A still screen is fine while Android Auto answers pings; its clock still redraws every minute. */
         internal fun aaStalled(silentMs: Long, videoStaleMs: Long, silentLimitMs: Long): Boolean =

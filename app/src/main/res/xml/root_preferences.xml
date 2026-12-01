@@ -57,6 +57,14 @@
             android:defaultValue="true" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="Layar HP">
+        <SwitchPreferenceCompat
+            android:key="phone_limit_driving"
+            android:title="Batasi layar HP saat berjalan"
+            android:summary="Nyala: di atas 10 km/jam (GPS) mobil pindah ke Android Auto. Matikan kalau layar HP untuk penumpang, misalnya anak-anak."
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="Pembaruan">
         <SwitchPreferenceCompat
             android:key="update_auto_check"

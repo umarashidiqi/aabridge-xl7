@@ -13,6 +13,8 @@ object AppSettings {
 
     enum class AaAudioRoute { BT_PREFERRED, DEVICE_ONLY, PHONE_DIRECT }
     enum class AaFillMode { FIT, FILL }
+    /** What the car shows: Android Auto, or the phone's own screen. */
+    enum class CarMode { AA, PHONE }
 
     private fun prefs(context: Context) =
         PreferenceManager.getDefaultSharedPreferences(context)
@@ -126,6 +128,15 @@ object AppSettings {
             "bt_preferred" -> AaAudioRoute.BT_PREFERRED
             else -> AaAudioRoute.PHONE_DIRECT
         }
+
+    fun carMode(context: Context): CarMode =
+        if (prefs(context).getString("car_mode", "aa") == "phone") CarMode.PHONE else CarMode.AA
+    fun setCarMode(context: Context, mode: CarMode) =
+        prefs(context).edit().putString("car_mode", if (mode == CarMode.PHONE) "phone" else "aa").apply()
+
+    /** On: the phone screen gives way to Android Auto once the car drives off. */
+    fun limitPhoneWhileDriving(context: Context): Boolean =
+        prefs(context).getBoolean("phone_limit_driving", true)
 
     fun updateAutoCheck(context: Context): Boolean =
         prefs(context).getBoolean("update_auto_check", true)
