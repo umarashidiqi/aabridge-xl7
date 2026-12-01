@@ -45,6 +45,11 @@ Aplikasi memandu langkah-langkah ini saat pertama dibuka:
 Saat pertama kali tersambung, Android Auto meminta persetujuan di HP. Buka kunci HP, ketuk
 **Continue**, dan izinkan semuanya, termasuk **akses notifikasi** untuk Android Auto.
 
+## Pakai kabel USB
+
+Colok kabel data USB dari HP ke port USB XL7, lalu pilih **AA Bridge XL7 → Selalu** saat Android
+bertanya. AA Bridge tersambung sendiri tanpa hotspot. Cabut kabel untuk berhenti.
+
 ## Setiap berkendara
 
 1. Nyalakan hotspot HP.
