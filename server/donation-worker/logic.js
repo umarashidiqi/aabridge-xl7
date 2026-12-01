@@ -19,10 +19,9 @@ export function unlockMessage(code) {
 }
 
 /**
- * Saweria signs version+id+amount_raw+donator_name+donator_email with HMAC-SHA256 keyed by the
- * stream key, sent hex in Saweria-Callback-Signature. Not documented by Saweria: taken from
- * SuspiciousLookingOwl/saweria-webhook-express, so a mismatch is logged, not fatal, when the
- * URL secret already matched.
+ * Saweria signs version+id+amount_raw+donator_name+donator_email, joined with nothing between,
+ * with HMAC-SHA256 keyed by the streaming key, sent hex in Saweria-Callback-Signature
+ * (https://saweria.co/docs/webhook).
  */
 export function hmacData(p) {
   return ["version", "id", "amount_raw", "donator_name", "donator_email"].map((k) => p[k] ?? "").join("");
@@ -43,7 +42,8 @@ export function timingSafeEqual(a, b) {
 
 /** Whether a webhook body is a donation that unlocks a phone; the reason when it is not. */
 export function judgeDonation(body, minAmount) {
-  if (!body || body.type !== "donation") return { ok: false, reason: "not a donation" };
+  // Saweria's documented body has no `type`; anything else that ever arrives with one is not a donation.
+  if (!body || (body.type !== undefined && body.type !== "donation")) return { ok: false, reason: "not a donation" };
   const code = findCode(body.message);
   if (!code) return { ok: false, reason: "no device code in the message" };
   const amount = Number(body.amount_raw);

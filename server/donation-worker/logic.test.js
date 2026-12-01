@@ -9,13 +9,21 @@ test("device codes are read however the donor typed them", () => {
   assert.equal(findCode("donasi tanpa kode"), null);
 });
 
+test("Saweria's documented body, which has no type field, is a donation", () => {
+  const body = {
+    version: "2022.01", created_at: "2026-12-01T10:00:00+00:00", id: "d1", amount_raw: 15000, cut: 750,
+    donator_name: "Budi", donator_email: "budi@example.com", donator_is_user: false, message: "XL7-C360-1990 mantap",
+  };
+  assert.deepEqual(judgeDonation(body, 10000), { ok: true, code: "XL7-C360-1990", amount: 15000 });
+});
+
 test("a donation needs the code and the minimum amount", () => {
   assert.equal(judgeDonation({ type: "donation", amount_raw: 10000, message: "XL7-4F2A-91C3" }, 10000).ok, true);
   assert.equal(judgeDonation({ type: "donation", amount_raw: 5000, message: "XL7-4F2A-91C3" }, 10000).ok, false);
   assert.equal(judgeDonation({ type: "donation", amount_raw: 50000, message: "hai" }, 10000).ok, false);
 });
 
-test("the HMAC covers the fields saweria-webhook-express names, in its order", async () => {
+test("the HMAC covers the fields Saweria's docs list, in their order", async () => {
   const body = { version: "2021.07", id: "abc", amount_raw: 69420, donator_name: "Someguy", donator_email: null };
   assert.equal(hmacData(body), "2021.07abc69420Someguy");
   assert.match(await hmacHex("secret", hmacData(body)), /^[0-9a-f]{64}$/);

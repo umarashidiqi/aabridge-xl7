@@ -50,6 +50,8 @@ Kunci privat hilang = semua token baru tidak cocok dengan APK lama; simpan cadan
 - Ubah minimal donasi: `MIN_AMOUNT` di `wrangler.toml`, lalu `npx wrangler deploy`.
 - Tes logika: `node --test`.
 
-Catatan: Saweria tidak mendokumentasikan webhook-nya. Tanda tangan `Saweria-Callback-Signature`
-(HMAC-SHA256 dengan stream key) diambil dari library pihak ketiga, jadi Worker hanya mencatat
-hasilnya di log; yang menjaga rute ini adalah `secret` di URL.
+Keamanan webhook: dua lapis, `secret` di URL dan tanda tangan `Saweria-Callback-Signature`
+(HMAC-SHA256 dengan streaming key atas `version+id+amount_raw+donator_name+donator_email`, sesuai
+https://saweria.co/docs/webhook). Begitu `SAWERIA_STREAM_KEY` diset, donasi tanpa tanda tangan yang
+cocok ditolak (401) dan dicatat di `npx wrangler tail`. Kalau ada donasi sah yang tertolak, buka
+manual dengan `/grant`.

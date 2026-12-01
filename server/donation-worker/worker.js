@@ -34,14 +34,16 @@ async function webhook(request, env, url) {
     return json(403, { error: "bad secret" });
   }
   const body = await request.json();
-  // The URL secret already proves the caller. The HMAC is checked too, but only logged: the scheme
-  // comes from a third-party library, not from Saweria's own docs.
+  // Two locks: the secret in the URL, and Saweria's own signature once the streaming key is set.
   const sent = request.headers.get("Saweria-Callback-Signature");
-  if (env.SAWERIA_STREAM_KEY && sent) {
-    const ok = timingSafeEqual(await hmacHex(env.SAWERIA_STREAM_KEY, hmacData(body)), sent.toLowerCase());
-    console.log("saweria signature", ok ? "valid" : "MISMATCH");
+  if (env.SAWERIA_STREAM_KEY) {
+    const expected = await hmacHex(env.SAWERIA_STREAM_KEY, hmacData(body));
+    if (!sent || !timingSafeEqual(expected, sent.toLowerCase())) {
+      console.log("saweria signature MISMATCH for", body.id, "sent", sent, "fields", JSON.stringify(hmacData(body)));
+      return json(401, { error: "bad signature" });
+    }
   } else {
-    console.log("saweria signature", sent ? "not checked (no stream key set)" : "absent");
+    console.log("saweria signature not checked: SAWERIA_STREAM_KEY not set");
   }
 
   const verdict = judgeDonation(body, Number(env.MIN_AMOUNT ?? 10000));
