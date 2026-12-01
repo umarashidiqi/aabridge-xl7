@@ -207,6 +207,7 @@
     <string name="setup_dev_title">Aktifkan mode developer Android Auto</string>
     <string name="setup_dev_body">Di pengaturan Android Auto, gulir ke paling bawah dan ketuk Version 10 kali. Kalau Version tertutup tombol navigasi, miringkan HP atau pakai navigasi gestur.</string>
     <string name="setup_dev_done">Sudah</string>
+    <string name="setup_use_gearslip">Pakai Gearslip, tanpa Android Auto Google</string>
     <string name="setup_server_title">Nyalakan server Android Auto</string>
     <string name="setup_server_body">Ketuk ⋮, lalu Start head unit server.</string>
     <string name="setup_car_title">Sambungkan ke XL7</string>

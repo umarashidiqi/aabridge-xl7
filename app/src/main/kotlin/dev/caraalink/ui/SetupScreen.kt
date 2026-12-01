@@ -81,6 +81,7 @@ private fun progress(context: Context, serverRunning: Boolean) = SetupProgress(
     devModeConfirmed = AppSettings.devModeConfirmed(context),
     serverRunning = serverRunning,
     carConnectedOnce = AppSettings.carConnectedOnce(context),
+    googleAa = AppSettings.aaSource(context) == AppSettings.AaSource.GOOGLE,
 )
 
 @Composable
@@ -138,6 +139,7 @@ fun SetupScreen(onDone: () -> Unit) {
                             AppSettings.setDevModeConfirmed(context, true)
                             step = 3
                         }) { Text(stringResource(R.string.setup_dev_done)) }
+                        UseGearslipLink { step = progress(context, serverRunning = false).currentStep() }
                     }
                 }
                 StepCard(3, step, R.string.setup_server_title, R.string.setup_server_body) {
@@ -145,6 +147,9 @@ fun SetupScreen(onDone: () -> Unit) {
                         MenuHint(stringResource(R.string.menu_start_server))
                         Spacer(Modifier.height(12.dp))
                         GlowButton(stringResource(R.string.open_aa), { AndroidAutoServer.openSettings(context) })
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            UseGearslipLink { step = progress(context, serverRunning = false).currentStep() }
+                        }
                     }
                 }
                 StepCard(4, step, R.string.setup_car_title, R.string.setup_car_body) {
@@ -160,6 +165,16 @@ fun SetupScreen(onDone: () -> Unit) {
             }
         }
     }
+}
+
+/** For drivers who use Gearslip instead of Google's Android Auto: skips the steps only Google's app needs. */
+@Composable
+private fun UseGearslipLink(onChosen: () -> Unit) {
+    val context = LocalContext.current
+    TextButton(onClick = {
+        AppSettings.setAaSource(context, AppSettings.AaSource.GEARSLIP)
+        onChosen()
+    }) { Text(stringResource(R.string.setup_use_gearslip)) }
 }
 
 /** One checklist row: ticked when [number] < [current], highlighted with its action when it is [current]. */

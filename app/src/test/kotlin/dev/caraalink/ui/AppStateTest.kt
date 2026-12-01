@@ -21,6 +21,9 @@ class AppStateTest {
         assertEquals(3, SetupProgress(true, true, false, false).currentStep())
         assertEquals(4, SetupProgress(true, false, true, false).currentStep())
         assertEquals(5, SetupProgress(true, false, true, true).currentStep())
+        // Gearslip needs neither Android Auto's developer mode nor its server.
+        assertEquals(4, SetupProgress(true, false, false, false, googleAa = false).currentStep())
+        assertEquals(1, SetupProgress(false, false, false, false, googleAa = false).currentStep())
     }
 
     @Test
