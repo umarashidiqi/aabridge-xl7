@@ -57,6 +57,7 @@
         <item>Macet di \"Memulai Android Auto…\" atau \"Android Auto tidak merespons\"</item>
         <item>Mobil menulis \"tidak bisa saat mengemudi\"</item>
         <item>Tidak ada suara di mobil</item>
+        <item>Tombol next/prev di setir tidak ganti lagu</item>
         <item>Dock Android Auto di sisi kiri, atau ikon terlalu kecil/besar</item>
         <item>Warna layar pucat atau kebiruan</item>
         <item>YouTube di Fermata hanya ada suara</item>
@@ -72,6 +73,7 @@
         <item>Di Android Auto: ⋮ → Stop head unit server, lalu Start head unit server. Kalau tetap macet: Pengaturan HP → Aplikasi → Android Auto → Paksa berhenti, lalu nyalakan servernya lagi. Kalau Android Auto menolak mobil, buka pengaturan Android Auto → Forget all cars, lalu sambungkan ulang.</item>
         <item>Android Auto meminta persetujuan di HP saat pertama kali. Buka kunci HP, ketuk Continue, dan izinkan semuanya termasuk akses notifikasi.</item>
         <item>Suara Android Auto keluar lewat Bluetooth HP. Pastikan HP tersambung Bluetooth ke XL7 dan sumber audio XL7 diatur ke Bluetooth. Atur di Pengaturan → Lanjutan → Mikrofon / speaker Android Auto.</item>
+        <item>Selama layar head unit menampilkan AA Bridge, tombol next/prev di setir ditahan oleh head unit dan tidak diteruskan ke HP — ini berlaku untuk semua aplikasi mirroring, termasuk aplikasi bawaan CarbitLink. Supaya tombol setir bisa ganti lagu, pindahkan layar head unit ke aplikasi BT Music bawaan XL7. Musik tetap jalan dan AA Bridge tetap tersambung di latar belakang; kembali ke layar AA Bridge saat butuh navigasi.</item>
         <item>Buka Pengaturan → Tampilan Android Auto. Posisi setir Kanan memindahkan dock ke sisi pengemudi; Ukuran tampilan mengatur besar ikon dan teks.</item>
         <item>Pengaturan → Tampilan Android Auto → Warna layar. Naikkan Kontras ke sekitar 110–120, atau turunkan Biru ke sekitar 90. Perubahan langsung terlihat di mobil.</item>
         <item>Yang terbuka adalah Fermata biasa (audio), bukan Fermata Auto. Lihat panduan YouTube dengan Fermata. Mode Layar HP selalu bisa dipakai sebagai alternatif.</item>
