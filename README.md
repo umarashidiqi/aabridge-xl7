@@ -1,6 +1,8 @@
 <p align="center">
-  <img src="docs/logo.svg" alt="AA Bridge XL7" width="480" />
+  <img src="docs/icon.svg" alt="AA Bridge XL7" width="144" />
 </p>
+
+<h1 align="center">AA Bridge XL7</h1>
 
 **AA Bridge XL7** menampilkan Android Auto di layar head unit bawaan **Suzuki XL7** (CarbitLink /
 EasyConnection), lewat hotspot HP. Tanpa kabel, tanpa adaptor tambahan.

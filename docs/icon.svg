@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="216" height="216">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F766E"/><stop offset="0.55" stop-color="#0B3B3A"/><stop offset="1" stop-color="#0A0E12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="54" cy="58" r="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5EEAD4" stop-opacity="0.25"/><stop offset="1" stop-color="#5EEAD4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="108" height="108" rx="24" fill="url(#bg)"/>
+  <rect width="108" height="108" rx="24" fill="url(#glow)"/>
+  <g transform="translate(5.4 7.4) scale(0.9)">
+    <path d="M35,33 Q54,14 73,33 M42.5,37 Q54,26 65.5,37" stroke="#5EEAD4" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <path d="M37.5,54 L40,42.5 Q40.6,40 43.2,40 H64.8 Q67.4,40 68,42.5 L70.5,54 Z" fill="#fff"/>
+    <path d="M42,52.5 L43.7,44 Q44,42.6 45.4,42.6 H62.6 Q64,42.6 64.3,44 L66,52.5 Z" fill="#0B3B3A"/>
+    <path d="M33,53 H75 Q79,53 79,57 V68 Q79,71 76,71 H32 Q29,71 29,68 V57 Q29,53 33,53 Z" fill="#fff"/>
+    <path d="M32,70 H40 V75 Q40,77 38,77 H34 Q32,77 32,75 Z M68,70 H76 V75 Q76,77 74,77 H70 Q68,77 68,75 Z" fill="#fff"/>
+    <path d="M33,57.5 H41.5 Q43,57.5 43,59 V60 Q43,61.5 41.5,61.5 H34.5 Q33,61.5 33,60 Z M75,57.5 H66.5 Q65,57.5 65,59 V60 Q65,61.5 66.5,61.5 H73.5 Q75,61.5 75,60 Z" fill="#5EEAD4"/>
+    <path d="M46.5,63 H61.5 Q63,63 63,64.5 V65.5 Q63,67 61.5,67 H46.5 Q45,67 45,65.5 V64.5 Q45,63 46.5,63 Z" fill="#0B3B3A"/>
+  </g>
+</svg>
