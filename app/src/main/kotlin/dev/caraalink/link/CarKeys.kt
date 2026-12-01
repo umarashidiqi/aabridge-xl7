@@ -8,7 +8,7 @@ import android.view.KeyEvent
 /**
  * Car buttons that should act on whatever plays on the phone: the steering-wheel next/previous
  * and play/pause. Sent as media keys, so they reach the app holding the phone's media session
- * (Spotify, YouTube Music, Android Auto's or Gearslip's player) whichever source is on the car.
+ * (Spotify, YouTube Music, Android Auto's player) whichever source is on the car.
  *
  * CarbitLink's own codes for these are not known yet; HOME (1042) and BACK (1044) are the only
  * confirmed ones. Android's media key codes are passed through, and every other code is only
