@@ -11,18 +11,37 @@ import java.util.Base64
 
 class DonationTest {
 
+    private val day = 86_400_000L
+    private val start = 1_764_547_200_000L // 1 Dec 2026, 00:00 UTC
+
     @Test
-    fun theFreeOpensAreFreeAndTheNextOneAsks() {
-        for (opens in 1..Donation.FREE_OPENS) assertFalse(Donation.mustDonate(enabled = true, opens = opens, unlocked = false, carConnected = false))
-        assertEquals(10, Donation.FREE_OPENS)
-        assertTrue(Donation.mustDonate(enabled = true, opens = 11, unlocked = false, carConnected = false))
+    fun beforeTheFirstConnectionTheTrialHasNotStarted() {
+        assertFalse(Donation.mustDonate(enabled = true, unlocked = false, carConnected = false, trialStartMs = null, nowMs = start + 400 * day))
+    }
+
+    @Test
+    fun fifteenCalendarDaysAreFreeAndTheSixteenthAsks() {
+        assertEquals(15, Donation.TRIAL_DAYS)
+        assertEquals(15, Donation.daysLeft(start, start))
+        assertEquals(1, Donation.daysLeft(start, start + 14 * day + 1))
+        for (d in 0 until 15) {
+            assertFalse(Donation.mustDonate(enabled = true, unlocked = false, carConnected = false, trialStartMs = start, nowMs = start + d * day))
+        }
+        assertTrue(Donation.mustDonate(enabled = true, unlocked = false, carConnected = false, trialStartMs = start, nowMs = start + 15 * day))
+        assertEquals(0, Donation.daysLeft(start, start + 90 * day))
+    }
+
+    @Test
+    fun aClockSetBeforeTheStartGivesNoExtraDays() {
+        assertEquals(15, Donation.daysLeft(start, start - 30 * day))
     }
 
     @Test
     fun aDonorAConnectedCarOrABuildWithoutServerIsNeverAsked() {
-        assertFalse(Donation.mustDonate(enabled = true, opens = 50, unlocked = true, carConnected = false))
-        assertFalse(Donation.mustDonate(enabled = true, opens = 50, unlocked = false, carConnected = true))
-        assertFalse(Donation.mustDonate(enabled = false, opens = 50, unlocked = false, carConnected = false))
+        val late = start + 60 * day
+        assertFalse(Donation.mustDonate(enabled = true, unlocked = true, carConnected = false, trialStartMs = start, nowMs = late))
+        assertFalse(Donation.mustDonate(enabled = true, unlocked = false, carConnected = true, trialStartMs = start, nowMs = late))
+        assertFalse(Donation.mustDonate(enabled = false, unlocked = false, carConnected = false, trialStartMs = start, nowMs = late))
     }
 
     @Test

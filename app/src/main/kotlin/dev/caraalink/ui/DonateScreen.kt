@@ -104,7 +104,7 @@ fun DonateScreen(onUnlocked: () -> Unit) {
             Text(stringResource(R.string.donate_title), style = MaterialTheme.typography.headlineMedium, color = Dash.Text, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
             Text(
-                stringResource(R.string.donate_body, Donation.FREE_OPENS),
+                stringResource(R.string.donate_body, Donation.TRIAL_DAYS),
                 style = MaterialTheme.typography.bodyLarge,
                 color = Dash.Muted,
                 textAlign = TextAlign.Center,

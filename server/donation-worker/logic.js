@@ -51,6 +51,15 @@ export function judgeDonation(body, minAmount) {
   return { ok: true, code, amount };
 }
 
+/**
+ * When this phone's trial began: the earlier of what the server already holds and now. The first
+ * connection sets it; nothing later, a reinstall included, moves it forward.
+ */
+export function trialStart(existingIso, nowIso) {
+  if (!existingIso || Number.isNaN(Date.parse(existingIso))) return nowIso;
+  return Date.parse(existingIso) <= Date.parse(nowIso) ? existingIso : nowIso;
+}
+
 /** ECDSA P-256 over [unlockMessage], base64 of the raw r||s (the app turns it into DER). */
 export async function signUnlock(privateJwk, code) {
   const key = await crypto.subtle.importKey("jwk", privateJwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);

@@ -16,7 +16,9 @@ import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
 
 /**
- * The donation gate: after [FREE_OPENS] launches the app asks for a donation on Saweria. A donation
+ * The donation gate: [TRIAL_DAYS] calendar days after this phone first connected to the car, the app
+ * asks for a donation on Saweria. The trial's start is kept on the Worker too, by device code, so a
+ * reinstall does not start it over, and the Worker's clock counts, not one turned back. A donation
  * whose message carries this phone's [deviceCode] reaches server/donation-worker, which hands back a
  * token signed with a key only that Worker holds. The token is checked here, offline, against the
  * public key built into the APK, and unlocks this phone for good.
@@ -25,11 +27,13 @@ import java.util.Base64
  */
 object Donation {
 
-    const val FREE_OPENS = 10
+    const val TRIAL_DAYS = 15
+    private const val DAY_MS = 86_400_000L
     const val SAWERIA_URL = "https://saweria.co/umardev"
 
-    private const val KEY_OPENS = "donation_opens"
     private const val KEY_TOKEN = "donation_token"
+    private const val KEY_TRIAL_START = "trial_start_ms"
+    private const val KEY_SERVER_NOW = "trial_server_now_ms"
 
     private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
 
@@ -52,10 +56,57 @@ object Donation {
         return "XL7-${hex.substring(0, 4)}-${hex.substring(4, 8)}"
     }
 
-    fun opens(context: Context): Int = prefs(context).getInt(KEY_OPENS, 0)
+    /** When the trial began, or null before this phone first connected to the car. */
+    fun trialStart(context: Context): Long? = prefs(context).getLong(KEY_TRIAL_START, 0L).takeIf { it > 0 }
 
-    /** One per fresh launch of the app, not per rotation. */
-    fun countOpen(context: Context) = prefs(context).edit().putInt(KEY_OPENS, opens(context) + 1).apply()
+    /** The later of this phone's clock and the last time the Worker reported, so turning the clock back gains nothing. */
+    fun effectiveNow(context: Context): Long = maxOf(System.currentTimeMillis(), prefs(context).getLong(KEY_SERVER_NOW, 0L))
+
+    /** Trial days left, 0 once over, or null before it has started. */
+    fun daysLeft(context: Context): Int? = trialStart(context)?.let { daysLeft(it, effectiveNow(context)) }
+
+    internal fun daysLeft(startMs: Long, nowMs: Long): Int =
+        (TRIAL_DAYS - ((nowMs - startMs).coerceAtLeast(0) / DAY_MS).toInt()).coerceAtLeast(0)
+
+    /** The car streamed: start the trial if it has not started, here and on the Worker. */
+    fun markConnected(context: Context) {
+        val p = prefs(context)
+        if (p.getLong(KEY_TRIAL_START, 0L) == 0L) p.edit().putLong(KEY_TRIAL_START, effectiveNow(context)).apply()
+        if (enabled) Thread({ trialRequest(context, start = true) }, "TrialStart").start()
+    }
+
+    /** On launch: learn an earlier start this phone forgot (reinstall, cleared data) and the Worker's clock. */
+    fun syncTrial(context: Context) {
+        if (enabled) Thread({ trialRequest(context, start = false) }, "TrialSync").start()
+    }
+
+    private fun trialRequest(context: Context, start: Boolean) = runCatching {
+        val code = URLEncoder.encode(deviceCode(context), "UTF-8")
+        val conn = (URL("${BuildConfig.DONATION_API.trimEnd('/')}/trial?device=$code").openConnection() as HttpURLConnection).apply {
+            requestMethod = if (start) "POST" else "GET"
+            connectTimeout = 5000
+            readTimeout = 5000
+        }
+        try {
+            if (conn.responseCode != 200) return@runCatching
+            val json = JSONObject(conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
+            mergeTrial(context, parseIso(json.optString("start")), parseIso(json.optString("now")))
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun mergeTrial(context: Context, serverStart: Long?, serverNow: Long?) {
+        val p = prefs(context)
+        val edit = p.edit()
+        if (serverNow != null) edit.putLong(KEY_SERVER_NOW, maxOf(serverNow, p.getLong(KEY_SERVER_NOW, 0L)))
+        val local = p.getLong(KEY_TRIAL_START, 0L)
+        if (serverStart != null && (local == 0L || serverStart < local)) edit.putLong(KEY_TRIAL_START, serverStart)
+        edit.apply()
+    }
+
+    private fun parseIso(text: String?): Long? =
+        text?.takeIf { it.isNotBlank() && it != "null" }?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
 
     fun isUnlocked(context: Context): Boolean {
         val token = prefs(context).getString(KEY_TOKEN, null) ?: return false
@@ -64,10 +115,10 @@ object Donation {
 
     /** Whether to show the donation screen instead of connecting. */
     fun mustDonate(context: Context, carConnected: Boolean): Boolean =
-        mustDonate(enabled, opens(context), isUnlocked(context), carConnected)
+        mustDonate(enabled, isUnlocked(context), carConnected, trialStart(context), effectiveNow(context))
 
-    internal fun mustDonate(enabled: Boolean, opens: Int, unlocked: Boolean, carConnected: Boolean): Boolean =
-        enabled && !unlocked && !carConnected && opens > FREE_OPENS
+    internal fun mustDonate(enabled: Boolean, unlocked: Boolean, carConnected: Boolean, trialStartMs: Long?, nowMs: Long): Boolean =
+        enabled && !unlocked && !carConnected && trialStartMs != null && daysLeft(trialStartMs, nowMs) == 0
 
     sealed interface Check {
         data object Unlocked : Check

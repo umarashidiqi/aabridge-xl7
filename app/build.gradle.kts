@@ -63,8 +63,8 @@ val donationPubkey: String = providers.gradleProperty("donationPubkey").orNull
  * Stamped into BuildConfig and into the release tag, so both come from one place.
  * Bump the fallback here when cutting a release by hand.
  */
-val appVersionCode: Int = versionCodeOverride ?: 19
-val appVersionName: String = versionNameOverride ?: "1.8.2"
+val appVersionCode: Int = versionCodeOverride ?: 20
+val appVersionName: String = versionNameOverride ?: "1.9.0"
 
 /** Short commit this build was made from, written to the diagnostic log. */
 fun gitSha(): String = runCatching {
@@ -134,6 +134,9 @@ android {
         debug {
             // Faster incremental builds during development; R8 for release only.
             isMinifyEnabled = false
+            // -PdebugSuffix=.test installs a debug build next to the release one, e.g. on a phone
+            // that runs the real app, so testing never wipes its setup or donation.
+            providers.gradleProperty("debugSuffix").orNull?.let { applicationIdSuffix = it }
         }
     }
 

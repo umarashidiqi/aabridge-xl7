@@ -135,7 +135,7 @@ fun SettingsScreen(
 private fun StatusCard(onDonate: () -> Unit) {
     val context = LocalContext.current
     val donor = Donation.isUnlocked(context)
-    val left = (Donation.FREE_OPENS - Donation.opens(context)).coerceAtLeast(0)
+    val left = Donation.daysLeft(context)
     val shape = RoundedCornerShape(20.dp)
     Row(
         Modifier
@@ -158,6 +158,7 @@ private fun StatusCard(onDonate: () -> Unit) {
             val status = when {
                 donor -> stringResource(R.string.settings_status_donor)
                 !Donation.enabled -> null
+                left == null -> stringResource(R.string.settings_status_not_started, Donation.TRIAL_DAYS)
                 left > 0 -> stringResource(R.string.settings_status_free, left)
                 else -> stringResource(R.string.settings_status_locked)
             }

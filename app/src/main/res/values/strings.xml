@@ -59,7 +59,7 @@
     <string name="tile_car">Mobil</string>
     <!-- Donasi -->
     <string name="donate_title">Dukung AA Bridge XL7</string>
-    <string name="donate_body">Terima kasih sudah memakai AA Bridge XL7 %1$d kali. Aplikasi ini dibuat dan dirawat sendiri. Untuk lanjut memakainya, dukung dengan donasi lewat Saweria. Cukup sekali, berlaku selamanya di HP ini.</string>
+    <string name="donate_body">Masa coba gratis %1$d hari sudah selesai. Terima kasih sudah memakai AA Bridge XL7! Aplikasi ini dibuat dan dirawat sendiri. Untuk lanjut memakainya, dukung dengan donasi lewat Saweria. Cukup sekali, berlaku selamanya di HP ini.</string>
     <string name="donate_code_label">Kode HP ini</string>
     <string name="donate_copy">Salin kode</string>
     <string name="donate_code_copied">Kode HP disalin</string>
@@ -145,7 +145,8 @@
 
     <!-- Pengaturan -->
     <string name="settings_status_donor">Donatur ✓ · Terima kasih!</string>
-    <string name="settings_status_free">Sisa %1$d kali coba gratis</string>
+    <string name="settings_status_free">Sisa %1$d hari coba gratis</string>
+    <string name="settings_status_not_started">Coba gratis %1$d hari, mulai saat pertama tersambung ke XL7</string>
     <string name="settings_status_locked">Masa coba selesai</string>
     <string name="settings_support">Dukung</string>
     <string name="settings_group_guides">Panduan</string>

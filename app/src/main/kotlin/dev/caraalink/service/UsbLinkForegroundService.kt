@@ -62,6 +62,7 @@ class UsbLinkForegroundService : Service() {
         if (it.phase == ConnectionPhase.STREAMING) {
             if (it.link == CarLink.HOTSPOT && it.wireless != WirelessPhase.IDLE) handler.post { onStreaming() }
             AppSettings.setCarConnectedOnce(this)
+            dev.caraalink.donation.Donation.markConnected(this)
         }
     }
 

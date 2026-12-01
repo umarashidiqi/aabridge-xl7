@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findCode, hmacData, hmacHex, judgeDonation, normalizeCode, signUnlock, unlockMessage } from "./logic.js";
+import { findCode, hmacData, hmacHex, judgeDonation, normalizeCode, signUnlock, trialStart, unlockMessage } from "./logic.js";
 
 test("device codes are read however the donor typed them", () => {
   assert.equal(normalizeCode("XL7-4F2A-91C3"), "XL7-4F2A-91C3");
@@ -27,6 +27,12 @@ test("the HMAC covers the fields Saweria's docs list, in their order", async () 
   const body = { version: "2021.07", id: "abc", amount_raw: 69420, donator_name: "Someguy", donator_email: null };
   assert.equal(hmacData(body), "2021.07abc69420Someguy");
   assert.match(await hmacHex("secret", hmacData(body)), /^[0-9a-f]{64}$/);
+});
+
+test("a trial keeps its earliest start", () => {
+  assert.equal(trialStart(null, "2026-12-01T00:00:00.000Z"), "2026-12-01T00:00:00.000Z");
+  assert.equal(trialStart("2026-11-20T00:00:00.000Z", "2026-12-01T00:00:00.000Z"), "2026-11-20T00:00:00.000Z");
+  assert.equal(trialStart("rubbish", "2026-12-01T00:00:00.000Z"), "2026-12-01T00:00:00.000Z");
 });
 
 test("the unlock token verifies with the public key", async () => {

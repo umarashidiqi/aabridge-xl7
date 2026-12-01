@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, getString(R.string.restarted_after_crash, summary), Toast.LENGTH_LONG).show()
         }
         dev.caraalink.update.UpdateChecker.checkIfDue(this)
-        if (savedInstanceState == null) Donation.countOpen(this)
+        if (savedInstanceState == null) Donation.syncTrial(this)
         val carConnected = { ConnectionStateHolder.snapshot.phase.isCarConnected() }
         val firstScreen = when {
             !AppSettings.setupComplete(this) -> Screen.SETUP
