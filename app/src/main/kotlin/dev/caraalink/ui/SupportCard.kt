@@ -21,6 +21,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Face
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,8 +54,10 @@ const val SUPPORT_DISCORD_ID = "593383394919055384"
  * bug can be found, and Discord. Shown in Settings, on the donation page and under the FAQ.
  */
 @Composable
-fun SupportCard(modifier: Modifier = Modifier) {
+fun SupportCard(modifier: Modifier = Modifier, initiallyOpen: Boolean = false) {
     val context = LocalContext.current
+    // Folded to one quiet line by default; the contacts are a tap away, not in the way.
+    var open by rememberSaveable { mutableStateOf(initiallyOpen) }
     val shape = RoundedCornerShape(18.dp)
     Column(
         modifier
@@ -57,10 +66,22 @@ fun SupportCard(modifier: Modifier = Modifier) {
             .clip(shape)
             .background(Dash.Tile)
             .border(1.dp, Dash.TileBorder, shape)
-            .padding(16.dp),
+            .clickable { open = !open }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
-        Text(stringResource(R.string.support_title), color = Dash.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Email, contentDescription = null, tint = Dash.Muted, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.support_title), color = Dash.Muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Icon(
+                if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                contentDescription = null,
+                tint = Dash.Muted,
+            )
+        }
+        AnimatedVisibility(open) {
+          Column {
+        Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.support_hint), color = Dash.Muted, fontSize = 13.sp)
         Spacer(Modifier.height(12.dp))
         ContactRow(Icons.Rounded.Email, stringResource(R.string.support_email), SUPPORT_EMAIL) {
@@ -81,6 +102,8 @@ fun SupportCard(modifier: Modifier = Modifier) {
                     Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.com/users/$SUPPORT_DISCORD_ID")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
             }
+        }
+          }
         }
     }
 }
