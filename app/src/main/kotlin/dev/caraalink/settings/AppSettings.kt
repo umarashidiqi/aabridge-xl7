@@ -38,6 +38,13 @@ object AppSettings {
     /** Show the what's-new dialog only after a real update, never on a fresh install (lastSeen 0). */
     fun shouldShowWhatsNew(lastSeen: Int, current: Int): Boolean = lastSeen != 0 && current > lastSeen
 
+    /** Auto-connect when the remembered car's Bluetooth appears (CompanionDeviceManager). Off by default. */
+    fun autoConnect(context: Context): Boolean = prefs(context).getBoolean("auto_connect", false)
+    fun setAutoConnect(context: Context, on: Boolean) = prefs(context).edit().putBoolean("auto_connect", on).apply()
+    /** The name of the car the user associated for auto-connect, for the Settings row. */
+    fun autoConnectName(context: Context): String? = prefs(context).getString("auto_connect_name", null)
+    fun setAutoConnectName(context: Context, name: String?) = prefs(context).edit().putString("auto_connect_name", name).apply()
+
     fun frameRate(context: Context): Int =
         prefs(context).getString("video_frame_rate", "30")?.toIntOrNull() ?: 30
 

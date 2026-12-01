@@ -162,11 +162,20 @@
     <string name="lang_system">Follow system</string>
     <string name="lang_in">Indonesia</string>
     <string name="lang_en">English</string>
+    <string name="settings_autoconnect">Auto-connect</string>
+    <string name="settings_autoconnect_hint">Start on its own when the XL7 Bluetooth connects</string>
+    <string name="settings_autoconnect_on">Auto-connect: %1$s</string>
+    <string name="autoconnect_need_13">Needs Android 13 or newer.</string>
+    <string name="autoconnect_pick">Pick the XL7 (or the car Bluetooth) to connect to automatically.</string>
+    <string name="autoconnect_set">Auto-connect is on for %1$s. When that Bluetooth connects, AA Bridge starts on its own.</string>
+    <string name="autoconnect_off">Auto-connect turned off.</string>
+    <string name="autoconnect_failed">Could not set up auto-connect: %1$s</string>
     <string name="settings_share">Share app</string>
     <string name="settings_share_hint">Send the link to other XL7 owners</string>
     <string name="share_text">AA Bridge XL7 — Android Auto and YouTube on the Suzuki XL7 head unit. Download: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">What\'s new in this version</string>
-    <string name="whats_new">• Smooth/Sharp quality choice on Home\n• A \"Connect\" Quick Settings tile and icon shortcut\n• A reminder to start the server after a phone restart\n• English and a Share button</string>
+    <string name="whats_new">• Smooth/Sharp quality choice on Home\n• A \"Connect\" Quick Settings tile and icon shortcut\n• A reminder to start the server after a phone restart\n• Auto-connect when the XL7 Bluetooth connects (Android 13+)
+• English and a Share button</string>
     <string name="whats_new_ok">OK</string>
     <string name="settings_about_hint">Version, phone code, licence</string>
     <string name="settings_setup_hint">Redo the permission and developer-mode steps</string>

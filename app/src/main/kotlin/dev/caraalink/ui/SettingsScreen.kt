@@ -117,8 +117,24 @@ fun SettingsScreen(
             }
         }
         var langDialog by remember { mutableStateOf(false) }
+        var autoOn by remember { mutableStateOf(AppSettings.autoConnect(context)) }
         GroupLabel(R.string.settings_group_app)
         DashGroup {
+            val autoName = AppSettings.autoConnectName(context)
+            SettingsRow(
+                painterResource(R.drawable.ic_car),
+                if (autoOn && autoName != null) stringResource(R.string.settings_autoconnect_on, autoName) else stringResource(R.string.settings_autoconnect),
+                stringResource(R.string.settings_autoconnect_hint),
+            ) {
+                if (autoOn) {
+                    dev.caraalink.settings.disableAutoConnect(context)
+                    autoOn = false
+                } else if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+                    android.widget.Toast.makeText(context, context.getString(R.string.autoconnect_need_13), android.widget.Toast.LENGTH_LONG).show()
+                } else {
+                    context.startActivity(Intent(context, dev.caraalink.settings.CompanionSetupActivity::class.java))
+                }
+            }
             SettingsRow(painterResource(R.drawable.ic_language), stringResource(R.string.settings_language), stringResource(R.string.settings_language_hint)) {
                 langDialog = true
             }

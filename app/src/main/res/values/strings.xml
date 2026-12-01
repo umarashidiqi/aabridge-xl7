@@ -168,6 +168,14 @@
     <string name="lang_system">Ikuti sistem</string>
     <string name="lang_in">Indonesia</string>
     <string name="lang_en">English</string>
+    <string name="settings_autoconnect">Sambungkan otomatis</string>
+    <string name="settings_autoconnect_hint">Mulai sendiri saat Bluetooth XL7 tersambung</string>
+    <string name="settings_autoconnect_on">Sambungkan otomatis: %1$s</string>
+    <string name="autoconnect_need_13">Butuh Android 13 atau lebih baru.</string>
+    <string name="autoconnect_pick">Pilih XL7 (atau Bluetooth mobil) untuk disambungkan otomatis.</string>
+    <string name="autoconnect_set">Auto-connect aktif untuk %1$s. Saat Bluetooth itu tersambung, AA Bridge mulai sendiri.</string>
+    <string name="autoconnect_off">Auto-connect dimatikan.</string>
+    <string name="autoconnect_failed">Tidak bisa menyiapkan auto-connect: %1$s</string>
     <string name="settings_share">Bagikan aplikasi</string>
     <string name="settings_share_hint">Kirim link ke sesama pemilik XL7</string>
     <string name="share_text">AA Bridge XL7 — Android Auto dan YouTube di head unit Suzuki XL7. Unduh: https://s.id/bridge-xl7</string>
@@ -175,6 +183,7 @@
     <string name="whats_new">• Pilihan kualitas Lancar/Jernih di Beranda
 • Tombol cepat "Sambungkan" di Quick Settings dan pintasan ikon
 • Pengingat menyalakan server setelah HP restart
+• Sambungkan otomatis saat Bluetooth XL7 tersambung (Android 13+)
 • Bahasa Inggris dan tombol Bagikan</string>
     <string name="whats_new_ok">Oke</string>
     <string name="settings_about_hint">Versi, kode HP, lisensi</string>
