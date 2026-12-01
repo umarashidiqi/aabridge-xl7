@@ -54,7 +54,8 @@ val updateRepo: String = providers.gradleProperty("updateRepo").orNull?.takeIf {
  * (tools/donation-keys.mjs). A blank API leaves the donation gate off, so a build made before the
  * Worker exists never locks anyone out.
  */
-val donationApi: String = providers.gradleProperty("donationApi").orNull ?: ""
+val donationApi: String = providers.gradleProperty("donationApi").orNull
+    ?: "https://aabridge-xl7-donation.aabridge-xl7-donation-worker.workers.dev"
 val donationPubkey: String = providers.gradleProperty("donationPubkey").orNull
     ?: "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkL7pi2USXpYWTKUKyU8qa+e0KNVlFmo+kDUaSwyhs4Z9foftpIG+8ZTKJUpCrvRsHPl3GX7JKytooM+3rSRfgw=="
 

@@ -9,7 +9,7 @@ MIN_AMOUNT = "10000"
 # Filled in by `npx wrangler kv namespace create DONATIONS` (see README.md).
 [[kv_namespaces]]
 binding = "DONATIONS"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "deb8e4755e4042d694e69c22e95c4a7e"
 
 # Secrets, never in this file (npx wrangler secret put <NAME>):
 #   WEBHOOK_SECRET      random string, also in the webhook URL Saweria calls
