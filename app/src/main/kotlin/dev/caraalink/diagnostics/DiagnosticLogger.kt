@@ -103,14 +103,20 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
         }.getOrNull()
     }
 
-    /** The last [count] lines of the current log, head unit ids hidden, for the in-app viewer. */
+    /**
+     * The newest [count] lines, newest first, head unit ids hidden, for the in-app viewer. Reads back
+     * through older files too: every app start opens a new one, so the drive before a restart or a
+     * crash is in an earlier file.
+     */
     fun tail(count: Int): List<String> {
-        val lines = ArrayDeque<String>(count)
-        latestLogFile().takeIf { it.exists() }?.forEachLine { line ->
-            if (lines.size == count) lines.removeFirst()
-            lines.addLast(line)
+        latestLogFile()
+        val newestFirst = ArrayList<String>(count)
+        val files = logDir(context).listFiles()?.sortedByDescending { it.name }.orEmpty()
+        for (file in files) {
+            if (newestFirst.size >= count) break
+            newestFirst += file.readLines().asReversed().take(count - newestFirst.size)
         }
-        return lines.map(LogRedactor::redact)
+        return newestFirst.map(LogRedactor::redact)
     }
 
     /** Logs leave the phone without the head unit's ids, see [LogRedactor]. */

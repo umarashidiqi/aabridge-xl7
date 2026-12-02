@@ -256,7 +256,7 @@
     <string name="logs_loading">Memuat…</string>
     <string name="logs_empty">Belum ada log.</string>
     <string name="last_session_title">Sesi terakhir</string>
-    <string name="last_session_line">%1$s · %2$d mnt · %3$d fps · putus %4$d kali</string>
+    <string name="last_session_line">%1$s · %2$d mnt · %3$d fps · %4$d kali sambung ulang</string>
     <string name="last_session_drops">Frame terlewat: %1$d decoder, %2$d mirror</string>
     <string name="widget_description">Status dan tombol sambung XL7</string>
     <string name="widget_ready">Siap menyambung</string>

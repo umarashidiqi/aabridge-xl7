@@ -28,4 +28,10 @@ class LogFilterTest {
         assertTrue(LogFilter.CAR.matches(failed))
         assertFalse(LogFilter.CAR.matches(aa))
     }
+
+    @Test
+    fun problemsSkipsArtChatter() {
+        val art = "2026-12-02T10:49:18.318  [app] 12-02 10:49:18.316 W n.aabridge.test: Method void x() failed lock verification and will run slower."
+        assertFalse(LogFilter.PROBLEMS.matches(art))
+    }
 }

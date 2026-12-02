@@ -59,6 +59,7 @@ class UsbLinkForegroundService : Service() {
 
     private val stateListener: (ConnectionSnapshot) -> Unit = {
         updateNotification(it)
+        ConnectWidget.refresh(this)
         if (it.phase == ConnectionPhase.STREAMING) {
             if (it.link == CarLink.HOTSPOT && it.wireless != WirelessPhase.IDLE) handler.post { onStreaming() }
             AppSettings.setCarConnectedOnce(this)
@@ -519,7 +520,6 @@ class UsbLinkForegroundService : Service() {
         val text = statusText(snapshot) + snapshot.driveLine().orEmpty()
         if (text == lastNotifiedText) return
         lastNotifiedText = text
-        ConnectWidget.refresh(this)
         val manager = getSystemService(NotificationManager::class.java)
         manager.notify(NOTIFICATION_ID, buildNotification(snapshot))
     }

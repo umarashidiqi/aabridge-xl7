@@ -47,11 +47,13 @@ private const val TAIL_LINES = 500
 enum class LogFilter { ALL, PROBLEMS, ANDROID_AUTO, CAR }
 
 private val problemWords = Regex("fail|error|exception|fatal|timeout|refus|reject", RegexOption.IGNORE_CASE)
+/** ART's start-up chatter, mirrored from logcat; it says "failed" but is no fault of ours. */
+private val noise = Regex("failed lock verification")
 
 /** Lines look like `2026-12-02T10:11:12.345  [aa-session] text`. */
 fun LogFilter.matches(line: String): Boolean = when (this) {
     LogFilter.ALL -> true
-    LogFilter.PROBLEMS -> problemWords.containsMatchIn(line)
+    LogFilter.PROBLEMS -> problemWords.containsMatchIn(line) && !noise.containsMatchIn(line)
     LogFilter.ANDROID_AUTO -> line.contains("[aa-")
     LogFilter.CAR -> line.contains("[car-") || line.contains("[wireless]") || line.contains("[phone]")
 }
@@ -63,7 +65,7 @@ fun sessionLine(context: Context, s: SessionSummary?): String? {
     return context.getString(R.string.last_session_line, ago, (s.durationMs / 60_000).toInt(), s.aaFps, s.aaReconnects)
 }
 
-/** The app's own log, newest at the bottom, with the head unit's ids hidden; share, save or clear it. */
+/** The app's own log, newest first, with the head unit's ids hidden; share, save or clear it. */
 @Composable
 fun LogScreen(onBack: () -> Unit) {
     val context = LocalContext.current
