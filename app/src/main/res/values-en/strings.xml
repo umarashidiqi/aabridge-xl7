@@ -116,7 +116,7 @@
     <string name="look_theme_day">Day</string>
     <string name="look_theme_night">Night</string>
     <string name="look_driver">Driver side</string>
-    <string name="look_driver_hint">The Android Auto dock and buttons move to the driver\'s side. Indonesian cars such as the car and Ertiga are right-hand drive.</string>
+    <string name="look_driver_hint">The Android Auto dock and buttons move to the driver\'s side. Indonesian cars such as the XL7 and Ertiga are right-hand drive.</string>
     <string name="look_driver_left">Left</string>
     <string name="look_driver_right">Right</string>
     <string name="look_color">Screen colour</string>
