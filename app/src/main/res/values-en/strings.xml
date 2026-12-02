@@ -36,7 +36,6 @@
     <string name="reminder_server_title">AA Bridge XL7</string>
     <string name="reminder_server_text">The phone just restarted. Open AA Bridge, then Start head unit server before connecting.</string>
     <string name="reminder_channel">Reminders</string>
-    <string name="home_usb_hint">Using a cable? Plug a USB data cable into the XL7 and choose AA Bridge XL7. It connects on its own, no button.</string>
     <string name="tile_usb">USB cable</string>
     <string name="home_connect_xl7">Connect to the XL7</string>
     <string name="home_hotspot_settings">Hotspot settings</string>
@@ -279,4 +278,5 @@
     <string name="step_online">Online</string>
     <string name="step_not_needed">Not needed</string>
     <string name="home_quality">Quality</string>
+    <string name="home_usb_short">Or plug a USB data cable into the XL7: it connects on its own, no button</string>
 </resources>

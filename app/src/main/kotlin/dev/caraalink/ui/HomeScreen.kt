@@ -319,6 +319,11 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
             Text(stringResource(R.string.home_hotspot_address, it), style = MaterialTheme.typography.bodySmall, color = Dash.Muted, textAlign = TextAlign.Center)
         }
     }
+    // The cable needs no button and no hotspot: plugging in opens AA Bridge and connects.
+    if (state == HomeState.READY || state == HomeState.NOT_FOUND) {
+        Spacer(Modifier.height(Dash.Space.md))
+        InfoNote(painterResource(R.drawable.ic_usb), stringResource(R.string.home_usb_short))
+    }
     // After a drive: how it went, so "it stuttered" comes with numbers.
     if (state == HomeState.READY) {
         sessionLine(context, remember { dev.caraalink.diagnostics.PerfStats.lastSession(context) })?.let {
@@ -354,7 +359,7 @@ private fun homeSteps(state: HomeState, serverRunning: Boolean, phoneMode: Boole
         phoneMode -> Step(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server), stringResource(R.string.step_not_needed), StepState.PENDING)
         else -> Step(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server), stringResource(R.string.step_off), StepState.ACTIVE)
     }
-    val linkIcon = painterResource(if (usb) R.drawable.ic_devices else R.drawable.ic_wifi)
+    val linkIcon = painterResource(if (usb) R.drawable.ic_usb else R.drawable.ic_wifi)
     val linkName = stringResource(if (usb) R.string.tile_usb else R.string.tile_hotspot)
     val link = when {
         carConnected -> Step(linkIcon, linkName, stringResource(if (usb) R.string.step_cable else R.string.step_linked), StepState.DONE)

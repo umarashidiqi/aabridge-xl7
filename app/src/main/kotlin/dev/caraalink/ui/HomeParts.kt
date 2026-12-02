@@ -381,6 +381,25 @@ private fun EqualizerBars(playing: Boolean) {
     }
 }
 
+/** A quiet glass note with an icon, for a hint the driver may need (e.g. that a cable works too). */
+@Composable
+fun InfoNote(icon: Painter, text: String) {
+    Row(
+        Modifier
+            .widthIn(max = 360.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Dash.Glass)
+            .border(1.dp, Dash.Hairline, RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = Dash.Space.sm)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = Dash.Muted, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(Dash.Space.sm))
+        Text(text, color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
 /** A small icon + text link for the footer (Send log, Hotspot settings). */
 @Composable
 fun FooterLink(icon: Painter, text: String, onClick: () -> Unit) {
