@@ -97,7 +97,7 @@ fun BrandBar(modifier: Modifier = Modifier) {
     Column(modifier.padding(horizontal = 24.dp, vertical = 18.dp)) {
         Text(
             stringResource(R.string.app_name).uppercase(),
-            color = Dash.Teal,
+            color = Dash.Accent,
             fontSize = 13.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = 1.5.sp,
@@ -173,7 +173,7 @@ fun HomeScreen(
                 when {
                     alert -> Dash.GlowAmber
                     state == HomeState.READY -> Dash.GlowIdle
-                    else -> Dash.GlowTeal
+                    else -> Dash.GlowAccent
                 },
             )
             .systemBarsPadding(),
@@ -256,7 +256,7 @@ fun HomeScreen(
             if (state == HomeState.CONNECTED) {
                 connection.driveLine()?.let {
                     Spacer(Modifier.height(14.dp))
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = Dash.Teal, textAlign = TextAlign.Center)
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = Dash.Accent, textAlign = TextAlign.Center)
                 }
             }
             // After a drive: how it went, so "it stuttered" comes with numbers.

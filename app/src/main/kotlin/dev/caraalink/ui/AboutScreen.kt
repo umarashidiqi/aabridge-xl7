@@ -33,13 +33,13 @@ fun AboutScreen(onBack: () -> Unit) {
         Column(Modifier.padding(horizontal = 24.dp)) {
             Spacer(Modifier.height(24.dp))
             Box(
-                Modifier.size(72.dp).background(Dash.GlowTeal, RoundedCornerShape(22.dp)),
+                Modifier.size(72.dp).background(Dash.GlowAccent, RoundedCornerShape(22.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painterResource(R.drawable.ic_stat_bridge),
                     contentDescription = null,
-                    tint = Dash.Teal,
+                    tint = Dash.Accent,
                     modifier = Modifier.size(42.dp),
                 )
             }
@@ -52,7 +52,7 @@ fun AboutScreen(onBack: () -> Unit) {
             Text(
                 stringResource(if (donor) R.string.about_donor else R.string.about_device, dev.caraalink.donation.Donation.deviceCode(context)),
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (donor) Dash.Teal else Dash.Muted,
+                color = if (donor) Dash.Accent else Dash.Muted,
             )
             Spacer(Modifier.height(20.dp))
             Line(stringResource(R.string.made_by))

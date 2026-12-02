@@ -135,11 +135,11 @@ fun CustomizeScreen(onBack: () -> Unit) {
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Dash.Teal,
-                    unfocusedBorderColor = Dash.Teal.copy(alpha = 0.35f),
+                    focusedBorderColor = Dash.Accent,
+                    unfocusedBorderColor = Dash.Accent.copy(alpha = 0.35f),
                     focusedTextColor = Dash.Text,
                     unfocusedTextColor = Dash.Text,
-                    cursorColor = Dash.Teal,
+                    cursorColor = Dash.Accent,
                 ),
                 modifier = Modifier.fillMaxWidth().onFocusChanged { if (!it.isFocused) save() },
             )
@@ -184,7 +184,7 @@ private fun ColorSlider(label: Int, value: Int, range: IntRange, onChange: (Int)
             value = value.toFloat(),
             onValueChange = { v -> v.roundToInt().let { if (it != value) onChange(it) } },
             valueRange = range.first.toFloat()..range.last.toFloat(),
-            colors = SliderDefaults.colors(thumbColor = Dash.Teal, activeTrackColor = Dash.Teal),
+            colors = SliderDefaults.colors(thumbColor = Dash.Accent, activeTrackColor = Dash.Accent),
             modifier = Modifier.weight(1f),
         )
         Text(value.toString(), color = Dash.Muted, fontSize = 12.sp, modifier = Modifier.width(36.dp), textAlign = TextAlign.End)
@@ -199,12 +199,12 @@ private fun PathHint(steps: List<String>) {
             if (i > 0) Text("→", color = Dash.Muted, fontSize = 16.sp)
             Text(
                 step,
-                color = if (i == steps.lastIndex) Dash.Teal else Dash.Text,
+                color = if (i == steps.lastIndex) Dash.Accent else Dash.Text,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Dash.Teal.copy(alpha = if (i == steps.lastIndex) 0.15f else 0.06f))
+                    .background(Dash.Accent.copy(alpha = if (i == steps.lastIndex) 0.15f else 0.06f))
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             )
         }

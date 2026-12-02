@@ -83,7 +83,7 @@ fun LogScreen(onBack: () -> Unit) {
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Dash.Tile)
                         .border(1.dp, Dash.TileBorder, RoundedCornerShape(16.dp)).padding(14.dp),
                 ) {
-                    Text(stringResource(R.string.last_session_title), color = Dash.Teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.last_session_title), color = Dash.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
                     Text(sessionLine(context, summary) ?: "", color = Dash.Text, fontSize = 14.sp)
                     if (summary.aaDecoderMisses > 0 || summary.mirrorFramesDropped > 0) {

@@ -63,11 +63,11 @@ fun StatusRing(mode: RingMode, icon: Painter, label: String, modifier: Modifier 
     val motion = rememberInfiniteTransition(label = "ring")
     val angle by motion.animateFloat(0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "spin")
     val breath by motion.animateFloat(0.55f, 1f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "breath")
-    val colors = if (mode == RingMode.ALERT) listOf(Dash.Amber, Dash.Orange, Dash.Amber) else listOf(Dash.Teal, Dash.Cyan, Dash.Teal)
+    val colors = if (mode == RingMode.ALERT) listOf(Dash.Amber, Dash.Orange, Dash.Amber) else listOf(Dash.Accent, Dash.AccentAlt, Dash.Accent)
     val labelColor = when (mode) {
         RingMode.IDLE -> Dash.Muted
         RingMode.ALERT -> Dash.Amber
-        else -> Dash.Teal
+        else -> Dash.Accent
     }
     Box(modifier.size(176.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
@@ -101,7 +101,7 @@ enum class Lamp { ON, OFF, ALERT }
 @Composable
 fun Telltale(icon: Painter, label: String, lamp: Lamp) {
     val color = when (lamp) {
-        Lamp.ON -> Dash.Teal
+        Lamp.ON -> Dash.Accent
         Lamp.ALERT -> Dash.Amber
         Lamp.OFF -> Color(0xFF34444A)
     }
@@ -126,12 +126,12 @@ fun GlowButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier)
             .fillMaxWidth()
             .height(54.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Dash.Teal.copy(alpha = 0.07f))
-            .border(BorderStroke(1.5.dp, Dash.Teal.copy(alpha = 0.85f)), RoundedCornerShape(16.dp))
+            .background(Dash.Accent.copy(alpha = 0.07f))
+            .border(BorderStroke(1.5.dp, Dash.Accent.copy(alpha = 0.85f)), RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = Dash.Teal, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        Text(text, color = Dash.Accent, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
     }
 }
 
@@ -164,7 +164,7 @@ fun ChoiceRow(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
             .fillMaxWidth()
             .height(48.dp)
             .clip(RoundedCornerShape(16.dp))
-            .border(BorderStroke(1.dp, Dash.Teal.copy(alpha = 0.35f)), RoundedCornerShape(16.dp))
+            .border(BorderStroke(1.dp, Dash.Accent.copy(alpha = 0.35f)), RoundedCornerShape(16.dp))
             .padding(4.dp),
     ) {
         options.forEachIndexed { i, label ->
@@ -174,13 +174,13 @@ fun ChoiceRow(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
                     .weight(1f)
                     .fillMaxSize()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (on) Dash.Teal.copy(alpha = 0.18f) else Color.Transparent)
+                    .background(if (on) Dash.Accent.copy(alpha = 0.18f) else Color.Transparent)
                     .clickable { if (!on) onSelect(i) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     label,
-                    color = if (on) Dash.Teal else Dash.Muted,
+                    color = if (on) Dash.Accent else Dash.Muted,
                     fontSize = if (options.size > 2) 12.sp else 14.sp,
                     fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
@@ -196,7 +196,7 @@ fun ChoiceRow(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
 fun DashLink(text: String, onClick: () -> Unit) {
     Text(
         text,
-        color = Dash.Teal,
+        color = Dash.Accent,
         fontSize = 14.sp,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
@@ -222,11 +222,11 @@ fun DashTopBar(onOpenSettings: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column {
-            Text(stringResource(R.string.app_name).uppercase(), color = Dash.Teal, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+            Text(stringResource(R.string.app_name).uppercase(), color = Dash.Accent, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
             Byline()
         }
         IconButton(onClick = onOpenSettings) {
-            Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings), tint = Dash.Teal)
+            Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings), tint = Dash.Accent)
         }
     }
 }

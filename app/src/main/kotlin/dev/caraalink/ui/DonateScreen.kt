@@ -95,7 +95,7 @@ fun DonateScreen(onUnlocked: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().dashGlow(Dash.GlowTeal).systemBarsPadding().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().dashGlow(Dash.GlowAccent).systemBarsPadding().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         BrandBar(Modifier.fillMaxWidth())
@@ -114,14 +114,14 @@ fun DonateScreen(onUnlocked: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             Text(
                 code,
-                color = Dash.Teal,
+                color = Dash.Accent,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
                 fontFamily = FontFamily.Monospace,
                 modifier = Modifier
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Dash.Teal.copy(alpha = 0.08f))
-                    .border(1.dp, Dash.Teal.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                    .background(Dash.Accent.copy(alpha = 0.08f))
+                    .border(1.dp, Dash.Accent.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
                     .clickable { copyCode() }
                     .padding(horizontal = 20.dp, vertical = 12.dp),
             )

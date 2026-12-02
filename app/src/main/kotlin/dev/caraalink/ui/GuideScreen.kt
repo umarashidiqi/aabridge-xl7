@@ -118,15 +118,15 @@ private fun Tile(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun StepSection(title: Int, steps: Int, actions: (@Composable ColumnScope.() -> Unit)? = null) {
     Tile {
-        Text(stringResource(title), color = Dash.Teal, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+        Text(stringResource(title), color = Dash.Accent, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
         Spacer(Modifier.height(12.dp))
         stringArrayResource(steps).forEachIndexed { i, step ->
             Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.Top) {
                 Box(
-                    Modifier.size(26.dp).clip(CircleShape).background(Dash.Teal.copy(alpha = 0.15f)),
+                    Modifier.size(26.dp).clip(CircleShape).background(Dash.Accent.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("${i + 1}", color = Dash.Teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("${i + 1}", color = Dash.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(step, color = Dash.Text, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.weight(1f))
@@ -164,7 +164,7 @@ private fun FaqItem(question: String, answer: String, open: Boolean, onToggle: (
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 question,
-                color = if (open) Dash.Teal else Dash.Text,
+                color = if (open) Dash.Accent else Dash.Text,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),

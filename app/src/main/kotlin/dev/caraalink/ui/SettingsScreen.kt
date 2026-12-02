@@ -76,9 +76,9 @@ fun SubScreen(title: String, onBack: () -> Unit, content: @Composable ColumnScop
     Surface(Modifier.fillMaxSize().dashGlow(Dash.GlowIdle), color = Color.Transparent, contentColor = Dash.Text) {
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
             Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = Dash.Teal) }
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = Dash.Accent) }
                 Spacer(Modifier.width(2.dp))
-                Text(title.uppercase(), color = Dash.Teal, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                Text(title.uppercase(), color = Dash.Accent, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), content = content)
         }
@@ -172,13 +172,13 @@ private fun StatusCard(onDonate: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .clip(shape)
-            .background(Brush.linearGradient(listOf(Dash.GlowTeal, Dash.Tile)))
-            .border(1.dp, Dash.Teal.copy(alpha = 0.35f), shape)
+            .background(Brush.linearGradient(listOf(Dash.GlowAccent, Dash.Tile)))
+            .border(1.dp, Dash.Accent.copy(alpha = 0.35f), shape)
             .padding(18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(52.dp).clip(CircleShape).background(Dash.Teal.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_car), contentDescription = null, tint = Dash.Teal, modifier = Modifier.size(28.dp))
+        Box(Modifier.size(52.dp).clip(CircleShape).background(Dash.Accent.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_car), contentDescription = null, tint = Dash.Accent, modifier = Modifier.size(28.dp))
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
@@ -186,7 +186,7 @@ private fun StatusCard(onDonate: () -> Unit) {
             Text("v${BuildConfig.VERSION_NAME} · ${stringResource(R.string.car_model)}", color = Dash.Muted, fontSize = 13.sp)
             Spacer(Modifier.height(4.dp))
             // Only donors see a line here; the trial is left unsaid, the Dukung button is enough.
-            if (donor) Text(stringResource(R.string.settings_status_donor), color = Dash.Teal, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            if (donor) Text(stringResource(R.string.settings_status_donor), color = Dash.Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
         if (!donor && Donation.enabled) {
             Text(
@@ -236,8 +236,8 @@ private fun SettingsRow(icon: Painter, label: String, supporting: String? = null
         headlineContent = { Text(label, style = MaterialTheme.typography.bodyLarge.merge(own), fontWeight = FontWeight.SemiBold) },
         supportingContent = supporting?.let { { Text(it, color = Dash.Muted, style = LocalTextStyle.current.merge(own)) } },
         leadingContent = {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Dash.Teal.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = Dash.Teal, modifier = Modifier.size(22.dp))
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Dash.Accent.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = Dash.Accent, modifier = Modifier.size(22.dp))
             }
         },
         trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Dash.Muted) },
