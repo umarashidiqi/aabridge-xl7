@@ -117,6 +117,7 @@ class UsbLinkForegroundService : Service() {
         session?.stop()
         session = null
         ConnectionStateHolder.removeListener(stateListener)
+        ConnectWidget.refresh(this)
         runCatching { unregisterReceiver(screenReceiver) }
         runCatching { unregisterReceiver(usbDetachReceiver) }
         releaseWakeLock()
@@ -518,6 +519,7 @@ class UsbLinkForegroundService : Service() {
         val text = statusText(snapshot)
         if (text == lastNotifiedText) return
         lastNotifiedText = text
+        ConnectWidget.refresh(this)
         val manager = getSystemService(NotificationManager::class.java)
         manager.notify(NOTIFICATION_ID, buildNotification(snapshot))
     }

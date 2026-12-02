@@ -93,6 +93,19 @@
             </intent-filter>
         </service>
 
+        <!-- Home screen widget: the link's state and the same toggle as the tile. -->
+        <receiver
+            android:name=".service.ConnectWidget"
+            android:exported="true"
+            android:label="@string/tile_connect_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/connect_widget_info" />
+        </receiver>
+
         <!-- Auto-connect: the system binds this when the associated car's Bluetooth appears. -->
         <service
             android:name=".service.CompanionConnectService"
