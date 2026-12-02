@@ -266,4 +266,26 @@
     <string name="lamp_on">menyala</string>
     <string name="lamp_off">mati</string>
     <string name="lamp_alert">perlu tindakan</string>
+    <!-- Beranda (mockup Dark — Idle / Connected) -->
+    <string name="home_brand">AA Bridge</string>
+    <string name="home_pill_offline">Offline</string>
+    <string name="home_pill_ready">Siap</string>
+    <string name="home_pill_connecting">Menyambung</string>
+    <string name="home_pill_live">Live</string>
+    <string name="home_step_of">Langkah %1$d dari 3 · %2$s</string>
+    <string name="home_step_server_off">server mati</string>
+    <string name="home_step_hotspot">nyalakan hotspot</string>
+    <string name="home_step_waiting">menunggu XL7</string>
+    <string name="home_connected_on">Android Auto tampil di %1$s</string>
+    <string name="home_phone_on">Layar HP tampil di %1$s</string>
+    <string name="hero_tap">KETUK</string>
+    <string name="step_off">Mati</string>
+    <string name="step_waiting">Menunggu</string>
+    <string name="step_searching">Mencari…</string>
+    <string name="step_running">Berjalan</string>
+    <string name="step_linked">Terhubung</string>
+    <string name="step_cable">Kabel</string>
+    <string name="step_online">Online</string>
+    <string name="step_not_needed">Tidak perlu</string>
+    <string name="home_quality">Kualitas</string>
 </resources>

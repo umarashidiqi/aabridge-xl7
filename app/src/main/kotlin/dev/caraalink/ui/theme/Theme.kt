@@ -18,32 +18,39 @@ import androidx.compose.ui.unit.sp
 import dev.caraalink.R
 
 /**
- * Colours from docs/design-system/aa-bridge-xl7 (UI UX Pro Max, "Smart Home/IoT Dashboard": dark slate,
- * status green). Always dark: green when things are fine, amber when something needs the driver.
+ * Colours from docs/design-system/aa-bridge-xl7 (UI UX Pro Max, "Smart Home/IoT Dashboard": status green),
+ * on a near-black page as in the Home mockups. Always dark: green when things are fine, amber when something needs the driver.
  * Danger and the control border are lightened from the generated palette to reach 4.5:1 and 3:1 on cards.
  */
 object Dash {
-    val Background = Color(0xFF0F172A)
-    val Tile = Color(0xFF1B2336)
+    val Background = Color(0xFF0B0D10)
+    val Tile = Color(0xFF16191E)
     /** Decorative edge between a card and the page; not a control outline. */
-    val TileBorder = Color(0xFF273449)
+    val TileBorder = Color(0xFF262A31)
     /** Outline of something you can press (3.3:1 on a card). */
     val ControlBorder = Color(0xFF64748B)
-    val Track = Color(0xFF272F42)
+    val Track = Color(0xFF23272D)
     val Accent = Color(0xFF22C55E)
     val AccentAlt = Color(0xFF4ADE80)
+    /** Far end of the connected gradient (ring, step links). */
+    val Teal = Color(0xFF2DD4BF)
     val OnAccent = Color(0xFF0F172A)
     val Amber = Color(0xFFFBBF24)
     val Orange = Color(0xFFF97316)
+    /** Light end of the orange action gradient. */
+    val OrangeLight = Color(0xFFFDBA74)
     val OnAmber = Color(0xFF1A0F02)
     val Danger = Color(0xFFF87171)
     val Text = Color(0xFFF8FAFC)
     val Muted = Color(0xFF94A3B8)
     /** An indicator that is off: visibly dim, its label stays [Muted] so it can still be read. */
     val LampOff = Color(0xFF475569)
-    val GlowAccent = Color(0xFF0F2A24)
-    val GlowAmber = Color(0xFF2A1F10)
-    val GlowIdle = Color(0xFF131D33)
+    val GlowAccent = Color(0xFF0A2A1E)
+    val GlowAmber = Color(0xFF2E170A)
+    val GlowIdle = Color(0xFF141920)
+    /** Thin lines and glass fills on the dark page. */
+    val Hairline = Color(0x14FFFFFF)
+    val Glass = Color(0x0AFFFFFF)
 
     /** Spacing scale of the design system (4/8 dp grid). */
     object Space {
@@ -85,8 +92,8 @@ private val Scheme = darkColorScheme(
     background = Dash.Background, onBackground = Dash.Text,
     surface = Dash.Background, onSurface = Dash.Text,
     surfaceVariant = Dash.Track, onSurfaceVariant = Dash.Muted,
-    surfaceContainerLowest = Color(0xFF0B1222), surfaceContainerLow = Color(0xFF141D30),
-    surfaceContainer = Dash.Tile, surfaceContainerHigh = Color(0xFF222C42), surfaceContainerHighest = Color(0xFF29344C),
+    surfaceContainerLowest = Color(0xFF08090B), surfaceContainerLow = Color(0xFF121418),
+    surfaceContainer = Dash.Tile, surfaceContainerHigh = Color(0xFF1D2026), surfaceContainerHighest = Color(0xFF24282F),
     outline = Dash.ControlBorder, outlineVariant = Dash.TileBorder,
 )
 

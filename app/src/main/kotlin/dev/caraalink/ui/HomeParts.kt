@@ -1,0 +1,400 @@
+package dev.caraalink.ui
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import dev.caraalink.ui.theme.Dash
+
+/** The colour family a Home state is drawn in: orange when the driver must act, green when it works. */
+data class Tone(val start: Color, val end: Color, val glow: Color) {
+    companion object {
+        val Alert = Tone(Dash.OrangeLight, Dash.Orange, Dash.GlowAmber)
+        val Live = Tone(Dash.Teal, Dash.Accent, Dash.GlowAccent)
+        val Idle = Tone(Dash.AccentAlt, Dash.Accent, Dash.GlowIdle)
+    }
+}
+
+/** "• Offline" / "• Live" next to the wordmark. */
+@Composable
+fun StatusPill(text: String, color: Color) {
+    Row(
+        Modifier
+            .clip(CircleShape)
+            .background(color.copy(alpha = 0.12f))
+            .border(1.dp, color.copy(alpha = 0.45f), CircleShape)
+            .padding(horizontal = 10.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(6.dp).background(color, CircleShape))
+        Spacer(Modifier.width(6.dp))
+        Text(text, color = color, style = MaterialTheme.typography.bodySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+    }
+}
+
+/** A round glass button for the header (settings). */
+@Composable
+fun RoundIconButton(icon: Painter, contentDescription: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(Dash.Glass)
+            .border(1.dp, Dash.Hairline, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = Dash.Text.copy(alpha = 0.85f), modifier = Modifier.size(22.dp))
+    }
+}
+
+/**
+ * The big status dial of the mockups: faint orbit lines, a progress arc in the state's tone, and a
+ * glassy disc holding the state's icon. [progress] 0..1 fills the arc from the left; [spinning]
+ * turns a short arc instead (searching); [done] lights the full ring with a halo and a check badge.
+ */
+@Composable
+fun HeroRing(
+    tone: Tone,
+    icon: Painter,
+    label: String,
+    caption: String?,
+    progress: Float,
+    spinning: Boolean,
+    done: Boolean,
+    modifier: Modifier = Modifier,
+    size: Dp = 264.dp,
+) {
+    val still = rememberReducedMotion()
+    val motion = rememberInfiniteTransition(label = "hero")
+    val spin by motion.animateFloat(0f, 360f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "spin")
+    val pulse by motion.animateFloat(0.55f, 1f, infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "pulse")
+    val sweepTarget by animateFloatAsState(if (done) 360f else 360f * progress.coerceIn(0f, 1f), tween(Dash.Motion.MEDIUM * 2), label = "sweep")
+    val breath = if (still) 1f else pulse
+    Box(modifier.size(size).clearAndSetSemantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val r = this.size.minDimension / 2
+            val c = center
+            // Orbits: a dotted outer line and a plain inner one, barely there.
+            drawCircle(Color.White.copy(alpha = 0.08f), r - 1.dp.toPx(), c, style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 5.dp.toPx()))))
+            drawCircle(Color.White.copy(alpha = 0.05f), r * 0.87f, c, style = Stroke(1.dp.toPx()))
+            val ringR = r * 0.73f
+            val stroke = 7.dp.toPx()
+            val box = Size(ringR * 2, ringR * 2)
+            val topLeft = Offset(c.x - ringR, c.y - ringR)
+            drawCircle(tone.end.copy(alpha = 0.16f), ringR, c, style = Stroke(stroke))
+            val brush = Brush.sweepGradient(listOf(tone.start, tone.end, tone.start), c)
+            when {
+                spinning -> rotate(if (still) 0f else spin, c) {
+                    drawArc(brush, 0f, 100f, false, topLeft, box, style = Stroke(stroke, cap = StrokeCap.Round))
+                }
+                done -> {
+                    drawCircle(tone.end.copy(alpha = 0.18f * breath), ringR, c, style = Stroke(stroke * 3.2f))
+                    drawCircle(brush, ringR, c, style = Stroke(stroke))
+                }
+                sweepTarget > 0f -> drawArc(brush, 180f, sweepTarget, false, topLeft, box, style = Stroke(stroke, cap = StrokeCap.Round))
+            }
+            // The glass disc: lit from the top left, edged with a hairline.
+            val discR = r * 0.6f
+            drawCircle(
+                Brush.radialGradient(
+                    listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.04f), tone.glow.copy(alpha = 0.6f)),
+                    center = Offset(c.x - discR * 0.35f, c.y - discR * 0.45f),
+                    radius = discR * 1.6f,
+                ),
+                discR, c,
+            )
+            drawCircle(Color.White.copy(alpha = 0.10f), discR, c, style = Stroke(1.dp.toPx()))
+        }
+        Box(contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(icon, contentDescription = null, tint = if (done) tone.start else tone.end, modifier = Modifier.size(52.dp))
+                if (caption != null) {
+                    Spacer(Modifier.height(Dash.Space.sm))
+                    Text(caption, color = tone.end, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            if (done) {
+                Box(
+                    Modifier
+                        .offset(x = 30.dp, y = (-26).dp)
+                        .size(26.dp)
+                        .background(Brush.linearGradient(listOf(tone.start, tone.end)), CircleShape)
+                        .border(2.dp, Dash.Background, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = Dash.OnAccent, modifier = Modifier.size(16.dp))
+                }
+            }
+        }
+    }
+}
+
+enum class StepState { DONE, ACTIVE, PENDING }
+
+/** One step of Server → Hotspot → Car: its icon, name and a word on where it stands. */
+data class Step(val icon: Painter, val name: String, val status: String, val state: StepState)
+
+/** The three steps to a running Android Auto, linked by lines that light up as they are done. */
+@Composable
+fun StepTrack(steps: List<Step>, activeTone: Tone, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        steps.forEachIndexed { i, step ->
+            if (i > 0) {
+                val lit = steps[i - 1].state == StepState.DONE && step.state == StepState.DONE
+                val line by animateColorAsState(if (lit) Dash.Teal else Color.White.copy(alpha = 0.12f), tween(Dash.Motion.MEDIUM), label = "link")
+                Box(Modifier.weight(1f).padding(top = 25.dp).height(2.dp).background(line, RoundedCornerShape(1.dp)))
+            }
+            StepNode(step, activeTone)
+        }
+    }
+}
+
+@Composable
+private fun StepNode(step: Step, activeTone: Tone) {
+    val (ring, fill, ink, statusColor) = when (step.state) {
+        StepState.DONE -> listOf(Dash.Teal.copy(alpha = 0.55f), Dash.Teal.copy(alpha = 0.10f), Dash.AccentAlt, Dash.AccentAlt)
+        StepState.ACTIVE -> listOf(activeTone.end, activeTone.end.copy(alpha = 0.18f), activeTone.start, activeTone.start)
+        StepState.PENDING -> listOf(Color.White.copy(alpha = 0.12f), Dash.Glass, Dash.Muted, Dash.Muted)
+    }
+    Column(
+        Modifier.widthIn(min = 72.dp).semantics(mergeDescendants = true) { stateDescription = step.status },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier
+                .size(52.dp)
+                .drawBehind {
+                    if (step.state == StepState.ACTIVE) drawCircle(Brush.radialGradient(listOf(activeTone.end.copy(alpha = 0.35f), Color.Transparent)), size.minDimension * 0.75f)
+                }
+                .background(fill, CircleShape)
+                .border(1.5.dp, ring, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(step.icon, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.height(Dash.Space.sm))
+        Text(step.name, color = Dash.Text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        Text(step.status, color = statusColor, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+    }
+}
+
+/** One choice of a segmented picker: an optional icon and a label. */
+data class Segment(val icon: Painter?, val label: String)
+
+/** The glass segmented control of the mockups (Android Auto | Phone Screen). */
+@Composable
+fun SegmentedPicker(options: List<Segment>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, height: Dp = 56.dp, accent: Color = Dash.AccentAlt) {
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = height)
+            .clip(shape)
+            .background(Dash.Glass)
+            .border(1.dp, Dash.Hairline, shape)
+            .padding(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        options.forEachIndexed { i, option ->
+            val on = i == selected
+            val fill by animateColorAsState(if (on) Color.White.copy(alpha = 0.08f) else Color.Transparent, tween(Dash.Motion.SHORT), label = "seg")
+            val inner = RoundedCornerShape(14.dp)
+            Row(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = height - 10.dp)
+                    .clip(inner)
+                    .background(fill)
+                    .then(if (on) Modifier.border(1.dp, Color.White.copy(alpha = 0.10f), inner) else Modifier)
+                    .semantics { this.selected = on }
+                    .clickable(role = Role.Tab) { if (!on) onSelect(i) }
+                    .padding(horizontal = Dash.Space.sm),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                option.icon?.let {
+                    Icon(it, contentDescription = null, tint = if (on) accent else Dash.Muted, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(Dash.Space.sm))
+                }
+                Text(
+                    option.label,
+                    color = if (on) Dash.Text else Dash.Muted,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+/** The main action as a gradient slab: orange to act on something, green to connect. */
+@Composable
+fun GradientButton(text: String, tone: Tone, ink: Color, trailingIcon: Painter? = null, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 60.dp)
+            .clip(shape)
+            .background(Brush.horizontalGradient(listOf(tone.start, tone.end)))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = Dash.Space.md, vertical = Dash.Space.sm),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, color = ink, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        trailingIcon?.let {
+            Spacer(Modifier.width(Dash.Space.sm))
+            Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+/** A quiet glass button whose text carries the colour, e.g. Disconnect. */
+@Composable
+fun GlassButton(text: String, color: Color, leadingIcon: Painter? = null, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 60.dp)
+            .clip(shape)
+            .background(Dash.Glass)
+            .border(BorderStroke(1.dp, Dash.Hairline), shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = Dash.Space.md, vertical = Dash.Space.sm),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        leadingIcon?.let {
+            Icon(it, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(Dash.Space.sm))
+        }
+        Text(text, color = color, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+    }
+}
+
+/** What Android Auto is playing (or the next turn), as a pill under the title. */
+@Composable
+fun NowPlayingPill(icon: Painter, title: String, subtitle: String?, playing: Boolean, bars: Boolean = true) {
+    Row(
+        Modifier
+            .widthIn(max = 360.dp)
+            .clip(CircleShape)
+            .background(Dash.Glass)
+            .border(1.dp, Dash.Hairline, CircleShape)
+            .padding(start = 8.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(40.dp).background(Brush.linearGradient(listOf(Dash.Teal, Dash.Accent)), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = Dash.OnAccent, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.width(Dash.Space.md))
+        Column(Modifier.weight(1f, fill = false)) {
+            Text(title, color = Dash.Text, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            subtitle?.let { Text(it, color = Dash.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+        if (bars) {
+            Spacer(Modifier.width(Dash.Space.md))
+            EqualizerBars(playing)
+        }
+    }
+}
+
+/** Four green bars that dance while music plays and rest when it is paused (or motion is off). */
+@Composable
+private fun EqualizerBars(playing: Boolean) {
+    val still = rememberReducedMotion() || !playing
+    val motion = rememberInfiniteTransition(label = "eq")
+    val phases = listOf(520, 680, 450, 600).map { period ->
+        motion.animateFloat(0.25f, 1f, infiniteRepeatable(tween(period), RepeatMode.Reverse), label = "bar$period")
+    }
+    val rest = listOf(0.45f, 0.8f, 0.55f, 0.95f)
+    Row(Modifier.height(20.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom) {
+        phases.forEachIndexed { i, phase ->
+            val h = if (still) rest[i] else phase.value
+            Box(Modifier.width(3.dp).fillMaxHeight(h).background(Dash.AccentAlt, RoundedCornerShape(2.dp)))
+        }
+    }
+}
+
+/** A small icon + text link for the footer (Send log, Hotspot settings). */
+@Composable
+fun FooterLink(icon: Painter, text: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = Dash.Space.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = Dash.Muted, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(Dash.Space.sm))
+        Text(text, color = Dash.Muted, style = MaterialTheme.typography.labelMedium)
+    }
+}
+
