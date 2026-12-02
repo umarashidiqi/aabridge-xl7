@@ -17,4 +17,8 @@ object AaReconnectBus {
     /** Set while a car is connected: the colour correction changed, redraw with it. No reconnect. */
     @Volatile
     var onCarColorChanged: (() -> Unit)? = null
+
+    /** Set while a car is connected: Android Auto started playing media. */
+    @Volatile
+    var onAaMediaPlaying: (() -> Unit)? = null
 }

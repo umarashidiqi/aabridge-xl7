@@ -98,4 +98,33 @@ class AaServiceDiscoveryTest {
         val sdr = String(AaServiceDiscovery.build(AaServiceDiscovery.Config(displayName = "Mobil Ayah")), Charsets.UTF_8)
         assertEquals(true, sdr.contains("Mobil Ayah"))
     }
+
+    /** Channel ids of every Service in a ServiceDiscoveryResponse, with the Service field each carries. */
+    private fun services(sdr: ByteArray): Map<Int, List<Int>> =
+        AaProtobuf.parse(sdr).filter { it.number == 1 }.associate { ch ->
+            val fields = AaProtobuf.parse(ch.bytes!!)
+            fields.first { it.number == 1 }.varint.toInt() to fields.filter { it.number != 1 }.map { it.number }
+        }
+
+    @Test
+    fun `navigation status is only registered when asked for`() {
+        val off = services(AaServiceDiscovery.build(AaServiceDiscovery.Config()))
+        assertEquals(false, off.containsKey(AaServiceDiscovery.CHANNEL_NAVIGATION_STATUS))
+
+        val on = services(AaServiceDiscovery.build(AaServiceDiscovery.Config(navStatus = true)))
+        assertEquals(listOf(8), on[AaServiceDiscovery.CHANNEL_NAVIGATION_STATUS])
+        // Media playback status stays registered either way.
+        assertEquals(listOf(9), off[AaServiceDiscovery.CHANNEL_MEDIA_PLAYBACK_STATUS])
+    }
+
+    @Test
+    fun `navigation status asks for road names, not images`() {
+        val sdr = AaServiceDiscovery.build(AaServiceDiscovery.Config(navStatus = true))
+        val nav = AaProtobuf.parse(sdr).filter { it.number == 1 }.map { AaProtobuf.parse(it.bytes!!) }
+            .first { f -> f.first { it.number == 1 }.varint.toInt() == AaServiceDiscovery.CHANNEL_NAVIGATION_STATUS }
+        val service = AaProtobuf.parse(nav.first { it.number == 8 }.bytes!!)
+        assertEquals(2L, service.first { it.number == 2 }.varint) // type = ENUM
+        assertEquals(true, service.first { it.number == 1 }.varint > 0) // minimum_interval_ms
+        assertEquals(null, service.firstOrNull { it.number == 3 }) // no image_options
+    }
 }

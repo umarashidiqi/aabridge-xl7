@@ -75,6 +75,8 @@ class CarSession(
         context.getSystemService(android.media.AudioManager::class.java)
             .registerAudioPlaybackCallback(playbackCallback, android.os.Handler(android.os.Looper.getMainLooper()))
         dev.caraalink.aa.AaReconnectBus.onCarColorChanged = { display.refreshColor() }
+        // Android Auto's own word that music started, beside the phone's playback callback.
+        dev.caraalink.aa.AaReconnectBus.onAaMediaPlaying = { acquireBluetoothAudio(true) }
         dev.caraalink.diagnostics.PerfStats.beginSession()
         features.start()
         val usb = accessory
@@ -147,6 +149,7 @@ class CarSession(
         dev.caraalink.aa.AaReconnectBus.onVideoSettingsChanged = null
         runCatching { context.getSystemService(android.media.AudioManager::class.java).unregisterAudioPlaybackCallback(playbackCallback) }
         dev.caraalink.aa.AaReconnectBus.onCarColorChanged = null
+        dev.caraalink.aa.AaReconnectBus.onAaMediaPlaying = null
         // Android Auto stays up between car connections: the next hotspot session takes it over, and
         // closing it mid-handshake wedges its server ("Already connected" later).
         aaDecoder?.stop()
@@ -155,7 +158,7 @@ class CarSession(
         encoder?.release()
         encoder = null
         display.release()
-        ConnectionStateHolder.update { it.copy(phoneScreen = false, needsPhoneConsent = false) }
+        ConnectionStateHolder.update { it.copy(phoneScreen = false, needsPhoneConsent = false, nowPlaying = null, nextTurn = null) }
         synchronized(frameLock) { dataStream = null; pullQueue.clear() }
     }
 

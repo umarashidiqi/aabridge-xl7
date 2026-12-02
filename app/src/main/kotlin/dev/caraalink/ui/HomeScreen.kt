@@ -253,6 +253,12 @@ fun HomeScreen(
                 Spacer(Modifier.height(20.dp))
                 MenuHint(stringResource(R.string.menu_start_server))
             }
+            if (state == HomeState.CONNECTED) {
+                connection.driveLine()?.let {
+                    Spacer(Modifier.height(14.dp))
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = Dash.Teal, textAlign = TextAlign.Center)
+                }
+            }
             // After a drive: how it went, so "it stuttered" comes with numbers.
             if (state == HomeState.READY) {
                 sessionLine(context, remember(carConnected) { dev.caraalink.diagnostics.PerfStats.lastSession(context) })?.let {

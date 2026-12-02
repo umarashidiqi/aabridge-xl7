@@ -196,6 +196,10 @@ object AppSettings {
     fun devHeadUnitIdentity(context: Context): Boolean =
         prefs(context).getBoolean("aa_dev_head_unit", false)
 
+    /** Ask Android Auto for turn-by-turn on the phone (navigation_status). Experimental, off by default. */
+    fun aaNavStatus(context: Context): Boolean =
+        prefs(context).getBoolean("aa_nav_status", false)
+
     fun updateAutoCheck(context: Context): Boolean =
         prefs(context).getBoolean("update_auto_check", true)
 }

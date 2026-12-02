@@ -49,6 +49,11 @@
             android:title="Identitas head unit developer (Fermata Auto)"
             android:summary="Mengaku sebagai Desktop Head Unit Google agar Android Auto mengizinkan Fermata Auto (video). Android Auto tersambung ulang dan bisa meminta izin mobil baru."
             android:defaultValue="false" />
+        <SwitchPreferenceCompat
+            android:key="aa_nav_status"
+            android:title="Belokan berikutnya di HP (eksperimen)"
+            android:summary="Minta Android Auto mengirim nama jalan dan jarak belokan berikutnya, untuk notifikasi dan widget. Android Auto tersambung ulang. Matikan lagi kalau sesi jadi tidak stabil."
+            android:defaultValue="false" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="Layar HP">

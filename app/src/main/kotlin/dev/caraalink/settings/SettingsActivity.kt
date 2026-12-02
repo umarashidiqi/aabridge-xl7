@@ -28,7 +28,7 @@ class SettingsActivity : AppCompatActivity() {
         // which CarSession arms dev.caraalink.aa.AaReconnectBus to do.
         private val videoSettingKeys = setOf(
             "video_frame_rate", "aa_auto_crop", "video_downscale_720p",
-            "aa_dev_head_unit",
+            "aa_dev_head_unit", "aa_nav_status",
         )
         private val prefsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key in videoSettingKeys) {

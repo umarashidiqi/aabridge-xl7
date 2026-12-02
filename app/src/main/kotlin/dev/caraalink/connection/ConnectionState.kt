@@ -1,5 +1,7 @@
 package dev.caraalink.connection
 
+import dev.caraalink.aa.NextTurn
+import dev.caraalink.aa.NowPlaying
 import dev.caraalink.wireless.HotspotStatus
 
 /** Lifecycle state of the link to the head unit, shared by the foreground service and the UI. */
@@ -35,7 +37,14 @@ data class ConnectionSnapshot(
     val phoneScreen: Boolean = false,
     /** Phone screen mode is waiting on the driver to answer Android's screen-share prompt. */
     val needsPhoneConsent: Boolean = false,
-)
+    /** What Android Auto is playing, from its media playback status channel. */
+    val nowPlaying: NowPlaying? = null,
+    /** Android Auto's next navigation step, when Settings asked for it (AppSettings.aaNavStatus). */
+    val nextTurn: NextTurn? = null,
+) {
+    /** The next turn while navigating, else the song while playing; one line for the notification and widget. */
+    fun driveLine(): String? = nextTurn?.line() ?: nowPlaying?.takeIf { it.playing }?.line()?.let { "♪ $it" }
+}
 
 /**
  * Process-wide holder for [ConnectionSnapshot]. No persistence, no

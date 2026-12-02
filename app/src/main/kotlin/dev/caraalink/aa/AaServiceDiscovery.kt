@@ -103,6 +103,10 @@ object AaServiceDiscovery {
     const val CHANNEL_GENERIC_NOTIFICATION = 17
     const val CHANNEL_WIFI_PROJECTION = 18
     const val CHANNEL_INPUT_SOURCE = 8
+    /** Registered only when Settings asks for turn-by-turn on the phone (AppSettings.aaNavStatus). */
+    const val CHANNEL_NAVIGATION_STATUS = 19
+    private const val NAV_MIN_INTERVAL_MS = 1_000
+    private const val NAV_TYPE_ENUM = 2
 
     data class Config(
         val resolution: AaResolution = AaResolution.R1920X1080,
@@ -131,6 +135,8 @@ object AaServiceDiscovery {
          * aa-proxy-rs's developer mode does the same (src/mitm.rs).
          */
         val devHeadUnit: Boolean = false,
+        /** Register navigation_status so Android Auto sends the next turn; experimental, off by default. */
+        val navStatus: Boolean = false,
     )
 
     /**
@@ -217,6 +223,7 @@ object AaServiceDiscovery {
             widthMargin = widthMargin, heightMargin = heightMargin,
             phoneMediaAudio = AppSettings.aaAudioRoute(context) == AppSettings.AaAudioRoute.PHONE_DIRECT,
             devHeadUnit = AppSettings.devHeadUnitIdentity(context),
+            navStatus = AppSettings.aaNavStatus(context),
             displayName = AppSettings.aaDisplayName(context),
             driverPosition = if (AppSettings.aaDriverRight(context)) DRIVER_POSITION_RIGHT else DRIVER_POSITION_LEFT,
         )
@@ -441,6 +448,20 @@ object AaServiceDiscovery {
             .message(1, sensorService)
             .message(1, microphoneService)
         emptyServiceExtra.forEach { builder.message(1, it) }
+        // NavigationStatusService { required int32 minimum_interval_ms = 1; required
+        // InstrumentClusterType type = 2 (IMAGE 1, ENUM 2) }. ENUM asks for road names and
+        // distances, not rendered images, so image_options (whose width/height numbers differ
+        // between aasdk versions) stays out.
+        if (config.navStatus) {
+            val navService = AaProtobuf.Writer()
+                .int(1, NAV_MIN_INTERVAL_MS)         // minimum_interval_ms
+                .int(2, NAV_TYPE_ENUM)               // type
+                .build()
+            builder.message(1, AaProtobuf.Writer()
+                .int(1, CHANNEL_NAVIGATION_STATUS)
+                .message(8, navService)              // navigation_status_service
+                .build())
+        }
         return builder.message(1, vendorService)
             .int(6, config.driverPosition)           // driver_position
             .string(14, config.displayName)          // display_name
@@ -456,5 +477,6 @@ object AaServiceDiscovery {
             "@${if (config.frameRate == FPS_60) 60 else 30}fps h264bp density=${config.density}, " +
             "touch=${config.touchWidth}x${config.touchHeight}, name='${config.displayName}', " +
             "audio=${if (config.phoneMediaAudio) "phone" else "aa-media"}" +
-            if (config.devHeadUnit) ", devHeadUnit=true" else ""
+            (if (config.devHeadUnit) ", devHeadUnit=true" else "") +
+            if (config.navStatus) ", navStatus=true" else ""
 }

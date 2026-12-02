@@ -516,7 +516,7 @@ class UsbLinkForegroundService : Service() {
     private var lastNotifiedText: String? = null
 
     private fun updateNotification(snapshot: ConnectionSnapshot) {
-        val text = statusText(snapshot)
+        val text = statusText(snapshot) + snapshot.driveLine().orEmpty()
         if (text == lastNotifiedText) return
         lastNotifiedText = text
         ConnectWidget.refresh(this)
@@ -535,10 +535,12 @@ class UsbLinkForegroundService : Service() {
             Intent(this, UsbLinkForegroundService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
+        // While driving the second line is the next turn or the song, from Android Auto itself.
+        val drive = snapshot.driveLine()
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_bridge)
-            .setContentTitle(getString(R.string.app_name))
-            .setContentText(statusText(snapshot))
+            .setContentTitle(if (drive != null) statusText(snapshot) else getString(R.string.app_name))
+            .setContentText(drive ?: statusText(snapshot))
             .setOngoing(true)
             .setContentIntent(openAppIntent)
             .addAction(0, getString(R.string.fgs_stop), stopIntent)

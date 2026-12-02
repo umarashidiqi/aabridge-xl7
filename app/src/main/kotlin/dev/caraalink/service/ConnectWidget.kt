@@ -66,7 +66,7 @@ class ConnectWidget : AppWidgetProvider() {
             val open = PendingIntent.getActivity(base, 1, Intent(base, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
             val views = RemoteViews(base.packageName, R.layout.widget_connect).apply {
                 setInt(R.id.widget_icon, "setColorFilter", TEAL)
-                setTextViewText(R.id.widget_status, context.getString(status))
+                setTextViewText(R.id.widget_status, listOfNotNull(context.getString(status), snapshot.driveLine()).joinToString("\n"))
                 setTextViewText(R.id.widget_button, context.getString(if (active) R.string.home_disconnect else R.string.shortcut_connect_short))
                 setInt(R.id.widget_button, "setBackgroundResource", if (active) R.drawable.widget_button_off else R.drawable.widget_button_on)
                 setOnClickPendingIntent(R.id.widget_button, tap)
