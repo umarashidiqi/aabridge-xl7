@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -90,6 +91,7 @@ fun SettingsScreen(
     onGuide: (Guide) -> Unit,
     onAbout: () -> Unit,
     onCustomize: () -> Unit,
+    onLogs: () -> Unit,
     onRunSetup: () -> Unit,
     onDonate: () -> Unit,
 ) {
@@ -151,6 +153,7 @@ fun SettingsScreen(
                 AppSettings.setDevModeConfirmed(context, false)
                 onRunSetup()
             }
+            SettingsRow(rememberVectorPainter(Icons.AutoMirrored.Rounded.List), stringResource(R.string.settings_logs), stringResource(R.string.settings_logs_hint), onClick = onLogs)
             SettingsRow(rememberVectorPainter(Icons.Rounded.Info), stringResource(R.string.settings_about), stringResource(R.string.settings_about_hint), onClick = onAbout)
         }
         if (langDialog) LanguageDialog(onDismiss = { langDialog = false })

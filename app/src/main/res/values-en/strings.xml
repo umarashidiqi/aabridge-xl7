@@ -231,4 +231,22 @@
     <string name="setup_car_title">Connect to the XL7</string>
     <string name="setup_car_body">With a cable: plug a USB data cable into the XL7 and choose AA Bridge XL7. Without a cable: turn on the phone hotspot, connect the XL7 to it from the Network menu on the head unit, open the phone-link page, then tap the button below.</string>
     <string name="guide_usb">Use a USB cable</string>
+    <string name="settings_logs">Log &amp; last session</string>
+    <string name="settings_logs_hint">View, share or clear the connection log</string>
+    <string name="logs_title">Log</string>
+    <string name="logs_all">All</string>
+    <string name="logs_problems">Problems</string>
+    <string name="logs_aa">Android Auto</string>
+    <string name="logs_car">Car</string>
+    <string name="logs_refresh">Reload</string>
+    <string name="logs_share">Share</string>
+    <string name="logs_save">Save</string>
+    <string name="logs_clear">Clear</string>
+    <string name="logs_saved">Saved to Downloads: %1$s</string>
+    <string name="logs_save_failed">Could not save the log</string>
+    <string name="logs_loading">Loading…</string>
+    <string name="logs_empty">No log yet.</string>
+    <string name="last_session_title">Last session</string>
+    <string name="last_session_line">%1$s · %2$d min · %3$d fps · dropped %4$d times</string>
+    <string name="last_session_drops">Frames skipped: %1$d decoder, %2$d mirror</string>
 </resources>

@@ -69,7 +69,7 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
         ZipOutputStream(zip.outputStream()).use { out ->
             logDir(context).listFiles()?.sortedBy { it.name }?.forEach { f ->
                 out.putNextEntry(ZipEntry(f.name))
-                f.inputStream().use { it.copyTo(out) }
+                copyRedacted(f, out)
                 out.closeEntry()
             }
         }
@@ -98,9 +98,26 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
         }
         val uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
         return runCatching {
-            resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
+            resolver.openOutputStream(uri)?.use { out -> copyRedacted(file, out) }
             name
         }.getOrNull()
+    }
+
+    /** The last [count] lines of the current log, head unit ids hidden, for the in-app viewer. */
+    fun tail(count: Int): List<String> {
+        val lines = ArrayDeque<String>(count)
+        latestLogFile().takeIf { it.exists() }?.forEachLine { line ->
+            if (lines.size == count) lines.removeFirst()
+            lines.addLast(line)
+        }
+        return lines.map(LogRedactor::redact)
+    }
+
+    /** Logs leave the phone without the head unit's ids, see [LogRedactor]. */
+    private fun copyRedacted(file: File, out: java.io.OutputStream) {
+        val w = out.bufferedWriter()
+        file.forEachLine { w.write(LogRedactor.redact(it)); w.write("\n") }
+        w.flush()
     }
 
     companion object {

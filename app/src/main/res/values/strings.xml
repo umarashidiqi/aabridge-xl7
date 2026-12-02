@@ -240,4 +240,22 @@
     <string name="setup_car_title">Sambungkan ke XL7</string>
     <string name="setup_car_body">Dengan kabel: colok kabel data USB ke XL7 dan pilih AA Bridge XL7. Tanpa kabel: nyalakan hotspot HP, sambungkan XL7 ke hotspot itu dari menu Jaringan di head unit, buka halaman sambungan ponsel, lalu ketuk tombol di bawah.</string>
     <string name="guide_usb">Pakai kabel USB</string>
+    <string name="settings_logs">Log &amp; sesi terakhir</string>
+    <string name="settings_logs_hint">Lihat, bagikan atau hapus log koneksi</string>
+    <string name="logs_title">Log</string>
+    <string name="logs_all">Semua</string>
+    <string name="logs_problems">Masalah</string>
+    <string name="logs_aa">Android Auto</string>
+    <string name="logs_car">Mobil</string>
+    <string name="logs_refresh">Muat ulang</string>
+    <string name="logs_share">Bagikan</string>
+    <string name="logs_save">Simpan</string>
+    <string name="logs_clear">Hapus</string>
+    <string name="logs_saved">Tersimpan di Download: %1$s</string>
+    <string name="logs_save_failed">Gagal menyimpan log</string>
+    <string name="logs_loading">Memuat…</string>
+    <string name="logs_empty">Belum ada log.</string>
+    <string name="last_session_title">Sesi terakhir</string>
+    <string name="last_session_line">%1$s · %2$d mnt · %3$d fps · putus %4$d kali</string>
+    <string name="last_session_drops">Frame terlewat: %1$d decoder, %2$d mirror</string>
 </resources>

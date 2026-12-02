@@ -40,6 +40,34 @@ private class FrameRateCounter {
     }
 }
 
+/** How the last car session went, kept after it ends so a driver can say "it stuttered" with numbers. */
+data class SessionSummary(
+    val endedAt: Long,
+    val durationMs: Long,
+    val aaFps: Int,
+    val aaReconnects: Int,
+    val aaDecoderMisses: Long,
+    val mirrorFramesDropped: Long,
+) {
+    fun encode(): String = listOf(endedAt, durationMs, aaFps, aaReconnects, aaDecoderMisses, mirrorFramesDropped).joinToString("|")
+
+    companion object {
+        /** Sessions shorter than this were a failed connect, not a drive. */
+        const val MIN_DURATION_MS = 10_000L
+
+        fun of(endedAt: Long, durationMs: Long, aaFrames: Long, reconnects: Int, misses: Long, dropped: Long) = SessionSummary(
+            endedAt, durationMs, if (durationMs > 0) (aaFrames * 1000 / durationMs).toInt() else 0, reconnects, misses, dropped,
+        )
+
+        fun decode(text: String?): SessionSummary? {
+            val p = text?.split('|')?.takeIf { it.size == 6 } ?: return null
+            return runCatching {
+                SessionSummary(p[0].toLong(), p[1].toLong(), p[2].toInt(), p[3].toInt(), p[4].toLong(), p[5].toLong())
+            }.getOrNull()
+        }
+    }
+}
+
 object PerfStats {
     private val mirror = FrameRateCounter()
     private val aa = FrameRateCounter()
@@ -47,9 +75,36 @@ object PerfStats {
     @Volatile var aaReconnects = 0
     /** AA frames thrown away because the decoder had no free input buffer. */
     @Volatile var aaDecoderMisses = 0L
+    @Volatile private var aaFrames = 0L
+    @Volatile private var sessionStart = 0L
 
     fun recordMirrorFrame(size: Int) = mirror.record(size)
-    fun recordAaFrame(size: Int) = aa.record(size)
+    fun recordAaFrame(size: Int) {
+        aaFrames++
+        aa.record(size)
+    }
+
+    /** Zeroes the session counters; a car session calls this when it starts. */
+    fun beginSession() {
+        mirrorFramesDropped = 0
+        aaReconnects = 0
+        aaDecoderMisses = 0
+        aaFrames = 0
+        sessionStart = System.currentTimeMillis()
+    }
+
+    /** Saves the session's numbers once, when it ends; a too-short one is left out. */
+    fun endSession(context: Context) {
+        val start = sessionStart
+        if (start == 0L) return
+        sessionStart = 0
+        val now = System.currentTimeMillis()
+        if (now - start < SessionSummary.MIN_DURATION_MS) return
+        val summary = SessionSummary.of(now, now - start, aaFrames, aaReconnects, aaDecoderMisses, mirrorFramesDropped)
+        AppSettings.setLastSession(context, summary.encode())
+    }
+
+    fun lastSession(context: Context): SessionSummary? = SessionSummary.decode(AppSettings.lastSession(context))
 
     fun summary(): String {
         val parts = mutableListOf<String>()

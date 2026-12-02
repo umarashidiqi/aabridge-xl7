@@ -38,6 +38,10 @@ object AppSettings {
     /** Show the what's-new dialog only after a real update, never on a fresh install (lastSeen 0). */
     fun shouldShowWhatsNew(lastSeen: Int, current: Int): Boolean = lastSeen != 0 && current > lastSeen
 
+    /** [dev.caraalink.diagnostics.SessionSummary.encode] of the last car session. */
+    fun lastSession(context: Context): String? = prefs(context).getString("last_session", null)
+    fun setLastSession(context: Context, value: String) = prefs(context).edit().putString("last_session", value).apply()
+
     /** Auto-connect when the remembered car's Bluetooth appears (CompanionDeviceManager). Off by default. */
     fun autoConnect(context: Context): Boolean = prefs(context).getBoolean("auto_connect", false)
     fun setAutoConnect(context: Context, on: Boolean) = prefs(context).edit().putBoolean("auto_connect", on).apply()

@@ -253,6 +253,18 @@ fun HomeScreen(
                 Spacer(Modifier.height(20.dp))
                 MenuHint(stringResource(R.string.menu_start_server))
             }
+            // After a drive: how it went, so "it stuttered" comes with numbers.
+            if (state == HomeState.READY) {
+                sessionLine(context, remember(carConnected) { dev.caraalink.diagnostics.PerfStats.lastSession(context) })?.let {
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        stringResource(R.string.last_session_title) + ": " + it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Dash.Muted,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
             Spacer(Modifier.height(12.dp))
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {

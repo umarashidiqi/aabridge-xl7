@@ -22,12 +22,13 @@ import dev.caraalink.ui.CustomizeScreen
 import dev.caraalink.ui.Guide
 import dev.caraalink.ui.GuideScreen
 import dev.caraalink.ui.HomeScreen
+import dev.caraalink.ui.LogScreen
 import dev.caraalink.ui.SettingsScreen
 import dev.caraalink.ui.SetupScreen
 import dev.caraalink.ui.startHotspot
 import dev.caraalink.ui.theme.AaBridgeTheme
 
-enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_FERMATA, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE }
+enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_FERMATA, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE, LOGS }
 
 /** The phone app: one Compose activity. */
 class MainActivity : ComponentActivity() {
@@ -171,6 +172,7 @@ class MainActivity : ComponentActivity() {
                         },
                         onAbout = { fromSettings = true; screen = Screen.ABOUT },
                         onCustomize = { fromSettings = true; screen = Screen.CUSTOMIZE },
+                        onLogs = { fromSettings = true; screen = Screen.LOGS },
                         onRunSetup = { fromSettings = false; screen = Screen.SETUP },
                         onDonate = { fromSettings = false; screen = Screen.DONATE },
                     )
@@ -179,6 +181,7 @@ class MainActivity : ComponentActivity() {
                     Screen.GUIDE_FAQ -> GuideScreen(Guide.FAQ, onBack = back)
                     Screen.CUSTOMIZE -> CustomizeScreen(onBack = back)
                     Screen.ABOUT -> AboutScreen(onBack = back)
+                    Screen.LOGS -> LogScreen(onBack = back)
                 }
             }
         }

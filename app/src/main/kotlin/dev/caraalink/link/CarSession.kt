@@ -75,6 +75,7 @@ class CarSession(
         context.getSystemService(android.media.AudioManager::class.java)
             .registerAudioPlaybackCallback(playbackCallback, android.os.Handler(android.os.Looper.getMainLooper()))
         dev.caraalink.aa.AaReconnectBus.onCarColorChanged = { display.refreshColor() }
+        dev.caraalink.diagnostics.PerfStats.beginSession()
         features.start()
         val usb = accessory
         if (usb != null) {
@@ -138,6 +139,7 @@ class CarSession(
 
     private fun release() {
         released = true
+        dev.caraalink.diagnostics.PerfStats.endSession(context)
         aaWatchdog.removeCallbacksAndMessages(null)
         pollThread?.interrupt()
         pollThread = null
