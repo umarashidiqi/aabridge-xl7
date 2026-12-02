@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Splash icon: the Home dial drawn in, the launcher's MPV popping up inside it, then the bridge
+  arcs that link phone and car, about one second in all. The splash window keeps the middle two
+  thirds of the canvas, so everything sits within 36 of the centre of this 108 viewport.
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <group
+                android:name="dial"
+                android:pivotX="54"
+                android:pivotY="54"
+                android:rotation="-90">
+                <!-- Soft glow under the ring, lit once the ring is drawn. -->
+                <path
+                    android:name="ring_glow"
+                    android:pathData="M86,54 A32,32 0 1,1 22,54 A32,32 0 1,1 86,54"
+                    android:strokeWidth="6"
+                    android:strokeAlpha="0"
+                    android:strokeColor="#FF22C55E" />
+                <path
+                    android:name="ring_track"
+                    android:pathData="M86,54 A32,32 0 1,1 22,54 A32,32 0 1,1 86,54"
+                    android:strokeWidth="2.4"
+                    android:strokeColor="#2922C55E" />
+                <path
+                    android:name="ring_arc"
+                    android:pathData="M86,54 A32,32 0 1,1 22,54 A32,32 0 1,1 86,54"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="2.6"
+                    android:trimPathEnd="0">
+                    <aapt:attr name="android:strokeColor">
+                        <gradient
+                            android:endColor="#FF22C55E"
+                            android:endX="86"
+                            android:endY="86"
+                            android:startColor="#FF2DD4BF"
+                            android:startX="22"
+                            android:startY="22"
+                            android:type="linear" />
+                    </aapt:attr>
+                </path>
+            </group>
+            <!-- The launcher's MPV and bridge arcs, scaled to sit inside the ring. -->
+            <group
+                android:name="car"
+                android:pivotX="54"
+                android:pivotY="54"
+                android:scaleX="0.3"
+                android:scaleY="0.3"
+                android:translateY="2">
+                <path
+                    android:name="arc_outer"
+                    android:pathData="M35,33 Q54,14 73,33"
+                    android:strokeColor="#FF2DD4BF"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="4.5"
+                    android:trimPathEnd="0" />
+                <path
+                    android:name="arc_inner"
+                    android:pathData="M42.5,37 Q54,26 65.5,37"
+                    android:strokeColor="#FF2DD4BF"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="4.5"
+                    android:trimPathEnd="0" />
+                <path
+                    android:fillColor="#FFF8FAFC"
+                    android:pathData="M37.5,54 L40,42.5 Q40.6,40 43.2,40 H64.8 Q67.4,40 68,42.5 L70.5,54 Z" />
+                <path
+                    android:fillColor="#FF0B0D10"
+                    android:pathData="M42,52.5 L43.7,44 Q44,42.6 45.4,42.6 H62.6 Q64,42.6 64.3,44 L66,52.5 Z" />
+                <path
+                    android:fillColor="#FFF8FAFC"
+                    android:pathData="M33,53 H75 Q79,53 79,57 V68 Q79,71 76,71 H32 Q29,71 29,68 V57 Q29,53 33,53 Z" />
+                <path
+                    android:fillColor="#FFF8FAFC"
+                    android:pathData="M32,70 H40 V75 Q40,77 38,77 H34 Q32,77 32,75 Z M68,70 H76 V75 Q76,77 74,77 H70 Q68,77 68,75 Z" />
+                <path
+                    android:fillColor="#FF22C55E"
+                    android:pathData="M33,57.5 H41.5 Q43,57.5 43,59 V60 Q43,61.5 41.5,61.5 H34.5 Q33,61.5 33,60 Z M75,57.5 H66.5 Q65,57.5 65,59 V60 Q65,61.5 66.5,61.5 H73.5 Q75,61.5 75,60 Z" />
+                <path
+                    android:fillColor="#FF0B0D10"
+                    android:pathData="M46.5,63 H61.5 Q63,63 63,64.5 V65.5 Q63,67 61.5,67 H46.5 Q45,67 45,65.5 V64.5 Q45,63 46.5,63 Z" />
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <!-- The ring draws itself round from the top. -->
+    <target android:name="ring_arc">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="700"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <!-- Then it glows. -->
+    <target android:name="ring_glow">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="350"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="strokeAlpha"
+                android:startOffset="600"
+                android:valueFrom="0"
+                android:valueTo="0.28"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <!-- The car pops up into the ring. -->
+    <target android:name="car">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="450"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="scaleX"
+                    android:startOffset="150"
+                    android:valueFrom="0.3"
+                    android:valueTo="0.6"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="450"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="scaleY"
+                    android:startOffset="150"
+                    android:valueFrom="0.3"
+                    android:valueTo="0.6"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <!-- The bridge arcs, inner then outer: phone and car linked. -->
+    <target android:name="arc_inner">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="250"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:startOffset="500"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="arc_outer">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="300"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:startOffset="650"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

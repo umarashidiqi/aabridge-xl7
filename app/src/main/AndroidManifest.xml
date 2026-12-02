@@ -48,6 +48,7 @@
 
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.CarAALink.Starting"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:exported="true">

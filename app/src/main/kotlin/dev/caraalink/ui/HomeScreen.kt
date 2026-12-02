@@ -73,7 +73,9 @@ private const val SERVER_POLL_MS = 2_000L
 /** True while the screen is resumed: polls the head unit server every 2 s. */
 @Composable
 fun rememberServerRunning(): Boolean {
-    var running by remember { mutableStateOf(false) }
+    // Checked once right away (a local port bind, well under a millisecond) so Home does not open on
+    // "server is off" and flash orange before the first poll comes back.
+    var running by remember { mutableStateOf(runCatching { AndroidAutoServer.isRunning() }.getOrDefault(false)) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {

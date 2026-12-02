@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -98,6 +99,14 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Before super.onCreate: the splash (animated dial) hands over to the app theme here.
+        installSplashScreen().setOnExitAnimationListener { splash ->
+            // Leave softly: the dial grows a little as it fades, the page fades out over Home.
+            runCatching {
+                splash.iconView.animate().scaleX(1.12f).scaleY(1.12f).alpha(0f).setDuration(260L).start()
+            }
+            splash.view.animate().alpha(0f).setDuration(320L).withEndAction { splash.remove() }.start()
+        }
         super.onCreate(savedInstanceState)
         // The app is always dark, so the system bar icons stay light even in the phone's light mode.
         enableEdgeToEdge(
