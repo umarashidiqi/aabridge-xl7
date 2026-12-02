@@ -65,6 +65,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import dev.caraalink.R
@@ -191,8 +192,15 @@ private fun StatusCard(onDonate: () -> Unit) {
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.app_name), color = Dash.Text, style = MaterialTheme.typography.titleMedium)
-            Text("v${BuildConfig.VERSION_NAME} · ${AppSettings.carName(LocalContext.current)}", color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
+            // "AA Bridge CarbitLink" wrapped beside the Support button; the wordmark and a line under it, as on Home.
+            Text(stringResource(R.string.home_brand), color = Dash.Text, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Text(
+                "CarbitLink · v${BuildConfig.VERSION_NAME} · ${AppSettings.carName(LocalContext.current)}",
+                color = Dash.Muted,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Spacer(Modifier.height(4.dp))
             // Only donors see a line here; the trial is left unsaid, the Dukung button is enough.
             if (donor) Text(stringResource(R.string.settings_status_donor), color = Dash.Accent, style = MaterialTheme.typography.bodyMedium)

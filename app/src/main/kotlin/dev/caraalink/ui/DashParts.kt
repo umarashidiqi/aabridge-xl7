@@ -245,21 +245,3 @@ fun Byline(modifier: Modifier = Modifier) {
         modifier, color = Dash.Muted, style = MaterialTheme.typography.bodySmall,
     )
 }
-
-/** "AA BRIDGE" wordmark with the settings gear. */
-@Composable
-fun DashTopBar(onOpenSettings: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = Dash.Space.lg, end = Dash.Space.sm, top = Dash.Space.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column {
-            Text(stringResource(R.string.app_name).uppercase(), color = Dash.Accent, style = MaterialTheme.typography.labelSmall)
-            Byline()
-        }
-        IconButton(onClick = onOpenSettings) {
-            Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings), tint = Dash.Accent)
-        }
-    }
-}
