@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/caraalink_primary" />
-    <corners android:radius="12dp" />
+<!-- Widget Connect: a round button in the Home connect gradient. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient android:angle="315" android:startColor="@color/caraalink_teal" android:endColor="@color/caraalink_primary" />
 </shape>

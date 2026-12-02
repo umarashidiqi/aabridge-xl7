@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget dial, ready: a static take on the Home dial (widgets cannot animate). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="26dp" android:startColor="#2622C55E" android:endColor="#00000000" />
+        </shape>
+    </item>
+    <item android:left="5dp" android:top="5dp" android:right="5dp" android:bottom="5dp">
+        <shape
+            android:shape="ring"
+            android:innerRadiusRatio="2.7"
+            android:thicknessRatio="11"
+            android:useLevel="false">
+            <solid android:color="#2922C55E" />
+        </shape>
+    </item>
+    <item android:left="5dp" android:top="5dp" android:right="5dp" android:bottom="5dp">
+        <rotate android:fromDegrees="-90" android:toDegrees="-90" android:pivotX="50%" android:pivotY="50%">
+            <shape
+                android:shape="ring"
+                android:innerRadiusRatio="2.7"
+                android:thicknessRatio="11"
+                android:useLevel="false">
+                <gradient android:type="sweep" android:startColor="#0022C55E" android:centerColor="#8022C55E" android:endColor="#FF4ADE80" />
+            </shape>
+        </rotate>
+    </item>
+    <item android:left="12dp" android:top="12dp" android:right="12dp" android:bottom="12dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/caraalink_glass" />
+            <stroke android:width="1dp" android:color="@color/caraalink_hairline" />
+        </shape>
+    </item>
+</layer-list>

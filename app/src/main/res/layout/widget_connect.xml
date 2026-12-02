@@ -1,19 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Home screen widget after the Home mockups: a glass card, a small static dial, the wordmark with
+  its status pill, one line of status, and Connect / Disconnect. ConnectWidget swaps the state's
+  drawables and colours; the values here are the Ready state, which is also the picker preview.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_background"
+    android:background="@drawable/widget_bg_idle"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:paddingStart="10dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="8dp">
 
-    <ImageView
-        android:id="@+id/widget_icon"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:contentDescription="@null"
-        android:src="@drawable/ic_car_accent" />
+    <FrameLayout
+        android:layout_width="56dp"
+        android:layout_height="56dp">
+
+        <ImageView
+            android:id="@+id/widget_ring"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:src="@drawable/widget_ring_idle" />
+
+        <ImageView
+            android:id="@+id/widget_icon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/widget_ic_car" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
@@ -25,33 +46,51 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
+            android:fontFamily="@font/plus_jakarta_sans"
             android:singleLine="true"
-            android:text="@string/car_model"
+            android:text="@string/home_brand"
             android:textColor="@color/caraalink_text_primary"
-            android:textSize="15sp"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- The pill gets its own line: beside the wordmark "Menyambung" did not fit a 4-cell widget. -->
+        <TextView
+            android:id="@+id/widget_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:background="@drawable/widget_pill_idle"
+            android:fontFamily="@font/plus_jakarta_sans"
+            android:paddingStart="7dp"
+            android:paddingTop="1dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="1dp"
+            android:singleLine="true"
+            android:text="@string/widget_pill_ready"
+            android:textColor="@color/caraalink_text_secondary"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:maxLines="2"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/plus_jakarta_sans"
+            android:maxLines="1"
             android:text="@string/widget_ready"
             android:textColor="@color/caraalink_text_secondary"
             android:textSize="12sp" />
     </LinearLayout>
 
-    <TextView
+    <ImageView
         android:id="@+id/widget_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginStart="8dp"
         android:background="@drawable/widget_button_on"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="8dp"
-        android:text="@string/shortcut_connect_short"
-        android:textColor="@color/caraalink_on_primary"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+        android:contentDescription="@string/shortcut_connect_short"
+        android:padding="12dp"
+        android:src="@drawable/widget_ic_power" />
 </LinearLayout>

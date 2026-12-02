@@ -279,4 +279,7 @@
     <string name="step_not_needed">Not needed</string>
     <string name="home_quality">Quality</string>
     <string name="home_usb_short">Or plug a USB data cable into the XL7: it connects on its own, no button</string>
+    <string name="widget_pill_ready">● Ready</string>
+    <string name="widget_pill_connecting">● Connecting</string>
+    <string name="widget_pill_live">● Live</string>
 </resources>

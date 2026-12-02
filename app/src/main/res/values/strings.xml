@@ -288,4 +288,7 @@
     <string name="step_not_needed">Tidak perlu</string>
     <string name="home_quality">Kualitas</string>
     <string name="home_usb_short">Atau colok kabel data USB ke XL7, tersambung sendiri tanpa tombol</string>
+    <string name="widget_pill_ready">● Siap</string>
+    <string name="widget_pill_connecting">● Menyambung</string>
+    <string name="widget_pill_live">● Live</string>
 </resources>
