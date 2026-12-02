@@ -263,4 +263,7 @@
     <string name="widget_waiting">Menunggu XL7…</string>
     <string name="widget_connected">Tersambung lewat hotspot</string>
     <string name="widget_connected_usb">Tersambung lewat kabel USB</string>
+    <string name="lamp_on">menyala</string>
+    <string name="lamp_off">mati</string>
+    <string name="lamp_alert">perlu tindakan</string>
 </resources>

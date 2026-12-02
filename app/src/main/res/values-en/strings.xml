@@ -254,4 +254,7 @@
     <string name="widget_waiting">Waiting for the XL7…</string>
     <string name="widget_connected">Connected over hotspot</string>
     <string name="widget_connected_usb">Connected over USB cable</string>
+    <string name="lamp_on">on</string>
+    <string name="lamp_off">off</string>
+    <string name="lamp_alert">needs attention</string>
 </resources>
