@@ -120,7 +120,9 @@ class SocketTransport(
                 val n = input.read(buf)
                 if (n < 0) break
                 bytesRead += n
-                if (reads++ < 2) logger.logBytes("RX tcp:$port", buf, n)
+                // Only the 16-byte PXC/Mirror header: the body of the first read is CLIENT_INFO, whose head
+                // unit id the channel already logs as JSON, where LogRedactor can hide it.
+                if (reads++ < 2) logger.logBytes("RX tcp:$port head of $n", buf, minOf(n, HEADER_BYTES))
                 synchronized(dispatch) { handler.onData(stream, buf.copyOf(n)) }
             }
         } catch (e: IOException) {
@@ -172,6 +174,9 @@ class SocketTransport(
     }
 
     companion object {
+        /** PXC and Mirror frames both start with a 16-byte header. */
+        private const val HEADER_BYTES = 16
+
         /**
          * Whether a connection on [ifaceName] from [remote] may be the car.
          *

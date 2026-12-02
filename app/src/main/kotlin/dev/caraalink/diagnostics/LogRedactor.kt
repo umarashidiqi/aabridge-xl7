@@ -8,5 +8,12 @@ package dev.caraalink.diagnostics
 object LogRedactor {
     private val idField = Regex("\"(HUID|sn|serial\\w*)\"\\s*:\\s*\"[^\"]*\"?", RegexOption.IGNORE_CASE)
 
-    fun redact(line: String): String = idField.replace(line) { "\"${it.groupValues[1]}\":\"***\"" }
+    /**
+     * Builds before 1.13 dumped the first socket reads whole, hex and ASCII, and the PXC one is
+     * CLIENT_INFO. Keep its 16-byte header and drop the rest.
+     */
+    private val socketDump = Regex("(RX tcp:\\d+ \\(\\d+ bytes\\): (?:[0-9A-F]{2} ){0,16}).*")
+
+    fun redact(line: String): String =
+        idField.replace(socketDump.replace(line) { it.groupValues[1] + "<redacted>" }) { "\"${it.groupValues[1]}\":\"***\"" }
 }
