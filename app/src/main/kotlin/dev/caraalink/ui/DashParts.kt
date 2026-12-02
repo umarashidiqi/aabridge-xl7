@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +44,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -66,9 +68,13 @@ fun Modifier.dashGlow(glow: Color): Modifier = background(Dash.Background).drawB
 /** The status ring: spins while searching, fills and breathes when connected, turns amber when it needs the driver. */
 @Composable
 fun StatusRing(mode: RingMode, icon: Painter, label: String, modifier: Modifier = Modifier, size: Dp = 160.dp) {
+    val still = rememberReducedMotion()
     val motion = rememberInfiniteTransition(label = "ring")
-    val angle by motion.animateFloat(0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "spin")
-    val breath by motion.animateFloat(0.6f, 1f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "breath")
+    val spin by motion.animateFloat(0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "spin")
+    val pulse by motion.animateFloat(0.6f, 1f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "breath")
+    // With animations removed system-wide the ring holds still: the searching arc parks at the top.
+    val angle = if (still) -90f else spin
+    val breath = if (still) 1f else pulse
     val colors = if (mode == RingMode.ALERT) listOf(Dash.Amber, Dash.Orange, Dash.Amber) else listOf(Dash.Accent, Dash.AccentAlt, Dash.Accent)
     val labelColor = when (mode) {
         RingMode.IDLE -> Dash.Muted
@@ -98,6 +104,18 @@ fun StatusRing(mode: RingMode, icon: Painter, label: String, modifier: Modifier 
             Spacer(Modifier.height(Dash.Space.sm))
             Text(label.uppercase(), color = labelColor, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2)
         }
+    }
+}
+
+/**
+ * True when the user removed animations (Accessibility → Remove animations, or animator scale 0).
+ * Compose's own transitions do not read that setting, so looping motion checks it here.
+ */
+@Composable
+fun rememberReducedMotion(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    return remember(resolver) {
+        android.provider.Settings.Global.getFloat(resolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
 }
 

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
@@ -82,7 +84,12 @@ fun SubScreen(title: String, onBack: () -> Unit, scroll: Boolean = true, content
                 Spacer(Modifier.width(4.dp))
                 Text(title.uppercase(), color = Dash.Accent, style = MaterialTheme.typography.labelMedium)
             }
-            Column(Modifier.weight(1f).then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier), content = content)
+            // Rows stay a readable width on a wide (landscape) screen instead of running edge to edge.
+            Column(
+                Modifier.weight(1f).fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 640.dp)
+                    .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+                content = content,
+            )
         }
     }
 }
