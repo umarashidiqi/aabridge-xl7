@@ -237,3 +237,25 @@ Facts read from the phone app, for interoperability:
 - Observed on the XL7: with only Bluetooth and its own BT Music app, the steering-wheel buttons
   reach the phone over AVRCP; with the CarbitLink mirror up and no `ACQUIRE_BT_A2DP`, they reach
   neither AVRCP nor the link.
+- Observed on the XL7 (2026-12-02, AA Bridge 1.13 test build): with `ACQUIRE_BT_A2DP {"sendPlayEvent":true}`
+  sent and acknowledged (`0x00020211`), the steering-wheel buttons still reached neither the link (no
+  `0x00010350`) nor AVRCP (Uji tombol setir held the media session and saw nothing). The car reported
+  `0x00010460 {"bluetooth":4129}` during that session.
+
+### Bluetooth handshake (from EasyConnection 6.6.2 dexdump, `net.easyconn.carman.ec.b`)
+
+- `0x00010460` C2P is `ECP_C2P_CAR_INFO` (`reversing`, `bluetooth`, `drivingMode`). For `bluetooth`,
+  `4130` (`0x1022`) makes the phone app run its "Bluetooth connected" path and `4131` (`0x1023`) its
+  disconnected path. `4129` (`0x1021`) is not acted on by that handler. Earlier XL7 captures showed `4130`.
+- `0x00010390` C2P is `ECP_C2P_BLUETOOTH_CONNECTED`, body `{"carBtName","carBtMac","phoneBtName","phoneBtMac"}`.
+  With a `carBtMac`, the phone checks whether its A2DP/headset profile is connected to that MAC.
+- `0x00020430` P2C is `ECP_P2C_NOTIFY_FUNCTION_STATE`, body `{"state": <int>, "phoneBtMac": <string>}`, the
+  phone's answer to that check: `4096` no Bluetooth permission, `4097` Bluetooth off, `4098` not
+  connected to the car's MAC, `4099` connected to it.
+- `0x00010400` C2P is `ECP_C2P_CAR_BLUETOOTH_INFO` (`name`, `address`, `pin`); `0x00010470` C2P is
+  `ECP_C2P_CAR_SUPPORT_CMDS`. The XL7 sends `0x00010400` with all three empty and its CLIENT_INFO has
+  `btAddress: ""`, so it never gives the phone a MAC to match.
+- The phone's CLIENT_INFO reply carries `bluetoothName` (the phone's Bluetooth adapter name), and echoes
+  the car's `supportFunction` and `supportFunctionEx` (the latter masked with `0xffbfffdf`), plus `package`,
+  `versionCode`, `pubkey`, `encryptedHUID` and others. The XL7 sends `supportFunction: 0` and no
+  `supportFunctionEx`.
