@@ -55,6 +55,10 @@ data class SessionSummary(
         /** Sessions shorter than this were a failed connect, not a drive. */
         const val MIN_DURATION_MS = 10_000L
 
+        /** A session counts as a drive only when it lasted and the car was sent a picture at all. */
+        fun worthKeeping(durationMs: Long, aaFrames: Long, mirrorFrames: Long) =
+            durationMs >= MIN_DURATION_MS && (aaFrames > 0 || mirrorFrames > 0)
+
         fun of(endedAt: Long, durationMs: Long, aaFrames: Long, reconnects: Int, misses: Long, dropped: Long) = SessionSummary(
             endedAt, durationMs, if (durationMs > 0) (aaFrames * 1000 / durationMs).toInt() else 0, reconnects, misses, dropped,
         )
@@ -76,9 +80,13 @@ object PerfStats {
     /** AA frames thrown away because the decoder had no free input buffer. */
     @Volatile var aaDecoderMisses = 0L
     @Volatile private var aaFrames = 0L
+    @Volatile private var mirrorFrames = 0L
     @Volatile private var sessionStart = 0L
 
-    fun recordMirrorFrame(size: Int) = mirror.record(size)
+    fun recordMirrorFrame(size: Int) {
+        mirrorFrames++
+        mirror.record(size)
+    }
     fun recordAaFrame(size: Int) {
         aaFrames++
         aa.record(size)
@@ -90,16 +98,18 @@ object PerfStats {
         aaReconnects = 0
         aaDecoderMisses = 0
         aaFrames = 0
+        mirrorFrames = 0
         sessionStart = System.currentTimeMillis()
     }
 
-    /** Saves the session's numbers once, when it ends; a too-short one is left out. */
+    /** Saves the session's numbers once, when it ends; one where the car never showed up is left out. */
     fun endSession(context: Context) {
         val start = sessionStart
         if (start == 0L) return
         sessionStart = 0
         val now = System.currentTimeMillis()
-        if (now - start < SessionSummary.MIN_DURATION_MS) return
+        // Waiting on the hotspot for a car that never came is not a drive to report.
+        if (!SessionSummary.worthKeeping(now - start, aaFrames, mirrorFrames)) return
         val summary = SessionSummary.of(now, now - start, aaFrames, aaReconnects, aaDecoderMisses, mirrorFramesDropped)
         AppSettings.setLastSession(context, summary.encode())
     }

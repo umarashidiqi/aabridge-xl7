@@ -23,4 +23,12 @@ class SessionSummaryTest {
         assertNull(SessionSummary.decode("1|2|3"))
         assertNull(SessionSummary.decode("a|b|c|d|e|f"))
     }
+
+    @Test
+    fun keepsOnlySessionsWhereTheCarGotAPicture() {
+        assertEquals(false, SessionSummary.worthKeeping(durationMs = 180_000, aaFrames = 0, mirrorFrames = 0))
+        assertEquals(false, SessionSummary.worthKeeping(durationMs = 5_000, aaFrames = 120, mirrorFrames = 120))
+        assertEquals(true, SessionSummary.worthKeeping(durationMs = 60_000, aaFrames = 0, mirrorFrames = 900))
+        assertEquals(true, SessionSummary.worthKeeping(durationMs = 60_000, aaFrames = 1_800, mirrorFrames = 1_800))
+    }
 }

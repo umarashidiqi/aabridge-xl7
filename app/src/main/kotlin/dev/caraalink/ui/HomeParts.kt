@@ -60,6 +60,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.toArgb
 import dev.caraalink.ui.theme.Dash
 
 /** The colour family a Home state is drawn in: orange when the driver must act, green when it works. */
@@ -106,9 +112,22 @@ fun RoundIconButton(icon: Painter, contentDescription: String, onClick: () -> Un
 }
 
 /**
+ * How the dial's glow moves for a state: [periodMs] of one breath and the glow strength it swings
+ * between. INVITE asks for a tap, CALM idles, SEARCH chases round, WARN warns, LIVE shines.
+ */
+enum class Pulse(val periodMs: Int, val low: Float, val high: Float) {
+    INVITE(1600, 0.35f, 0.95f),
+    CALM(2800, 0.20f, 0.50f),
+    SEARCH(1800, 0.55f, 0.85f),
+    WARN(2200, 0.30f, 0.75f),
+    LIVE(2400, 0.45f, 0.95f),
+}
+
+/**
  * The big status dial of the mockups: faint orbit lines, a progress arc in the state's tone, and a
  * glassy disc holding the state's icon. [progress] 0..1 fills the arc from the left; [spinning]
- * turns a short arc instead (searching); [done] lights the full ring with a halo and a check badge.
+ * turns a short comet instead (searching); [done] lights the full ring with a halo and a check badge.
+ * The arc glows with a real blur that breathes as [pulse] says; colours cross-fade between states.
  */
 @Composable
 fun HeroRing(
@@ -119,15 +138,24 @@ fun HeroRing(
     progress: Float,
     spinning: Boolean,
     done: Boolean,
+    pulse: Pulse,
     modifier: Modifier = Modifier,
     size: Dp = 264.dp,
 ) {
     val still = rememberReducedMotion()
+    val fade = tween<Color>(600)
+    val start by animateColorAsState(tone.start, fade, label = "toneStart")
+    val end by animateColorAsState(tone.end, fade, label = "toneEnd")
+    val disc by animateColorAsState(tone.glow, fade, label = "toneGlow")
     val motion = rememberInfiniteTransition(label = "hero")
     val spin by motion.animateFloat(0f, 360f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "spin")
-    val pulse by motion.animateFloat(0.55f, 1f, infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "pulse")
+    val sheen by motion.animateFloat(0f, 360f, infiniteRepeatable(tween(6000, easing = LinearEasing)), label = "sheen")
+    // 0..1 and back, eased at both ends so the glow swells and fades rather than blinking.
+    val phase by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(pulse.periodMs, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breath")
+    val breath = if (still) 0.5f else phase
+    val glow = pulse.low + (pulse.high - pulse.low) * breath
     val sweepTarget by animateFloatAsState(if (done) 360f else 360f * progress.coerceIn(0f, 1f), tween(Dash.Motion.MEDIUM * 2), label = "sweep")
-    val breath = if (still) 1f else pulse
+    val glowPaint = remember { Paint() }
     Box(modifier.size(size).clearAndSetSemantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val r = this.size.minDimension / 2
@@ -139,36 +167,52 @@ fun HeroRing(
             val stroke = 7.dp.toPx()
             val box = Size(ringR * 2, ringR * 2)
             val topLeft = Offset(c.x - ringR, c.y - ringR)
-            drawCircle(tone.end.copy(alpha = 0.16f), ringR, c, style = Stroke(stroke))
-            val brush = Brush.sweepGradient(listOf(tone.start, tone.end, tone.start), c)
+            val blur = (r * 0.11f).coerceIn(8.dp.toPx(), 18.dp.toPx())
+            drawCircle(end.copy(alpha = 0.16f), ringR, c, style = Stroke(stroke))
+            val brush = Brush.sweepGradient(listOf(start, end, start), c)
             when {
-                spinning -> rotate(if (still) 0f else spin, c) {
-                    drawArc(brush, 0f, 100f, false, topLeft, box, style = Stroke(stroke, cap = StrokeCap.Round))
+                spinning -> {
+                    val angle = if (still) 0f else spin
+                    rotate(angle, c) {
+                        // A comet: transparent tail, bright head, with the glow riding on the head.
+                        val comet = Brush.sweepGradient(0f to Color.Transparent, 0.14f to start.copy(alpha = 0.35f), 0.333f to end, 0.34f to Color.Transparent, center = c)
+                        drawArc(comet, 0f, 120f, false, topLeft, box, style = Stroke(stroke, cap = StrokeCap.Round))
+                    }
+                    glowArc(glowPaint, end, glow, angle + 60f, 60f, topLeft, box, stroke * 1.5f, blur)
                 }
                 done -> {
-                    drawCircle(tone.end.copy(alpha = 0.18f * breath), ringR, c, style = Stroke(stroke * 3.2f))
+                    glowArc(glowPaint, end, glow * 0.8f, 0f, 360f, topLeft, box, stroke * 2.2f, blur * 1.3f)
                     drawCircle(brush, ringR, c, style = Stroke(stroke))
+                    if (!still) rotate(sheen, c) {
+                        // A thin highlight that drifts round the lit ring.
+                        val glint = Brush.sweepGradient(0f to Color.Transparent, 0.055f to Color.White.copy(alpha = 0.55f), 0.11f to Color.Transparent, center = c)
+                        drawArc(glint, 0f, 40f, false, topLeft, box, style = Stroke(stroke * 0.6f, cap = StrokeCap.Round))
+                    }
                 }
-                sweepTarget > 0f -> drawArc(brush, 180f, sweepTarget, false, topLeft, box, style = Stroke(stroke, cap = StrokeCap.Round))
+                sweepTarget > 0f -> {
+                    glowArc(glowPaint, end, glow, 180f, sweepTarget, topLeft, box, stroke * 1.6f, blur)
+                    drawArc(brush, 180f, sweepTarget, false, topLeft, box, style = Stroke(stroke, cap = StrokeCap.Round))
+                }
             }
-            // The glass disc: lit from the top left, edged with a hairline.
+            // The glass disc: lit from the top left, edged with a hairline, tinted by the state.
             val discR = r * 0.6f
             drawCircle(
                 Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.04f), tone.glow.copy(alpha = 0.6f)),
+                    listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.04f), disc.copy(alpha = 0.6f)),
                     center = Offset(c.x - discR * 0.35f, c.y - discR * 0.45f),
                     radius = discR * 1.6f,
                 ),
                 discR, c,
             )
-            drawCircle(Color.White.copy(alpha = 0.10f), discR, c, style = Stroke(1.dp.toPx()))
+            drawCircle(end.copy(alpha = 0.06f + 0.10f * breath), discR, c, style = Stroke(1.dp.toPx()))
         }
         Box(contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(icon, contentDescription = null, tint = if (done) tone.start else tone.end, modifier = Modifier.size(52.dp))
+                Icon(icon, contentDescription = null, tint = if (done) start else end, modifier = Modifier.size(52.dp))
                 if (caption != null) {
                     Spacer(Modifier.height(Dash.Space.sm))
-                    Text(caption, color = tone.end, style = MaterialTheme.typography.labelSmall)
+                    // TAP breathes with the glow: the one thing on screen asking to be pressed.
+                    Text(caption, color = end.copy(alpha = 0.55f + 0.45f * breath), style = MaterialTheme.typography.labelSmall)
                 }
             }
             if (done) {
@@ -176,7 +220,7 @@ fun HeroRing(
                     Modifier
                         .offset(x = 30.dp, y = (-26).dp)
                         .size(26.dp)
-                        .background(Brush.linearGradient(listOf(tone.start, tone.end)), CircleShape)
+                        .background(Brush.linearGradient(listOf(start, end)), CircleShape)
                         .border(2.dp, Dash.Background, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -184,6 +228,22 @@ fun HeroRing(
                 }
             }
         }
+    }
+}
+
+/** Draws an arc softened by a real blur (BlurMaskFilter, hardware-drawn from API 28), as a glow. */
+private fun DrawScope.glowArc(paint: Paint, color: Color, alpha: Float, startAngle: Float, sweep: Float, topLeft: Offset, box: Size, width: Float, blur: Float) {
+    if (alpha <= 0f || sweep <= 0f) return
+    drawIntoCanvas { canvas ->
+        paint.asFrameworkPaint().apply {
+            isAntiAlias = true
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = width
+            strokeCap = android.graphics.Paint.Cap.ROUND
+            this.color = color.copy(alpha = alpha.coerceIn(0f, 1f)).toArgb()
+            maskFilter = android.graphics.BlurMaskFilter(blur, android.graphics.BlurMaskFilter.Blur.NORMAL)
+        }
+        canvas.drawArc(topLeft.x, topLeft.y, topLeft.x + box.width, topLeft.y + box.height, startAngle, sweep, false, paint)
     }
 }
 

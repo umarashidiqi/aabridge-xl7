@@ -281,6 +281,13 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
                 else -> 0f
             },
             spinning = state == HomeState.WAITING_HOTSPOT,
+            pulse = when (state) {
+                HomeState.NEEDS_TAP -> Pulse.INVITE
+                HomeState.READY -> Pulse.CALM
+                HomeState.WAITING_HOTSPOT -> Pulse.SEARCH
+                HomeState.NOT_FOUND -> Pulse.WARN
+                HomeState.CONNECTED -> Pulse.LIVE
+            },
             done = state == HomeState.CONNECTED,
             size = dial,
         )
