@@ -200,7 +200,7 @@ fun StepTrack(steps: List<Step>, activeTone: Tone, modifier: Modifier = Modifier
             if (i > 0) {
                 val lit = steps[i - 1].state == StepState.DONE && step.state == StepState.DONE
                 val line by animateColorAsState(if (lit) Dash.Teal else Color.White.copy(alpha = 0.12f), tween(Dash.Motion.MEDIUM), label = "link")
-                Box(Modifier.weight(1f).padding(top = 25.dp).height(2.dp).background(line, RoundedCornerShape(1.dp)))
+                Box(Modifier.weight(1f).padding(top = 23.dp).height(2.dp).background(line, RoundedCornerShape(1.dp)))
             }
             StepNode(step, activeTone)
         }
@@ -220,7 +220,7 @@ private fun StepNode(step: Step, activeTone: Tone) {
     ) {
         Box(
             Modifier
-                .size(52.dp)
+                .size(48.dp)
                 .drawBehind {
                     if (step.state == StepState.ACTIVE) drawCircle(Brush.radialGradient(listOf(activeTone.end.copy(alpha = 0.35f), Color.Transparent)), size.minDimension * 0.75f)
                 }
@@ -241,7 +241,7 @@ data class Segment(val icon: Painter?, val label: String)
 
 /** The glass segmented control of the mockups (Android Auto | Phone Screen). */
 @Composable
-fun SegmentedPicker(options: List<Segment>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, height: Dp = 56.dp, accent: Color = Dash.AccentAlt) {
+fun SegmentedPicker(options: List<Segment>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, height: Dp = 52.dp, accent: Color = Dash.AccentAlt) {
     val shape = RoundedCornerShape(18.dp)
     Row(
         modifier
@@ -293,7 +293,7 @@ fun GradientButton(text: String, tone: Tone, ink: Color, trailingIcon: Painter? 
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
+            .heightIn(min = 56.dp)
             .clip(shape)
             .background(Brush.horizontalGradient(listOf(tone.start, tone.end)))
             .clickable(role = Role.Button, onClick = onClick)
@@ -316,7 +316,7 @@ fun GlassButton(text: String, color: Color, leadingIcon: Painter? = null, onClic
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
+            .heightIn(min = 56.dp)
             .clip(shape)
             .background(Dash.Glass)
             .border(BorderStroke(1.dp, Dash.Hairline), shape)

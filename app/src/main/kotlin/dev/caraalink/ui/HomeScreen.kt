@@ -13,6 +13,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -177,7 +179,7 @@ fun HomeScreen(
     Column(Modifier.fillMaxSize().dashGlow(tone.glow).systemBarsPadding()) {
         HomeHeader(state, onOpenSettings)
         val statusPane: @Composable ColumnScope.() -> Unit = {
-            HomeStatus(state, tone, connection, phoneMode, heroSize = if (landscape) 200.dp else 264.dp)
+            HomeStatus(state, tone, connection, phoneMode)
         }
         val controlPane: @Composable ColumnScope.() -> Unit = {
             HomeControls(
@@ -196,7 +198,7 @@ fun HomeScreen(
         }
         if (landscape) {
             Row(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dash.Space.lg), horizontalArrangement = Arrangement.spacedBy(Dash.Space.lg)) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, content = statusPane)
+                Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, content = statusPane)
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = Dash.Space.md),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -205,7 +207,7 @@ fun HomeScreen(
             }
         } else {
             Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Dash.Space.lg),
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dash.Space.lg),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = statusPane,
             )
@@ -249,36 +251,41 @@ private fun HomeHeader(state: HomeState, onOpenSettings: () -> Unit) {
 
 /** The dial, what is going on in one line, and what Android Auto plays or where it navigates. */
 @Composable
-private fun HomeStatus(state: HomeState, tone: Tone, connection: ConnectionSnapshot, phoneMode: Boolean, heroSize: androidx.compose.ui.unit.Dp) {
+private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: ConnectionSnapshot, phoneMode: Boolean) {
+    val context = LocalContext.current
     val carName = stringResource(R.string.car_model)
-    Spacer(Modifier.height(Dash.Space.md))
-    HeroRing(
-        tone = tone,
-        icon = when (state) {
-            HomeState.NEEDS_TAP -> painterResource(R.drawable.ic_power)
-            HomeState.NOT_FOUND -> rememberVectorPainter(Icons.Rounded.Warning)
-            else -> painterResource(R.drawable.ic_car)
-        },
-        label = stringResource(
-            when (state) {
-                HomeState.READY -> R.string.ring_ready
-                HomeState.WAITING_HOTSPOT -> R.string.ring_connecting
-                HomeState.CONNECTED -> R.string.ring_connected
-                HomeState.NEEDS_TAP -> R.string.ring_needs_tap
-                HomeState.NOT_FOUND -> R.string.ring_not_found
+    // The dial takes what the words and controls leave, up to 264 dp: on a short screen (or with a large
+    // system font) it shrinks instead of pushing the title and the now-playing pill out of sight.
+    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+        val dial = minOf(maxHeight, maxWidth * 0.78f, 264.dp)
+        if (dial >= 96.dp) HeroRing(
+            tone = tone,
+            icon = when (state) {
+                HomeState.NEEDS_TAP -> painterResource(R.drawable.ic_power)
+                HomeState.NOT_FOUND -> rememberVectorPainter(Icons.Rounded.Warning)
+                else -> painterResource(R.drawable.ic_car)
             },
-        ),
-        caption = if (state == HomeState.NEEDS_TAP) stringResource(R.string.hero_tap) else null,
-        progress = when (state) {
-            HomeState.NEEDS_TAP -> 1f / 3
-            HomeState.READY, HomeState.NOT_FOUND -> 2f / 3
-            else -> 0f
-        },
-        spinning = state == HomeState.WAITING_HOTSPOT,
-        done = state == HomeState.CONNECTED,
-        size = heroSize,
-    )
-    Spacer(Modifier.height(Dash.Space.lg))
+            label = stringResource(
+                when (state) {
+                    HomeState.READY -> R.string.ring_ready
+                    HomeState.WAITING_HOTSPOT -> R.string.ring_connecting
+                    HomeState.CONNECTED -> R.string.ring_connected
+                    HomeState.NEEDS_TAP -> R.string.ring_needs_tap
+                    HomeState.NOT_FOUND -> R.string.ring_not_found
+                },
+            ),
+            caption = if (state == HomeState.NEEDS_TAP) stringResource(R.string.hero_tap) else null,
+            progress = when (state) {
+                HomeState.NEEDS_TAP -> 1f / 3
+                HomeState.READY, HomeState.NOT_FOUND -> 2f / 3
+                else -> 0f
+            },
+            spinning = state == HomeState.WAITING_HOTSPOT,
+            done = state == HomeState.CONNECTED,
+            size = dial,
+        )
+    }
+    Spacer(Modifier.height(Dash.Space.md))
     val title = when (state) {
         HomeState.READY -> stringResource(R.string.home_ready_title)
         HomeState.NEEDS_TAP -> stringResource(R.string.home_needs_tap_title)
@@ -310,6 +317,13 @@ private fun HomeStatus(state: HomeState, tone: Tone, connection: ConnectionSnaps
         connection.hotspotAddress?.let {
             Spacer(Modifier.height(Dash.Space.xs))
             Text(stringResource(R.string.home_hotspot_address, it), style = MaterialTheme.typography.bodySmall, color = Dash.Muted, textAlign = TextAlign.Center)
+        }
+    }
+    // After a drive: how it went, so "it stuttered" comes with numbers.
+    if (state == HomeState.READY) {
+        sessionLine(context, remember { dev.caraalink.diagnostics.PerfStats.lastSession(context) })?.let {
+            Spacer(Modifier.height(Dash.Space.xs))
+            Text(stringResource(R.string.last_session_title) + ": " + it, style = MaterialTheme.typography.bodySmall, color = Dash.Muted, textAlign = TextAlign.Center)
         }
     }
     if (state == HomeState.CONNECTED) {
@@ -372,18 +386,6 @@ private fun HomeControls(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val idle = state == HomeState.READY || state == HomeState.NOT_FOUND
-    // After a drive: how it went, so "it stuttered" comes with numbers.
-    if (state == HomeState.READY) {
-        sessionLine(context, remember { dev.caraalink.diagnostics.PerfStats.lastSession(context) })?.let {
-            Text(
-                stringResource(R.string.last_session_title) + ": " + it,
-                style = MaterialTheme.typography.bodySmall,
-                color = Dash.Muted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = Dash.Space.md),
-            )
-        }
-    }
     StepTrack(steps, tone, Modifier.padding(horizontal = Dash.Space.sm))
     Spacer(Modifier.height(Dash.Space.lg))
     SegmentedPicker(
