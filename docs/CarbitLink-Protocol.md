@@ -259,3 +259,7 @@ Facts read from the phone app, for interoperability:
   the car's `supportFunction` and `supportFunctionEx` (the latter masked with `0xffbfffdf`), plus `package`,
   `versionCode`, `pubkey`, `encryptedHUID` and others. The XL7 sends `supportFunction: 0` and no
   `supportFunctionEx`.
+- Observed on the XL7 (2026-12-02): the official EasyConnection 6.6.2 app cannot change tracks from the
+  steering wheel either. With head unit CarbitLink `HYTY47[9947].6.8`, the steering-wheel media buttons do
+  not reach the phone while CarbitLink is in use, whichever phone app is on the other end. Treat this as a
+  head unit limitation, not something a phone-side message unlocks.
