@@ -40,10 +40,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import dev.caraalink.R
@@ -94,13 +92,11 @@ private fun rememberConnection(): ConnectionSnapshot {
 /** The wordmark on screens without the settings gear. */
 @Composable
 fun BrandBar(modifier: Modifier = Modifier) {
-    Column(modifier.padding(horizontal = 24.dp, vertical = 18.dp)) {
+    Column(modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
         Text(
             stringResource(R.string.app_name).uppercase(),
             color = Dash.Accent,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 1.5.sp,
+            style = MaterialTheme.typography.labelSmall,
         )
         Byline()
     }
@@ -180,7 +176,7 @@ fun HomeScreen(
     ) {
         DashTopBar(onOpenSettings)
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Dash.Space.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(12.dp))
@@ -213,10 +209,10 @@ fun HomeScreen(
                 HomeState.NOT_FOUND -> R.string.home_not_found_body
             }
             Text(title, style = MaterialTheme.typography.headlineMedium, color = Dash.Text, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Text(stringResource(body), style = MaterialTheme.typography.bodyLarge, color = Dash.Muted, textAlign = TextAlign.Center)
             if (state == HomeState.WAITING_HOTSPOT) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
                 val status = when (connection.hotspotStatus) {
                     HotspotStatus.SEARCHING -> R.string.home_hotspot_searching
                     HotspotStatus.GREETED -> R.string.home_hotspot_greeted
@@ -230,7 +226,7 @@ fun HomeScreen(
                         color = if (connection.hotspotStatus == HotspotStatus.NOT_FOUND) Dash.Amber else Dash.Muted,
                         textAlign = TextAlign.Center,
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                 }
                 Text(
                     stringResource(R.string.home_hotspot_waiting_hint),
@@ -240,7 +236,7 @@ fun HomeScreen(
                 )
                 // A head unit with a manual address field can be pointed straight at us.
                 connection.hotspotAddress?.let {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(
                         stringResource(R.string.home_hotspot_address, it),
                         style = MaterialTheme.typography.bodySmall,
@@ -255,26 +251,27 @@ fun HomeScreen(
             }
             if (state == HomeState.CONNECTED) {
                 connection.driveLine()?.let {
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(16.dp))
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = Dash.Accent, textAlign = TextAlign.Center)
                 }
             }
-            // After a drive: how it went, so "it stuttered" comes with numbers.
+            Spacer(Modifier.height(Dash.Space.md))
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = Dash.Space.lg).padding(bottom = Dash.Space.md), horizontalAlignment = Alignment.CenterHorizontally) {
+            // After a drive: how it went, so "it stuttered" comes with numbers. Kept in this fixed
+            // part, not the scrolling one above, so it is never pushed off a short screen.
             if (state == HomeState.READY) {
                 sessionLine(context, remember(carConnected) { dev.caraalink.diagnostics.PerfStats.lastSession(context) })?.let {
-                    Spacer(Modifier.height(14.dp))
                     Text(
                         stringResource(R.string.last_session_title) + ": " + it,
                         style = MaterialTheme.typography.bodySmall,
                         color = Dash.Muted,
                         textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = Dash.Space.sm),
                     )
                 }
             }
-            Spacer(Modifier.height(12.dp))
-        }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(36.dp, Alignment.CenterHorizontally)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dash.Space.xl, Alignment.CenterHorizontally)) {
                 Telltale(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server),
                     // The phone screen mode does not use Android Auto, so a stopped server is no fault there.
                     when { serverRunning -> Lamp.ON; phoneMode -> Lamp.OFF; else -> Lamp.ALERT })
@@ -324,7 +321,7 @@ private fun HomeActions(state: HomeState, onNeedDonation: () -> Unit) {
                     quality = if (i == 0) AppSettings.Quality.SMOOTH else AppSettings.Quality.CLEAR
                     AppSettings.setQuality(context, quality)
                 },
-                modifier = Modifier.padding(bottom = 10.dp),
+                modifier = Modifier.padding(bottom = 8.dp),
             )
             // The only gate: before a new connection, never during one.
             GlowButton(stringResource(R.string.home_connect_xl7), {

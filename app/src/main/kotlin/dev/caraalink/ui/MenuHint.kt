@@ -27,7 +27,7 @@ fun MenuHint(highlight: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
             Modifier.size(40.dp).background(colors.surfaceVariant, CircleShape),
@@ -40,7 +40,7 @@ fun MenuHint(highlight: String, modifier: Modifier = Modifier) {
             highlight,
             modifier = Modifier
                 .background(colors.primaryContainer, RoundedCornerShape(12.dp))
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             color = colors.onPrimaryContainer,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,

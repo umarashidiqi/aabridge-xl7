@@ -50,7 +50,6 @@ import androidx.compose.runtime.setValue
 import dev.caraalink.settings.AppSettings
 import dev.caraalink.ui.theme.Dash
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
@@ -70,17 +69,20 @@ import dev.caraalink.R
 import dev.caraalink.settings.SettingsActivity
 import dev.caraalink.update.UpdateChecker
 
-/** Page with a back arrow and a title; Settings, Help and About share it. */
+/**
+ * Page with a back arrow and a title; Settings, Help and About share it. A page that brings its own
+ * lazy list passes [scroll] false, since a lazy list cannot sit inside a scrolling column.
+ */
 @Composable
-fun SubScreen(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun SubScreen(title: String, onBack: () -> Unit, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     Surface(Modifier.fillMaxSize().dashGlow(Dash.GlowIdle), color = Color.Transparent, contentColor = Dash.Text) {
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
             Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = Dash.Accent) }
-                Spacer(Modifier.width(2.dp))
-                Text(title.uppercase(), color = Dash.Accent, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                Spacer(Modifier.width(4.dp))
+                Text(title.uppercase(), color = Dash.Accent, style = MaterialTheme.typography.labelMedium)
             }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), content = content)
+            Column(Modifier.weight(1f).then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier), content = content)
         }
     }
 }
@@ -170,35 +172,34 @@ private fun StatusCard(onDonate: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(shape)
             .background(Brush.linearGradient(listOf(Dash.GlowAccent, Dash.Tile)))
             .border(1.dp, Dash.Accent.copy(alpha = 0.35f), shape)
-            .padding(18.dp),
+            .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(52.dp).clip(CircleShape).background(Dash.Accent.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.ic_car), contentDescription = null, tint = Dash.Accent, modifier = Modifier.size(28.dp))
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.app_name), color = Dash.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text("v${BuildConfig.VERSION_NAME} · ${stringResource(R.string.car_model)}", color = Dash.Muted, fontSize = 13.sp)
+            Text(stringResource(R.string.app_name), color = Dash.Text, style = MaterialTheme.typography.titleMedium)
+            Text("v${BuildConfig.VERSION_NAME} · ${stringResource(R.string.car_model)}", color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(4.dp))
             // Only donors see a line here; the trial is left unsaid, the Dukung button is enough.
-            if (donor) Text(stringResource(R.string.settings_status_donor), color = Dash.Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            if (donor) Text(stringResource(R.string.settings_status_donor), color = Dash.Accent, style = MaterialTheme.typography.bodyMedium)
         }
         if (!donor && Donation.enabled) {
             Text(
                 stringResource(R.string.settings_support),
-                color = Color(0xFF1A0F02),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.ExtraBold,
+                color = Dash.OnAmber,
+                style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Brush.horizontalGradient(listOf(Dash.Amber, Dash.Orange)))
+                    .background(Dash.Amber)
                     .clickable(onClick = onDonate)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
     }
@@ -209,10 +210,8 @@ private fun GroupLabel(text: Int) {
     Text(
         stringResource(text).uppercase(),
         color = Dash.Muted,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 1.2.sp,
-        modifier = Modifier.padding(start = 28.dp, top = 16.dp, bottom = 2.dp),
+        style = MaterialTheme.typography.labelSmall,
+        modifier = Modifier.padding(start = 28.dp, top = 16.dp, bottom = 4.dp),
     )
 }
 
@@ -221,7 +220,7 @@ private fun GroupLabel(text: Int) {
 private fun DashGroup(content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(shape).background(Dash.Tile).border(1.dp, Dash.TileBorder, shape),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(shape).background(Dash.Tile).border(1.dp, Dash.TileBorder, shape),
         content = content,
     )
 }

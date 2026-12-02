@@ -21,6 +21,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.roundToInt
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,10 +35,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.caraalink.R
 import dev.caraalink.aa.AaLook
 import dev.caraalink.aa.AaReconnectBus
@@ -110,7 +109,7 @@ fun CustomizeScreen(onBack: () -> Unit) {
             ColorSlider(R.string.look_color_green, color.green, 50..150) { update(color.copy(green = it)) }
             ColorSlider(R.string.look_color_blue, color.blue, 50..150) { update(color.copy(blue = it)) }
             if (!color.isNeutral) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 DashLink(stringResource(R.string.look_color_reset)) { update(AaLook.Color()) }
             }
         }
@@ -148,7 +147,7 @@ fun CustomizeScreen(onBack: () -> Unit) {
             PathHint(listOf("Display", "Customise launcher"))
             Spacer(Modifier.height(8.dp))
             PathHint(listOf("Display", "Wallpaper"))
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             GlowButton(stringResource(R.string.look_open_aa), { AndroidAutoServer.openSettings(context) })
         }
         Spacer(Modifier.height(24.dp))
@@ -161,15 +160,15 @@ private fun Section(title: Int, hint: Int, content: @Composable ColumnScope.() -
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(shape)
             .background(Dash.Tile)
             .border(1.dp, Dash.TileBorder, shape)
             .padding(16.dp),
     ) {
-        Text(stringResource(title), color = Dash.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(title), color = Dash.Text, style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(4.dp))
-        Text(stringResource(hint), color = Dash.Muted, fontSize = 13.sp)
+        Text(stringResource(hint), color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(12.dp))
         content()
     }
@@ -179,7 +178,7 @@ private fun Section(title: Int, hint: Int, content: @Composable ColumnScope.() -
 @Composable
 private fun ColorSlider(label: Int, value: Int, range: IntRange, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(label), color = Dash.Text, fontSize = 13.sp, modifier = Modifier.width(84.dp))
+        Text(stringResource(label), color = Dash.Text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(84.dp))
         Slider(
             value = value.toFloat(),
             onValueChange = { v -> v.roundToInt().let { if (it != value) onChange(it) } },
@@ -187,7 +186,7 @@ private fun ColorSlider(label: Int, value: Int, range: IntRange, onChange: (Int)
             colors = SliderDefaults.colors(thumbColor = Dash.Accent, activeTrackColor = Dash.Accent),
             modifier = Modifier.weight(1f),
         )
-        Text(value.toString(), color = Dash.Muted, fontSize = 12.sp, modifier = Modifier.width(36.dp), textAlign = TextAlign.End)
+        Text(value.toString(), color = Dash.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(36.dp), textAlign = TextAlign.End)
     }
 }
 
@@ -196,12 +195,11 @@ private fun ColorSlider(label: Int, value: Int, range: IntRange, onChange: (Int)
 private fun PathHint(steps: List<String>) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         steps.forEachIndexed { i, step ->
-            if (i > 0) Text("→", color = Dash.Muted, fontSize = 16.sp)
+            if (i > 0) Text("→", color = Dash.Muted, style = MaterialTheme.typography.bodyLarge)
             Text(
                 step,
                 color = if (i == steps.lastIndex) Dash.Accent else Dash.Text,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
                     .background(Dash.Accent.copy(alpha = if (i == steps.lastIndex) 0.15f else 0.06f))

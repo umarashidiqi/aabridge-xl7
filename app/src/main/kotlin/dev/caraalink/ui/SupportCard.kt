@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,9 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.caraalink.BuildConfig
 import dev.caraalink.R
 import dev.caraalink.donation.Donation
@@ -62,17 +61,17 @@ fun SupportCard(modifier: Modifier = Modifier, initiallyOpen: Boolean = false) {
     Column(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(shape)
             .background(Dash.Tile)
             .border(1.dp, Dash.TileBorder, shape)
             .clickable { open = !open }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Email, contentDescription = null, tint = Dash.Muted, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.support_title), color = Dash.Muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.support_title), color = Dash.Muted, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Icon(
                 if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                 contentDescription = null,
@@ -82,7 +81,7 @@ fun SupportCard(modifier: Modifier = Modifier, initiallyOpen: Boolean = false) {
         AnimatedVisibility(open) {
           Column {
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.support_hint), color = Dash.Muted, fontSize = 13.sp)
+        Text(stringResource(R.string.support_hint), color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(12.dp))
         ContactRow(Icons.Rounded.Email, stringResource(R.string.support_email), SUPPORT_EMAIL) {
             val code = Donation.deviceCode(context)
@@ -129,8 +128,8 @@ private fun ContactRow(icon: ImageVector, label: String, value: String, onClick:
         }
         Spacer(Modifier.width(12.dp))
         Column {
-            Text(label, color = Dash.Muted, fontSize = 12.sp)
-            Text(value, color = Dash.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(label, color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
+            Text(value, color = Dash.Text, style = MaterialTheme.typography.titleSmall)
         }
     }
 }

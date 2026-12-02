@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,9 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.caraalink.R
 import dev.caraalink.aa.AndroidAutoServer
 import dev.caraalink.settings.SettingsActivity
@@ -105,7 +104,7 @@ private fun Tile(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(shape)
             .background(Dash.Tile)
             .border(1.dp, Dash.TileBorder, shape)
@@ -118,7 +117,7 @@ private fun Tile(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun StepSection(title: Int, steps: Int, actions: (@Composable ColumnScope.() -> Unit)? = null) {
     Tile {
-        Text(stringResource(title), color = Dash.Accent, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+        Text(stringResource(title), color = Dash.Accent, style = MaterialTheme.typography.labelSmall)
         Spacer(Modifier.height(12.dp))
         stringArrayResource(steps).forEachIndexed { i, step ->
             Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.Top) {
@@ -126,10 +125,10 @@ private fun StepSection(title: Int, steps: Int, actions: (@Composable ColumnScop
                     Modifier.size(26.dp).clip(CircleShape).background(Dash.Accent.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("${i + 1}", color = Dash.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("${i + 1}", color = Dash.Accent, style = MaterialTheme.typography.labelMedium)
                 }
                 Spacer(Modifier.width(12.dp))
-                Text(step, color = Dash.Text, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.weight(1f))
+                Text(step, color = Dash.Text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             }
         }
         if (actions != null) {
@@ -145,28 +144,27 @@ private fun Notice(text: Int) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(shape)
             .background(Dash.GlowAmber)
             .border(1.dp, Dash.Amber.copy(alpha = 0.4f), shape)
-            .padding(14.dp),
+            .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(Icons.Rounded.Warning, contentDescription = null, tint = Dash.Amber)
-        Text(stringResource(text), color = Dash.Amber, fontSize = 14.sp)
+        Text(stringResource(text), color = Dash.Amber, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
 @Composable
 private fun FaqItem(question: String, answer: String, open: Boolean, onToggle: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onToggle).padding(vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onToggle).padding(vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 question,
                 color = if (open) Dash.Accent else Dash.Text,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f),
             )
             Icon(
@@ -176,7 +174,7 @@ private fun FaqItem(question: String, answer: String, open: Boolean, onToggle: (
             )
         }
         AnimatedVisibility(open) {
-            Text(answer, color = Dash.Muted, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 8.dp))
+            Text(answer, color = Dash.Muted, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
         }
     }
 }

@@ -92,10 +92,11 @@ fun StatusRing(mode: RingMode, icon: Painter, label: String, modifier: Modifier 
                 drawArc(brush, 0f, sweep, false, topLeft, arcSize, style = Stroke(width, cap = StrokeCap.Round))
             }
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // Kept inside the ring's hole: with a large system font the label wraps instead of crossing the stroke.
+        Column(Modifier.padding(horizontal = 36.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, contentDescription = null, tint = if (mode == RingMode.IDLE) Dash.Muted else Dash.Text, modifier = Modifier.size(44.dp))
             Spacer(Modifier.height(Dash.Space.sm))
-            Text(label.uppercase(), color = labelColor, style = MaterialTheme.typography.labelSmall)
+            Text(label.uppercase(), color = labelColor, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2)
         }
     }
 }
@@ -204,9 +205,9 @@ fun ChoiceRow(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
 
 /** The quiet secondary action under the main one; at least 48 dp tall to hit. */
 @Composable
-fun DashLink(text: String, onClick: () -> Unit) {
+fun DashLink(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        Modifier
+        modifier
             .minimumInteractiveComponentSize()
             .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button, onClick = onClick)

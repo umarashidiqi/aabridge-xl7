@@ -34,10 +34,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import dev.caraalink.R
@@ -102,7 +100,7 @@ fun DonateScreen(onUnlocked: () -> Unit) {
         Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.donate_title), style = MaterialTheme.typography.headlineMedium, color = Dash.Text, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 stringResource(R.string.donate_body, Donation.TRIAL_DAYS),
                 style = MaterialTheme.typography.bodyLarge,
@@ -110,13 +108,12 @@ fun DonateScreen(onUnlocked: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(24.dp))
-            Text(stringResource(R.string.donate_code_label), color = Dash.Muted, fontSize = 13.sp)
-            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.donate_code_label), color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(8.dp))
             Text(
                 code,
                 color = Dash.Accent,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.headlineMedium,
                 fontFamily = FontFamily.Monospace,
                 modifier = Modifier
                     .clip(RoundedCornerShape(14.dp))
@@ -140,7 +137,7 @@ fun DonateScreen(onUnlocked: () -> Unit) {
             DashLink(stringResource(R.string.donate_check)) { scope.launch { check(quiet = false) } }
             status?.let {
                 Spacer(Modifier.height(8.dp))
-                Text(it, color = Dash.Amber, fontSize = 14.sp, textAlign = TextAlign.Center)
+                Text(it, color = Dash.Amber, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -154,7 +151,7 @@ private fun StepText(res: Int) {
     Text(
         stringResource(res),
         color = Dash.Text,
-        fontSize = 15.sp,
+        style = MaterialTheme.typography.bodyLarge,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
     )
 }

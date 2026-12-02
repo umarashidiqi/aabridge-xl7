@@ -64,7 +64,7 @@ fun AboutScreen(onBack: () -> Unit) {
 
 @Composable
 private fun Line(label: String) {
-    Text(label, style = MaterialTheme.typography.bodyLarge, color = Dash.Muted, modifier = Modifier.padding(vertical = 10.dp))
+    Text(label, style = MaterialTheme.typography.bodyLarge, color = Dash.Muted, modifier = Modifier.padding(vertical = 8.dp))
 }
 
 @Composable
@@ -75,6 +75,6 @@ private fun Link(label: String, url: String) {
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.primary,
         textDecoration = TextDecoration.Underline,
-        modifier = Modifier.clickable { runCatching { uriHandler.openUri(url) } }.padding(vertical = 10.dp),
+        modifier = Modifier.clickable { runCatching { uriHandler.openUri(url) } }.padding(vertical = 8.dp),
     )
 }

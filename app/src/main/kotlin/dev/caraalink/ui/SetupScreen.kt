@@ -173,7 +173,7 @@ private fun StepCard(number: Int, current: Int, title: Int, body: Int, action: (
         colors = CardDefaults.cardColors(containerColor = if (active) colors.surfaceContainerHigh else colors.surfaceContainerLow),
         border = if (active) BorderStroke(1.5.dp, colors.primary) else null,
     ) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Box(
                 Modifier.size(32.dp).background(
                     when {
