@@ -1,21 +1,23 @@
 <p align="center">
-  <img src="docs/icon.svg" alt="AA Bridge XL7" width="144" />
+  <img src="docs/icon.svg" alt="AA Bridge CarbitLink" width="144" />
 </p>
 
-<h1 align="center">AA Bridge XL7</h1>
+<h1 align="center">AA Bridge CarbitLink</h1>
 
-**AA Bridge XL7** menampilkan Android Auto di layar head unit bawaan **Suzuki XL7** (CarbitLink /
-EasyConnection), lewat hotspot HP. Tanpa kabel, tanpa adaptor tambahan.
+**AA Bridge CarbitLink** menampilkan Android Auto di layar head unit bawaan mobil yang memakai
+**CarbitLink** (EasyConnection), seperti **Suzuki XL7** dan **Ertiga**, lewat hotspot HP atau kabel USB.
+Tanpa adaptor tambahan.
 
 Aplikasi berjalan di HP Android. Ia menjalankan sesi Android Auto di HP lalu mengirim gambarnya ke
 layar mobil. Sentuhan di layar mobil dikirim balik ke Android Auto.
 
-> Ini fork khusus XL7 dari [AA Bridge](https://github.com/alimorgaan/AA-Bridge). Mode kabel USB,
+> Ini fork untuk head unit CarbitLink dari [AA Bridge](https://github.com/alimorgaan/AA-Bridge). Mode kabel USB,
 > QDLink, Wi-Fi Direct dan alat developer sudah dihapus. Untuk mobil lain, pakai versi aslinya.
 
 ## Mobil dan HP yang sudah dites
 
-- **Mobil:** Suzuki XL7, head unit CarbitLink `HYTY47`, layar 1024×600.
+- **Mobil:** Suzuki XL7, head unit CarbitLink `HYTY47`, layar 1024×600. Suzuki Ertiga dilaporkan
+  berjalan juga.
 - **HP:** Xiaomi Mi 8 dengan LineageOS 22.2 (Android 15) dan Android Auto 18.1.
 
 ## Yang dibutuhkan
@@ -23,7 +25,7 @@ layar mobil. Sentuhan di layar mobil dikirim balik ke Android Auto.
 - HP Android 12 atau lebih baru (Android Auto versi terbaru butuh Android 12+), dengan Android Auto
   terpasang.
 - HP bisa menyalakan hotspot.
-- Bluetooth HP sudah dipasangkan dengan XL7, untuk suara musik, navigasi dan telepon.
+- Bluetooth HP sudah dipasangkan dengan mobil, untuk suara musik, navigasi dan telepon.
 
 ## Unduh
 
@@ -40,22 +42,22 @@ Aplikasi memandu langkah-langkah ini saat pertama dibuka:
    **Version** 10 kali. Di Xiaomi dengan tombol navigasi di layar, Version bisa tertutup; miringkan
    HP atau pakai navigasi gestur.
 3. Nyalakan server Android Auto: ketuk ⋮, lalu **Start head unit server**.
-4. Sambungkan ke XL7 (lihat di bawah).
+4. Sambungkan ke mobil (lihat di bawah).
 
 Saat pertama kali tersambung, Android Auto meminta persetujuan di HP. Buka kunci HP, ketuk
 **Continue**, dan izinkan semuanya, termasuk **akses notifikasi** untuk Android Auto.
 
 ## Pakai kabel USB
 
-Colok kabel data USB dari HP ke port USB XL7, lalu pilih **AA Bridge XL7 → Selalu** saat Android
+Colok kabel data USB dari HP ke port USB head unit, lalu pilih **AA Bridge CarbitLink → Selalu** saat Android
 bertanya. AA Bridge tersambung sendiri tanpa hotspot. Cabut kabel untuk berhenti.
 
 ## Setiap berkendara
 
 1. Nyalakan hotspot HP.
-2. Di layar XL7, sambungkan head unit ke hotspot HP itu (menu Jaringan / Wi-Fi), lalu buka halaman
+2. Di layar mobil, sambungkan head unit ke hotspot HP itu (menu Jaringan / Wi-Fi), lalu buka halaman
    sambungan ponsel (phone-link).
-3. Buka AA Bridge XL7 dan ketuk **Sambungkan ke XL7**.
+3. Buka AA Bridge CarbitLink dan ketuk **Sambungkan ke mobil**.
 
 Android Auto muncul sendiri di layar mobil. Aplikasi boleh ditutup setelah itu; koneksi tetap
 berjalan di notifikasi.
@@ -63,11 +65,12 @@ berjalan di notifikasi.
 ## Tampilan Android Auto
 
 Di **Pengaturan → Tampilan Android Auto**:
-- **Ukuran tampilan**: Kecil sampai Sangat besar, untuk ikon dan teks di layar XL7.
-- **Posisi setir**: Kanan (bawaan, XL7 Indonesia) atau Kiri; dock Android Auto ikut pindah.
+- **Ukuran tampilan**: Kecil sampai Sangat besar, untuk ikon dan teks di layar mobil.
+- **Posisi setir**: Kanan (bawaan, mobil Indonesia seperti XL7 dan Ertiga) atau Kiri; dock Android Auto ikut pindah.
 - **Tema**: Otomatis mengikuti matahari, Ikuti HP, Siang atau Malam.
 - **Warna layar**: Kecerahan, Kontras, Merah/Hijau/Biru untuk panel yang pucat atau terlalu dingin.
-- **Nama di Android Auto**: nama head unit, bawaannya "Suzuki XL7".
+- **Nama mobil**: misalnya "Ertiga" atau "XL7". Tampil di Beranda, widget, dan sebagai nama head unit
+  di Android Auto. Bawaannya "Mobil"; pengguna versi XL7 lama tetap "Suzuki XL7".
 - **Aplikasi dan wallpaper**: diatur di pengaturan Android Auto di HP (Display → Customise launcher /
   Wallpaper). Ada tombol pintas ke sana.
 
@@ -75,7 +78,7 @@ Di **Pengaturan → Tampilan Android Auto**:
 
 Di Beranda, pilih **Android Auto** atau **Layar HP**.
 
-- **Layar HP** menampilkan layar HP apa adanya di XL7, misalnya untuk YouTube.
+- **Layar HP** menampilkan layar HP apa adanya di layar mobil, misalnya untuk YouTube.
 - Saat tersambung, Android meminta izin berbagi layar; ketuk **Mulai**. Kalau aplikasi sedang di
   belakang, izinnya muncul lewat notifikasi.
 - Kendalikan dari HP; sentuhan di layar mobil tidak diteruskan di mode ini. Miringkan HP untuk video
@@ -102,7 +105,7 @@ Kalau keduanya tidak berhasil, pakai mode Layar HP.
 
 ## Donasi
 
-Setelah masa coba 15 hari (dihitung sejak pertama tersambung ke XL7), aplikasi meminta dukungan lewat [Saweria](https://saweria.co/umardev).
+Setelah masa coba 15 hari (dihitung sejak pertama tersambung ke mobil), aplikasi meminta dukungan lewat [Saweria](https://saweria.co/umardev).
 Tulis **kode HP** yang ditampilkan aplikasi di pesan donasi (minimal Rp 5.000); aplikasi terbuka
 sendiri dalam beberapa detik dan berlaku selamanya di HP itu. Sesi di mobil tidak pernah diputus.
 Kode HP juga ada di Pengaturan → Tentang. Cara kerjanya ada di
@@ -117,7 +120,7 @@ Kode HP juga ada di Pengaturan → Tentang. Cara kerjanya ada di
   Android Auto → Paksa berhenti, lalu nyalakan server lagi.
 - **Mobil menulis "tidak bisa saat mengemudi":** buka kunci HP dan selesaikan persetujuan Android
   Auto di HP (lihat Persiapan).
-- **Layar mobil hitam / XL7 tidak ditemukan:** pastikan head unit benar-benar tersambung ke hotspot
+- **Layar mobil hitam / mobil tidak ditemukan:** pastikan head unit benar-benar tersambung ke hotspot
   HP dan halaman phone-link terbuka, lalu ketuk Sambungkan lagi.
 - **Kirim log:** di beranda ada tombol **Kirim log**. File log berisi nomor seri head unit, jadi
   jangan diunggah ke tempat umum.
@@ -179,4 +182,4 @@ Auto berasal dari aasdk, lihat [PROVENANCE.md](app/src/main/assets/aa/PROVENANCE
 GPL-3.0, lihat [LICENSE](LICENSE).
 
 Android Auto adalah merek dagang Google LLC. Proyek ini tidak berafiliasi dengan Google, Suzuki,
-atau pembuat CarbitLink.
+atau pembuat CarbitLink. Nama CarbitLink dipakai hanya untuk menyebut head unit yang didukung.

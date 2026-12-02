@@ -39,7 +39,7 @@ import dev.caraalink.wireless.HotspotStatus
  * car connects back to, and the search that tells the car to do so. A partial wake lock keeps the
  * CPU awake; the screen may go off.
  *
- * The name is historical: this build has no USB link, only the hotspot the Suzuki XL7 joins.
+ * The name is historical: it runs both links, the USB cable and the hotspot the head unit joins.
  */
 class UsbLinkForegroundService : Service() {
 

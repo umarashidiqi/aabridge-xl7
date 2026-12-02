@@ -119,7 +119,7 @@ fun CustomizeScreen(onBack: () -> Unit) {
             val focus = LocalFocusManager.current
             // Saved when the field loses focus or Done is tapped, not per keystroke: each save reconnects.
             val save = {
-                val clean = AaLook.cleanName(name, context.getString(R.string.car_model))
+                val clean = AaLook.cleanName(name, context.getString(R.string.car_default))
                 name = clean
                 if (clean != saved) {
                     saved = clean

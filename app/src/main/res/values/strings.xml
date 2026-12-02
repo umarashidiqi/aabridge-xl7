@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">AA Bridge XL7</string>
-    <string name="car_model" translatable="false">Suzuki XL7</string>
+    <string name="app_name" translatable="false">AA Bridge CarbitLink</string>
+    <string name="car_default">Mobil</string>
 
     <!-- Layar mobil -->
     <string name="car_waiting_title">Nyalakan Android Auto di HP</string>
@@ -20,7 +20,7 @@
     <!-- Notifikasi -->
     <string name="notif_channel" translatable="false">Android Auto</string>
     <string name="notif_needs_tap_title">Android Auto perlu diketuk</string>
-    <string name="notif_needs_tap_text">XL7 sudah tersambung. Ketuk, lalu ⋮ → Start head unit server.</string>
+    <string name="notif_needs_tap_text">Mobil sudah tersambung. Ketuk, lalu ⋮ → Start head unit server.</string>
     <string name="notif_not_responding_title">Android Auto tidak merespons</string>
     <string name="notif_not_responding_text">Ketuk, lalu ⋮ → Stop head unit server, lalu Start head unit server.</string>
     <string name="notif_open_aa">Buka Android Auto</string>
@@ -28,37 +28,37 @@
     <string name="fgs_stop">Putuskan</string>
     <string name="fgs_connected_wireless">Tersambung ke %1$s lewat hotspot</string>
     <string name="fgs_connected_usb">Tersambung ke %1$s lewat kabel USB</string>
-    <string name="usb_open_failed">Kabel USB tidak bisa dibuka. Cabut lalu colok lagi, dan pilih AA Bridge XL7.</string>
-    <string name="fgs_waiting_car">Menunggu XL7 tersambung ke hotspot</string>
+    <string name="usb_open_failed">Kabel USB tidak bisa dibuka. Cabut lalu colok lagi, dan pilih AA Bridge CarbitLink.</string>
+    <string name="fgs_waiting_car">Menunggu mobil tersambung ke hotspot</string>
 
     <!-- Beranda -->
     <string name="home_ready_title">Siap berangkat</string>
-    <string name="home_ready_body">Nyalakan hotspot HP lalu sambungkan XL7, atau colok kabel USB.</string>
+    <string name="home_ready_body">Nyalakan hotspot HP lalu sambungkan head unit mobil, atau colok kabel USB.</string>
     <string name="quality_smooth">Lancar</string>
     <string name="quality_clear">Jernih</string>
-    <string name="tile_connect_label">Sambungkan XL7</string>
+    <string name="tile_connect_label">Sambungkan mobil</string>
     <string name="shortcut_connect_short">Sambungkan</string>
-    <string name="shortcut_connect_long">Sambungkan ke XL7</string>
-    <string name="reminder_server_title">AA Bridge XL7</string>
+    <string name="shortcut_connect_long">Sambungkan ke mobil</string>
+    <string name="reminder_server_title">AA Bridge CarbitLink</string>
     <string name="reminder_server_text">HP baru dinyalakan. Buka AA Bridge lalu Start head unit server sebelum menyambung.</string>
     <string name="reminder_channel">Pengingat</string>
     <string name="tile_usb">Kabel USB</string>
-    <string name="home_connect_xl7">Sambungkan ke XL7</string>
+    <string name="home_connect_car">Sambungkan ke mobil</string>
     <string name="home_hotspot_settings">Pengaturan hotspot</string>
-    <string name="home_not_found_title">XL7 tidak ditemukan</string>
-    <string name="home_not_found_body">Pastikan hotspot HP menyala, XL7 sudah tersambung ke hotspot itu, dan halaman sambungan ponsel (phone-link) terbuka di layar mobil.</string>
+    <string name="home_not_found_title">Mobil tidak ditemukan</string>
+    <string name="home_not_found_body">Pastikan hotspot HP menyala, head unit mobil sudah tersambung ke hotspot itu, dan halaman sambungan ponsel (phone-link) terbuka di layar mobil.</string>
     <string name="home_disconnect">Putuskan</string>
     <string name="home_send_logs">Kirim log</string>
     <string name="home_needs_tap_title">Nyalakan Android Auto</string>
     <string name="home_needs_tap_body">Server Android Auto mati. Satu ketukan untuk menyalakannya.</string>
     <string name="home_connected_body">Android Auto tampil di layar mobil.</string>
-    <string name="home_hotspot_waiting_title">Menunggu XL7</string>
+    <string name="home_hotspot_waiting_title">Menunggu mobil</string>
     <string name="home_hotspot_waiting_body">Di layar mobil, buka halaman sambungan ponsel dan sambungkan ke hotspot HP ini. Biarkan halaman itu terbuka.</string>
     <string name="home_hotspot_waiting_hint">Android Auto muncul sendiri di layar mobil begitu tersambung. Biarkan HP tidak terkunci saat pertama kali.</string>
     <string name="home_hotspot_address">Alamat HP ini di hotspot: %1$s</string>
-    <string name="home_hotspot_searching">Mencari XL7 di hotspot…</string>
-    <string name="home_hotspot_greeted">XL7 ditemukan, memintanya menyambung…</string>
-    <string name="home_hotspot_not_found">XL7 ada di hotspot tapi belum menjawab. Pastikan halaman sambungan ponsel terbuka, lalu coba lagi.</string>
+    <string name="home_hotspot_searching">Mencari mobil di hotspot…</string>
+    <string name="home_hotspot_greeted">Mobil ditemukan, memintanya menyambung…</string>
+    <string name="home_hotspot_not_found">Mobil ada di hotspot tapi belum menjawab. Pastikan halaman sambungan ponsel terbuka, lalu coba lagi.</string>
     <string name="open_aa">Buka Android Auto</string>
     <string name="ring_ready">Siap</string>
     <string name="ring_connecting">Menyambung</string>
@@ -69,8 +69,8 @@
     <string name="tile_hotspot">Hotspot</string>
     <string name="tile_car">Mobil</string>
     <!-- Donasi -->
-    <string name="donate_title">Dukung AA Bridge XL7</string>
-    <string name="donate_body">Masa coba gratis %1$d hari sudah selesai. Terima kasih sudah memakai AA Bridge XL7! Aplikasi ini dibuat dan dirawat sendiri. Untuk lanjut memakainya, dukung dengan donasi lewat Saweria. Cukup sekali, berlaku selamanya di HP ini.</string>
+    <string name="donate_title">Dukung AA Bridge CarbitLink</string>
+    <string name="donate_body">Masa coba gratis %1$d hari sudah selesai. Terima kasih sudah memakai AA Bridge CarbitLink! Aplikasi ini dibuat dan dirawat sendiri. Untuk lanjut memakainya, dukung dengan donasi lewat Saweria. Cukup sekali, berlaku selamanya di HP ini.</string>
     <string name="donate_code_label">Kode HP ini</string>
     <string name="donate_copy">Salin kode</string>
     <string name="donate_code_copied">Kode HP disalin</string>
@@ -92,14 +92,14 @@
     <string name="update_no_apk">Rilis ini tidak punya file APK, jadi halaman unduhannya yang dibuka.</string>
     <string name="update_download">Unduh</string>
     <string name="update_later">Nanti</string>
-    <string name="update_downloading">Mengunduh pembaruan AA Bridge XL7</string>
+    <string name="update_downloading">Mengunduh pembaruan AA Bridge CarbitLink</string>
     <string name="update_download_failed">Unduhan pembaruan gagal</string>
     <string name="update_download_damaged">File pembaruan rusak saat diunduh, coba lagi</string>
     <string name="update_check_failed">Gagal mengecek pembaruan: %1$s</string>
     <string name="update_up_to_date">Sudah versi terbaru (v%1$s)</string>
     <string name="update_channel">Pembaruan aplikasi</string>
     <string name="update_tap">Ketuk untuk mengunduh dan memasang</string>
-    <string name="update_other_signer">Aplikasi yang terpasang dibuat dengan kunci lain (misalnya build dari komputer), jadi Android menolak memasang pembaruan di atasnya.\n\nHapus dulu AA Bridge XL7, lalu pasang APK dari halaman rilis. Setelah itu jalankan Persiapan sekali lagi; pembaruan berikutnya bisa langsung dari aplikasi.</string>
+    <string name="update_other_signer">Aplikasi yang terpasang dibuat dengan kunci lain (misalnya build dari komputer), jadi Android menolak memasang pembaruan di atasnya.\n\nHapus dulu AA Bridge CarbitLink, lalu pasang APK dari halaman rilis. Setelah itu jalankan Persiapan sekali lagi; pembaruan berikutnya bisa langsung dari aplikasi.</string>
     <string name="update_other_signer_short">Pembaruan tidak bisa dipasang di atas versi ini. Hapus aplikasi dulu, lalu pasang dari link unduhan resmi.</string>
     <string name="update_open_release">Buka halaman rilis</string>
 
@@ -108,7 +108,7 @@
     <string name="look_row_hint">Ukuran, setir, tema, warna, nama, aplikasi dan wallpaper</string>
     <string name="look_reconnecting">Menyambung ulang Android Auto…</string>
     <string name="look_size">Ukuran tampilan</string>
-    <string name="look_size_hint">Besar ikon dan teks Android Auto di layar XL7. Android Auto tersambung ulang sebentar.</string>
+    <string name="look_size_hint">Besar ikon dan teks Android Auto di layar mobil. Android Auto tersambung ulang sebentar.</string>
     <string name="look_size_small">Kecil</string>
     <string name="look_size_normal">Sedang</string>
     <string name="look_size_large">Besar</string>
@@ -120,28 +120,28 @@
     <string name="look_theme_day">Siang</string>
     <string name="look_theme_night">Malam</string>
     <string name="look_driver">Posisi setir</string>
-    <string name="look_driver_hint">Dock dan tombol Android Auto pindah ke sisi pengemudi. XL7 Indonesia setir kanan.</string>
+    <string name="look_driver_hint">Dock dan tombol Android Auto pindah ke sisi pengemudi. Mobil Indonesia umumnya setir kanan, seperti XL7 dan Ertiga.</string>
     <string name="look_driver_left">Kiri</string>
     <string name="look_driver_right">Kanan</string>
     <string name="look_color">Warna layar</string>
-    <string name="look_color_hint">Koreksi panel XL7 yang pucat atau warnanya terlalu dingin/hangat. Langsung terlihat di mobil saat digeser. Tidak berlaku di mode Layar HP.</string>
+    <string name="look_color_hint">Koreksi layar head unit yang pucat atau warnanya terlalu dingin/hangat. Langsung terlihat di mobil saat digeser. Tidak berlaku di mode Layar HP.</string>
     <string name="look_color_brightness">Kecerahan</string>
     <string name="look_color_contrast">Kontras</string>
     <string name="look_color_red">Merah</string>
     <string name="look_color_green">Hijau</string>
     <string name="look_color_blue">Biru</string>
     <string name="look_color_reset">Kembalikan ke awal</string>
-    <string name="look_name">Nama di Android Auto</string>
-    <string name="look_name_hint">Nama head unit yang ditampilkan Android Auto. Berlaku saat tersambung ulang.</string>
+    <string name="look_name">Nama mobil</string>
+    <string name="look_name_hint">Tampil di Beranda, widget, dan sebagai nama head unit di Android Auto, mis. Ertiga atau XL7. Android Auto memakainya saat tersambung ulang.</string>
     <string name="look_apps">Aplikasi dan wallpaper</string>
-    <string name="look_apps_hint">Diatur di pengaturan Android Auto di HP, lalu tampil di XL7 saat tersambung berikutnya. Pilih urutan aplikasi dan sembunyikan yang tidak dipakai di Customise launcher.</string>
+    <string name="look_apps_hint">Diatur di pengaturan Android Auto di HP, lalu tampil di mobil saat tersambung berikutnya. Pilih urutan aplikasi dan sembunyikan yang tidak dipakai di Customise launcher.</string>
     <string name="look_open_aa">Buka pengaturan Android Auto</string>
     <string name="mode_aa">Android Auto</string>
     <string name="mode_phone">Layar HP</string>
     <string name="phone_screen_on_body">Layar HP tampil di mobil. Miringkan HP untuk video layar penuh.</string>
     <string name="phone_screen_waiting_body">Ketuk Mulai di HP untuk menampilkan layar HP di mobil.</string>
     <string name="phone_screen_ask">Tampilkan layar HP</string>
-    <string name="notif_phone_consent_title">Tampilkan layar HP di XL7</string>
+    <string name="notif_phone_consent_title">Tampilkan layar HP di mobil</string>
     <string name="notif_phone_consent_text">Ketuk, lalu Mulai, untuk berbagi layar HP ke mobil.</string>
     <string name="phone_screen_moving">Mobil berjalan: pindah ke Android Auto. Pengaman ini bisa dimatikan di Pengaturan → Lanjutan.</string>
     <string name="restarted_after_crash">Dibuka ulang setelah crash: %1$s</string>
@@ -168,21 +168,21 @@
     <string name="lang_in">Indonesia</string>
     <string name="lang_en">English</string>
     <string name="settings_autoconnect">Sambungkan otomatis</string>
-    <string name="settings_autoconnect_hint">Mulai sendiri saat Bluetooth XL7 tersambung</string>
+    <string name="settings_autoconnect_hint">Mulai sendiri saat Bluetooth mobil tersambung</string>
     <string name="settings_autoconnect_on">Sambungkan otomatis: %1$s</string>
     <string name="autoconnect_need_13">Butuh Android 13 atau lebih baru.</string>
-    <string name="autoconnect_pick">Pilih XL7 (atau Bluetooth mobil) untuk disambungkan otomatis.</string>
+    <string name="autoconnect_pick">Pilih Bluetooth mobil untuk disambungkan otomatis.</string>
     <string name="autoconnect_set">Auto-connect aktif untuk %1$s. Saat Bluetooth itu tersambung, AA Bridge mulai sendiri.</string>
     <string name="autoconnect_off">Auto-connect dimatikan.</string>
     <string name="autoconnect_failed">Tidak bisa menyiapkan auto-connect: %1$s</string>
     <string name="settings_share">Bagikan aplikasi</string>
-    <string name="settings_share_hint">Kirim link ke sesama pemilik XL7</string>
-    <string name="share_text">AA Bridge XL7 — Android Auto dan YouTube di head unit Suzuki XL7. Unduh: https://s.id/bridge-xl7</string>
+    <string name="settings_share_hint">Kirim link ke sesama pemilik mobil dengan head unit CarbitLink</string>
+    <string name="share_text">AA Bridge CarbitLink — Android Auto dan YouTube di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya). Unduh: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">Yang baru di versi ini</string>
     <string name="whats_new">• Pilihan kualitas Lancar/Jernih di Beranda
 • Tombol cepat "Sambungkan" di Quick Settings dan pintasan ikon
 • Pengingat menyalakan server setelah HP restart
-• Sambungkan otomatis saat Bluetooth XL7 tersambung (Android 13+)
+• Sambungkan otomatis saat Bluetooth mobil tersambung (Android 13+)
 • Bahasa Inggris dan tombol Bagikan</string>
     <string name="whats_new_ok">Oke</string>
     <string name="settings_about_hint">Versi, kode HP, lisensi</string>
@@ -191,7 +191,7 @@
     <!-- Uji tombol setir -->
     <string name="steering_test_title">Uji tombol setir</string>
     <string name="steering_test_summary">Cek apakah tombol next/prev di setir sampai ke HP lewat Bluetooth</string>
-    <string name="steering_test_body">Pastikan HP tersambung Bluetooth ke XL7. Selama layar ini terbuka, tekan tombol next, prev dan play/pause di setir. Setiap tombol yang sampai ke HP muncul di bawah. Coba juga dengan sumber audio XL7 di Bluetooth Audio.</string>
+    <string name="steering_test_body">Pastikan HP tersambung Bluetooth ke mobil. Selama layar ini terbuka, tekan tombol next, prev dan play/pause di setir. Setiap tombol yang sampai ke HP muncul di bawah. Coba juga dengan sumber audio head unit di Bluetooth Audio.</string>
     <string name="steering_test_waiting">Menunggu tombol…</string>
 
     <!-- Support -->
@@ -200,14 +200,14 @@
     <string name="support_email">Email</string>
     <string name="support_discord">Discord</string>
     <string name="support_copied">%1$s disalin</string>
-    <string name="support_email_subject">AA Bridge XL7 · %1$s</string>
+    <string name="support_email_subject">AA Bridge CarbitLink · %1$s</string>
     <string name="support_email_body">Halo,\n\n(tulis pertanyaan atau masalahnya di sini)\n\n---\nVersi: %1$s\nKode HP: %2$s\nHP: %3$s, Android %4$s</string>
 
     <!-- Panduan -->
-    <string name="guide_connect">Cara menyambung ke XL7</string>
+    <string name="guide_connect">Cara menyambung ke mobil</string>
     <string name="guide_connect_hint">Persiapan sekali, lalu langkah setiap berkendara</string>
     <string name="guide_fermata">YouTube dengan Fermata</string>
-    <string name="guide_fermata_hint">Tonton YouTube di layar XL7 lewat Android Auto</string>
+    <string name="guide_fermata_hint">Tonton YouTube di layar mobil lewat Android Auto</string>
     <string name="guide_faq">FAQ dan solusi masalah</string>
     <string name="guide_faq_hint">Layar hitam, Android Auto macet, suara, donasi</string>
     <string name="guide_once">Persiapan (sekali saja)</string>
@@ -215,13 +215,13 @@
     <string name="guide_phone_mode">Mode Layar HP</string>
     <string name="guide_fermata_install">Pasang Fermata</string>
     <string name="guide_fermata_allow">Izinkan Fermata Auto di Android Auto</string>
-    <string name="guide_fermata_play">Tonton di XL7</string>
+    <string name="guide_fermata_play">Tonton di mobil</string>
     <string name="guide_fermata_safety">Video hanya untuk penumpang atau saat parkir. Jangan menonton sambil menyetir.</string>
     <string name="guide_open_fermata">Buka halaman unduhan Fermata</string>
     <string name="guide_open_aa">Buka pengaturan Android Auto</string>
     <string name="guide_open_advanced">Buka Pengaturan Lanjutan</string>
     <string name="guide_ask_help">Minta bantuan (kirim log)</string>
-    <string name="made_by">Untuk Suzuki XL7</string>
+    <string name="made_by">Untuk head unit CarbitLink</string>
     <string name="about_credit">Berdasarkan AA Bridge oleh Ali Morgan dan CarAALink oleh JObersi10</string>
     <string name="about_license">Gratis dan open source, GPL-3.0</string>
 
@@ -236,8 +236,8 @@
     <string name="setup_dev_done">Sudah</string>
     <string name="setup_server_title">Nyalakan server Android Auto</string>
     <string name="setup_server_body">Ketuk ⋮, lalu Start head unit server.</string>
-    <string name="setup_car_title">Sambungkan ke XL7</string>
-    <string name="setup_car_body">Dengan kabel: colok kabel data USB ke XL7 dan pilih AA Bridge XL7. Tanpa kabel: nyalakan hotspot HP, sambungkan XL7 ke hotspot itu dari menu Jaringan di head unit, buka halaman sambungan ponsel, lalu ketuk tombol di bawah.</string>
+    <string name="setup_car_title">Sambungkan ke mobil</string>
+    <string name="setup_car_body">Dengan kabel: colok kabel data USB ke mobil dan pilih AA Bridge CarbitLink. Tanpa kabel: nyalakan hotspot HP, sambungkan head unit ke hotspot itu dari menu Jaringan di head unit, buka halaman sambungan ponsel, lalu ketuk tombol di bawah.</string>
     <string name="guide_usb">Pakai kabel USB</string>
     <string name="settings_logs">Log &amp; sesi terakhir</string>
     <string name="settings_logs_hint">Lihat, bagikan atau hapus log koneksi</string>
@@ -257,9 +257,9 @@
     <string name="last_session_title">Sesi terakhir</string>
     <string name="last_session_line">%1$s · %2$d mnt · %3$d fps · %4$d kali sambung ulang</string>
     <string name="last_session_drops">Frame terlewat: %1$d decoder, %2$d mirror</string>
-    <string name="widget_description">Status dan tombol sambung XL7</string>
+    <string name="widget_description">Status dan tombol sambung mobil</string>
     <string name="widget_ready">Siap menyambung</string>
-    <string name="widget_waiting">Menunggu XL7…</string>
+    <string name="widget_waiting">Menunggu mobil…</string>
     <string name="widget_connected">Tersambung lewat hotspot</string>
     <string name="widget_connected_usb">Tersambung lewat kabel USB</string>
     <string name="lamp_on">menyala</string>
@@ -274,7 +274,7 @@
     <string name="home_step_of">Langkah %1$d dari 3 · %2$s</string>
     <string name="home_step_server_off">server mati</string>
     <string name="home_step_hotspot">nyalakan hotspot</string>
-    <string name="home_step_waiting">menunggu XL7</string>
+    <string name="home_step_waiting">menunggu mobil</string>
     <string name="home_connected_on">Android Auto tampil di %1$s</string>
     <string name="home_phone_on">Layar HP tampil di %1$s</string>
     <string name="hero_tap">KETUK</string>
@@ -287,7 +287,7 @@
     <string name="step_online">Online</string>
     <string name="step_not_needed">Tidak perlu</string>
     <string name="home_quality">Kualitas</string>
-    <string name="home_usb_short">Atau colok kabel data USB ke XL7, tersambung sendiri tanpa tombol</string>
+    <string name="home_usb_short">Atau colok kabel data USB ke mobil, tersambung sendiri tanpa tombol</string>
     <string name="widget_pill_ready">● Siap</string>
     <string name="widget_pill_connecting">● Menyambung</string>
     <string name="widget_pill_live">● Live</string>

@@ -86,7 +86,7 @@ object AppSettings {
     fun aaTheme(context: Context): AaLook.Theme = AaLook.theme(prefs(context).getString("aa_theme", null))
     fun setAaTheme(context: Context, theme: AaLook.Theme) = prefs(context).edit().putString("aa_theme", theme.key).apply()
 
-    /** The Suzuki XL7 sold in Indonesia is right-hand drive, so right is the default. */
+    /** Indonesian cars (the XL7 and Ertiga among them) are right-hand drive, so right is the default. */
     fun aaDriverRight(context: Context): Boolean = prefs(context).getString("aa_driver_side", "right") != "left"
     fun setAaDriverRight(context: Context, right: Boolean) =
         prefs(context).edit().putString("aa_driver_side", if (right) "right" else "left").apply()
@@ -103,8 +103,27 @@ object AppSettings {
         .apply()
 
     /** The name Android Auto shows for this head unit. */
+    /**
+     * The driver's name for their car (e.g. "Ertiga"): Home, the widget, and the head-unit name Android
+     * Auto shows all use it. One setting, [aaDisplayName]; "Mobil"/"Car" until it is set.
+     */
+    fun carName(context: Context): String = aaDisplayName(context)
+
+    /**
+     * The name to save on upgrade for someone who used the XL7-only build and never chose one: the old
+     * default, so the head-unit name Android Auto knows does not change under them. Null otherwise.
+     */
+    fun legacyCarName(hasSavedName: Boolean, connectedBefore: Boolean): String? =
+        if (!hasSavedName && connectedBefore) "Suzuki XL7" else null
+
+    /** Keeps an XL7-era install on its old head-unit name; runs once per start, cheap. */
+    fun migrateCarName(context: Context) {
+        val p = prefs(context)
+        legacyCarName(p.contains("aa_display_name"), carConnectedOnce(context))?.let { setAaDisplayName(context, it) }
+    }
+
     fun aaDisplayName(context: Context): String =
-        AaLook.cleanName(prefs(context).getString("aa_display_name", null), context.getString(dev.caraalink.R.string.car_model))
+        AaLook.cleanName(prefs(context).getString("aa_display_name", null), context.getString(dev.caraalink.R.string.car_default))
     fun setAaDisplayName(context: Context, name: String) = prefs(context).edit().putString("aa_display_name", name).apply()
 
     /** Inert: the AA audio channel negotiates 48 kHz stereo AAC itself; kept for old bug reports. */

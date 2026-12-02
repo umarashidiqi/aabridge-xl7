@@ -56,7 +56,7 @@ class CompanionSetupActivity : ComponentActivity() {
 
     @SuppressLint("MissingPermission")
     private fun onAssociated(info: AssociationInfo) {
-        val name = info.displayName?.toString() ?: getString(R.string.car_model)
+        val name = info.displayName?.toString() ?: dev.caraalink.settings.AppSettings.carName(this)
         AppSettings.setAutoConnect(this, true)
         AppSettings.setAutoConnectName(this, name)
         // Ask the system to call CompanionConnectService when this car is near.

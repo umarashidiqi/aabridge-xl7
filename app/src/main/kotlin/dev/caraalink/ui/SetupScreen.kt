@@ -149,7 +149,7 @@ fun SetupScreen(onDone: () -> Unit) {
                 }
                 StepCard(4, step, R.string.setup_car_title, R.string.setup_car_body) {
                     // Home shows the hotspot search and its progress; setup has nothing more to ask.
-                    GlowButton(stringResource(R.string.home_connect_xl7), {
+                    GlowButton(stringResource(R.string.home_connect_car), {
                         startHotspot(context)
                         AppSettings.setSetupComplete(context, true)
                         onDone()

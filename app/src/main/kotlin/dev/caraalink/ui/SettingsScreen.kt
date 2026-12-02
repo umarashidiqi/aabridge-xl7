@@ -192,7 +192,7 @@ private fun StatusCard(onDonate: () -> Unit) {
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.app_name), color = Dash.Text, style = MaterialTheme.typography.titleMedium)
-            Text("v${BuildConfig.VERSION_NAME} · ${stringResource(R.string.car_model)}", color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
+            Text("v${BuildConfig.VERSION_NAME} · ${AppSettings.carName(LocalContext.current)}", color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(4.dp))
             // Only donors see a line here; the trial is left unsaid, the Dukung button is enough.
             if (donor) Text(stringResource(R.string.settings_status_donor), color = Dash.Accent, style = MaterialTheme.typography.bodyMedium)

@@ -53,6 +53,8 @@ object Donation {
     internal fun codeFor(androidId: String): String {
         val hash = MessageDigest.getInstance("SHA-256").digest("aabridge-xl7:$androidId".toByteArray())
         val hex = hash.take(4).joinToString("") { "%02X".format(it) }
+        // "XL7-" and the "aabridge-xl7:" salts date from the XL7-only build. The Worker signs over this
+        // exact code, so renaming them would lock every donor out again; they stay as they are.
         return "XL7-${hex.substring(0, 4)}-${hex.substring(4, 8)}"
     }
 

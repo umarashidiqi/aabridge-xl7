@@ -6,7 +6,7 @@
 
 ---
 
-**Project:** AA Bridge XL7
+**Project:** AA Bridge CarbitLink (formerly AA Bridge XL7)
 **Generated:** 2026-12-02 13:46:58
 **Category:** Smart Home/IoT Dashboard
 **Design Dials:** Variance 3/10 (Centered / Minimal) | Motion 3/10 (Subtle) | Density 7/10 (Standard)

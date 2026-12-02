@@ -242,7 +242,7 @@ private fun HomeHeader(state: HomeState, onOpenSettings: () -> Unit) {
                 StatusPill(stringResource(pill), pillColor)
             }
             Text(
-                "${stringResource(R.string.car_model)} · v${dev.caraalink.BuildConfig.VERSION_NAME}",
+                "${AppSettings.carName(LocalContext.current)} · v${dev.caraalink.BuildConfig.VERSION_NAME}",
                 color = Dash.Muted,
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -255,7 +255,7 @@ private fun HomeHeader(state: HomeState, onOpenSettings: () -> Unit) {
 @Composable
 private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: ConnectionSnapshot, phoneMode: Boolean) {
     val context = LocalContext.current
-    val carName = stringResource(R.string.car_model)
+    val carName = AppSettings.carName(context)
     // The dial takes what the words and controls leave, up to 264 dp: on a short screen (or with a large
     // system font) it shrinks instead of pushing the title and the now-playing pill out of sight.
     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
@@ -436,7 +436,7 @@ private fun HomeControls(
             AndroidAutoServer.openSettings(context)
         }
         // The only gate: before a new connection, never during one.
-        HomeState.READY, HomeState.NOT_FOUND -> GradientButton(stringResource(R.string.home_connect_xl7), Tone.Live, Dash.OnAccent) {
+        HomeState.READY, HomeState.NOT_FOUND -> GradientButton(stringResource(R.string.home_connect_car), Tone.Live, Dash.OnAccent) {
             if (Donation.mustDonate(context, carConnected = false)) onNeedDonation() else startHotspot(context)
         }
         HomeState.WAITING_HOTSPOT, HomeState.CONNECTED -> GlassButton(stringResource(R.string.home_disconnect), Dash.Orange, painterResource(R.drawable.ic_link_off)) {

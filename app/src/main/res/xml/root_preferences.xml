@@ -19,7 +19,7 @@
         <SwitchPreferenceCompat
             android:key="video_downscale_720p"
             android:title="Maksimal 720p"
-            android:summary="Android Auto tidak pernah dikirim lebih dari 1280×720. Layar XL7 (1024×600) sudah otomatis 720p."
+            android:summary="Android Auto tidak pernah dikirim lebih dari 1280×720. Layar head unit seperti XL7 (1024×600) sudah otomatis 720p."
             android:defaultValue="true" />
         <SwitchPreferenceCompat
             android:key="video_light_stream"
@@ -42,7 +42,7 @@
         <SwitchPreferenceCompat
             android:key="aa_auto_crop"
             android:title="Potong otomatis ke bentuk layar"
-            android:summary="Android Auto menggambar pas dengan rasio layar XL7, tanpa bingkai hitam."
+            android:summary="Android Auto menggambar pas dengan rasio layar mobil, tanpa bingkai hitam."
             android:defaultValue="true" />
         <SwitchPreferenceCompat
             android:key="aa_dev_head_unit"

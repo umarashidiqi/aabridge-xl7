@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.sp
 import dev.caraalink.R
 
 /**
- * Colours from docs/design-system/aa-bridge-xl7 (UI UX Pro Max, "Smart Home/IoT Dashboard": status green),
+ * Colours from docs/design-system/aa-bridge (UI UX Pro Max, "Smart Home/IoT Dashboard": status green),
  * on a near-black page as in the Home mockups. Always dark: green when things are fine, amber when something needs the driver.
  * Danger and the control border are lightened from the generated palette to reach 4.5:1 and 3:1 on cards.
  */
