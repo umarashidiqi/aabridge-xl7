@@ -181,11 +181,14 @@ fun HomeScreen(
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     // Holiday decorations sit behind everything and never change the status colours.
     val festive = rememberFestiveDay()
-    Box(Modifier.fillMaxSize().dashGlow(tone.glow).festiveGlow(festive)) {
+    // On an ordinary day, the sky of the hour instead: a lighter touch than a holiday.
+    val sky = rememberSky(festive)
+    Box(Modifier.fillMaxSize().dashGlow(tone.glow).festiveGlow(festive).skyGlow(sky)) {
     FestiveDecoration(festive, Modifier.matchParentSize())
+    SkyAmbience(sky, Modifier.matchParentSize())
     Column(Modifier.fillMaxSize().systemBarsPadding()) {
         if (festive != null) Spacer(Modifier.height(FestiveBand))
-        HomeHeader(state, festive, onOpenSettings)
+        HomeHeader(state, festive, sky, onOpenSettings)
         val statusPane: @Composable ColumnScope.() -> Unit = {
             HomeStatus(state, tone, connection, phoneMode, festive)
         }
@@ -231,7 +234,7 @@ fun HomeScreen(
 
 /** "AA Bridge • Offline", the car and version, the holiday greeting, and the settings button. */
 @Composable
-private fun HomeHeader(state: HomeState, festive: FestiveDay?, onOpenSettings: () -> Unit) {
+private fun HomeHeader(state: HomeState, festive: FestiveDay?, sky: dev.caraalink.ui.theme.DayPart?, onOpenSettings: () -> Unit) {
     val (pill, pillColor) = when (state) {
         HomeState.NEEDS_TAP, HomeState.NOT_FOUND -> R.string.home_pill_offline to Dash.Orange
         HomeState.READY -> R.string.home_pill_ready to Dash.Muted
@@ -254,6 +257,7 @@ private fun HomeHeader(state: HomeState, festive: FestiveDay?, onOpenSettings: (
                 style = MaterialTheme.typography.bodySmall,
             )
             FestiveGreeting(festive)
+            DailyGreetingLine(sky)
         }
         RoundIconButton(rememberVectorPainter(Icons.Rounded.Settings), stringResource(R.string.settings), onOpenSettings)
     }

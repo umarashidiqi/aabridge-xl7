@@ -354,8 +354,17 @@
     <string name="fest_independence">Happy Independence Day, Indonesia — %1$d years</string>
     <string name="fest_independence_tribute">Merdeka! Honour to the nation\'s heroes.</string>
     <string name="fest_close">Close greeting</string>
-    <string name="settings_festive">Holiday theme</string>
-    <string name="settings_festive_on">On: decorations and greetings on Home and the widget on holidays</string>
+    <string name="settings_festive">Holiday theme &amp; greetings</string>
+    <string name="settings_festive_on">On: a greeting and the sky every day, decorations and greetings on holidays</string>
     <string name="settings_festive_off">Off: Home always looks plain</string>
     <string name="back">Back</string>
+    <!-- Ordinary-day greeting (ui/theme/DailyGreeting.kt) -->
+    <string name="greet_morning">Good morning</string>
+    <string name="greet_noon">Good afternoon</string>
+    <string name="greet_evening">Good evening</string>
+    <string name="greet_night">Good night</string>
+    <string name="greet_monday">Have a great Monday!</string>
+    <string name="greet_friday">Weekend is here, drive safe</string>
+    <string name="greet_weekend">Enjoy the weekend</string>
+    <string name="greet_sunday_evening">Rest well for tomorrow</string>
 </resources>

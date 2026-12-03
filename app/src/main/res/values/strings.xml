@@ -358,8 +358,17 @@
     <string name="fest_independence">Dirgahayu Republik Indonesia ke-%1$d</string>
     <string name="fest_independence_tribute">Merdeka! Hormat untuk para pahlawan bangsa.</string>
     <string name="fest_close">Tutup ucapan</string>
-    <string name="settings_festive">Tema hari raya</string>
-    <string name="settings_festive_on">Nyala: hiasan dan ucapan di Beranda dan widget saat hari raya</string>
+    <string name="settings_festive">Tema hari raya &amp; sapaan</string>
+    <string name="settings_festive_on">Nyala: sapaan dan suasana langit setiap hari, hiasan dan ucapan saat hari raya</string>
     <string name="settings_festive_off">Mati: Beranda selalu tampil biasa</string>
     <string name="back">Kembali</string>
+    <!-- Ordinary-day greeting (ui/theme/DailyGreeting.kt) -->
+    <string name="greet_morning">Selamat pagi</string>
+    <string name="greet_noon">Selamat siang</string>
+    <string name="greet_evening">Selamat sore</string>
+    <string name="greet_night">Selamat malam</string>
+    <string name="greet_monday">Semangat Senin!</string>
+    <string name="greet_friday">Selamat akhir pekan, hati-hati di jalan</string>
+    <string name="greet_weekend">Selamat berakhir pekan</string>
+    <string name="greet_sunday_evening">Istirahat cukup untuk besok</string>
 </resources>

@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.sp
 import dev.caraalink.R
 import dev.caraalink.settings.AppSettings
 import dev.caraalink.ui.theme.Dash
+import dev.caraalink.ui.theme.DailyGreeting
+import dev.caraalink.ui.theme.DayPart
 import dev.caraalink.ui.theme.Motif
 import dev.caraalink.ui.theme.Occasion
 import dev.caraalink.ui.theme.Occasions
@@ -79,14 +81,7 @@ val FestiveBand = 30.dp
 @Composable
 fun rememberFestiveDay(): FestiveDay? {
     val context = LocalContext.current
-    var now by remember { mutableStateOf(LocalDateTime.now()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            // Every second only on New Year's Eve, for the countdown; otherwise enough to catch midnight.
-            delay(if (now.monthValue == 12 && now.dayOfMonth == 31) 1_000 else 30_000)
-            now = LocalDateTime.now()
-        }
-    }
+    val now = rememberNow()
     if (!AppSettings.festiveTheme(context)) return null
     val date = now.toLocalDate()
     val preview = AppSettings.festivePreview(context)
@@ -96,6 +91,131 @@ fun rememberFestiveDay(): FestiveDay? {
     }
     val occasion = Occasions.on(date) ?: return null
     return FestiveDay(occasion, date, Occasions.instanceKey(date) ?: occasion.name, now)
+}
+
+/** The time, refreshed every 30 s (every second on New Year's Eve, for the countdown). */
+@Composable
+fun rememberNow(): LocalDateTime {
+    var now by remember { mutableStateOf(LocalDateTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(if (now.monthValue == 12 && now.dayOfMonth == 31) 1_000 else 30_000)
+            now = LocalDateTime.now()
+        }
+    }
+    return now
+}
+
+/** The sky Home shows on an ordinary day, or null on a holiday (it has its own look) or with the theme off. */
+@Composable
+fun rememberSky(festive: FestiveDay?): DayPart? {
+    val context = LocalContext.current
+    val now = rememberNow()
+    if (festive != null || !AppSettings.festiveTheme(context)) return null
+    val preview = AppSettings.festivePreview(context)
+    if (preview.startsWith("SKY_")) return DayPart.entries.firstOrNull { "SKY_${it.name}" == preview }
+    if (preview != "auto") return null
+    return DailyGreeting.part(now.toLocalTime())
+}
+
+/** "Good evening · Enjoy the weekend": the ordinary-day line under the car name, quieter than a holiday's gold. */
+@Composable
+fun DailyGreetingLine(sky: DayPart?) {
+    if (sky == null) return
+    val message = DailyGreeting.message(rememberNow())
+    Text(
+        "${sky.emoji} " + stringResource(sky.greeting) + (message?.let { " · " + stringResource(it) } ?: ""),
+        color = Dash.Muted,
+        style = MaterialTheme.typography.bodySmall,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** A thin wash of the sky's colour over the top of Home: lighter than a holiday's, still dark enough for the dial. */
+fun Modifier.skyGlow(sky: DayPart?): Modifier = if (sky == null) this else drawBehind {
+    val colors = when (sky) {
+        DayPart.MORNING -> listOf(Color(0xFF3A1F2A), Color(0xFF2A1A14))
+        DayPart.NOON -> listOf(Color(0xFF0F2B40), Color(0xFF0C1E2C))
+        DayPart.EVENING -> listOf(Color(0xFF3D2010), Color(0xFF24123A))
+        DayPart.NIGHT -> listOf(Color(0xFF0B1433), Color(0xFF0A0F22))
+    }
+    drawRect(Brush.verticalGradient(colors.map { it.copy(alpha = 0.85f) } + Color.Transparent, startY = 0f, endY = size.height * 0.4f))
+}
+
+/**
+ * One body in the sky beside the settings button: the sun rising, high, setting, or the moon among
+ * stars. Slow, small, and still with animations removed.
+ */
+@Composable
+fun SkyAmbience(sky: DayPart?, modifier: Modifier = Modifier) {
+    if (sky == null) return
+    val still = rememberReducedMotion()
+    val motion = rememberInfiniteTransition(label = "sky")
+    val loop by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(12_000, easing = LinearEasing)), label = "skyLoop")
+    val phase = if (still) 0.25f else loop
+    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    Canvas(modifier) {
+        translate(top = topInset.toPx()) {
+            // Left of the settings button (16 dp margin + 48 dp button), level with the header's first line.
+            val c = Offset(size.width - 100.dp.toPx(), 34.dp.toPx())
+            when (sky) {
+                DayPart.MORNING -> sunAtHorizon(c, 12.dp.toPx(), Color(0xFFFDBA74), phase, rays = true)
+                DayPart.NOON -> noonSun(c, phase)
+                DayPart.EVENING -> sunAtHorizon(c, 16.dp.toPx(), Color(0xFFFB923C), phase, rays = false)
+                DayPart.NIGHT -> nightSky(c, phase)
+            }
+        }
+    }
+}
+
+private fun DrawScope.sunAtHorizon(c: Offset, r: Float, color: Color, phase: Float, rays: Boolean) {
+    val horizon = c.y + 8.dp.toPx()
+    drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.35f), Color.Transparent), Offset(c.x, horizon), r * 3), r * 3, Offset(c.x, horizon))
+    drawArc(color, 180f, 180f, true, Offset(c.x - r, horizon - r), Size(r * 2, r * 2))
+    if (rays) {
+        val len = 6.dp.toPx() + 3.dp.toPx() * (wave(phase, 0, 2f) + 1) / 2
+        for (i in 0 until 5) {
+            val a = PI + PI * (i + 1) / 6
+            val dir = Offset(cos(a).toFloat(), sin(a).toFloat())
+            val from = Offset(c.x, horizon) + dir * (r + 3.dp.toPx())
+            drawLine(color.copy(alpha = 0.8f), from, from + dir * len, 2.dp.toPx(), StrokeCap.Round)
+        }
+    }
+    // Short enough to stop before the settings button, whatever the sun's size.
+    val half = minOf(r * 2.6f, 30.dp.toPx())
+    drawLine(color.copy(alpha = 0.5f), Offset(c.x - half, horizon), Offset(c.x + half, horizon), 1.5.dp.toPx(), StrokeCap.Round)
+}
+
+private fun DrawScope.noonSun(c: Offset, phase: Float) {
+    val sun = Color(0xFFFDE047)
+    val r = 10.dp.toPx()
+    drawCircle(Brush.radialGradient(listOf(sun.copy(alpha = 0.3f), Color.Transparent), c, r * 3.2f), r * 3.2f, c)
+    rotate(phase * 90f, pivot = c) {
+        for (i in 0 until 8) {
+            val a = 2 * PI * i / 8
+            val dir = Offset(cos(a).toFloat(), sin(a).toFloat())
+            drawLine(sun.copy(alpha = 0.8f), c + dir * (r + 3.dp.toPx()), c + dir * (r + 8.dp.toPx()), 2.dp.toPx(), StrokeCap.Round)
+        }
+    }
+    drawCircle(sun, r, c)
+    // A thin cloud drifting past the sun.
+    val cloud = c + Offset(-14.dp.toPx() + 10.dp.toPx() * wave(phase, 0), 10.dp.toPx())
+    val white = Color(0xFFF8FAFC).copy(alpha = 0.28f)
+    drawCircle(white, 7.dp.toPx(), cloud)
+    drawCircle(white, 9.dp.toPx(), cloud + Offset(9.dp.toPx(), -3.dp.toPx()))
+    drawCircle(white, 6.dp.toPx(), cloud + Offset(18.dp.toPx(), 1.dp.toPx()))
+}
+
+private fun DrawScope.nightSky(c: Offset, phase: Float) {
+    val moon = Color(0xFFFEF3C7)
+    drawCircle(Brush.radialGradient(listOf(moon.copy(alpha = 0.18f), Color.Transparent), c, 34.dp.toPx()), 34.dp.toPx(), c)
+    crescent(c, 11.dp.toPx(), moon)
+    val stars = listOf(0.08f to 12, 0.22f to 4, 0.36f to 10, 0.5f to 2, 0.6f to 14, 0.92f to 8, 0.97f to 70, 0.04f to 90, 0.94f to 130, 0.06f to 160)
+    stars.forEachIndexed { i, (x, y) ->
+        val a = 0.25f + 0.6f * (wave(phase, i, 3f) + 1) / 2
+        drawCircle(moon.copy(alpha = a), (if (i % 3 == 0) 1.6f else 1.1f).dp.toPx(), Offset(size.width * x, y.dp.toPx()))
+    }
 }
 
 /** A warm tint of the holiday's colour across the top, over the status glow and under everything else. */
