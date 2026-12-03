@@ -301,4 +301,15 @@
     <string name="guide_radio_hint">Indonesian internet radio on the car screen</string>
     <string name="guide_radio_allow">Show Radio in Android Auto (once)</string>
     <string name="guide_radio_play">Listen in the car</string>
+
+    <!-- When the car is left (car/CarLeft.kt) -->
+    <string name="car_left_channel">When you leave the car</string>
+    <string name="parking_title">Your car is parked here</string>
+    <string name="parking_at">At %1$s</string>
+    <string name="parking_accuracy">±%1$d m</string>
+    <string name="parking_label">Car</string>
+    <string name="parking_share">Share</string>
+    <string name="parking_share_text">My car is parked here: %1$s</string>
+    <string name="hotspot_left_title">Hotspot is still on</string>
+    <string name="hotspot_left_text">The car is no longer connected. Turn the hotspot off to save battery and data. Tap to open the hotspot settings.</string>
 </resources>

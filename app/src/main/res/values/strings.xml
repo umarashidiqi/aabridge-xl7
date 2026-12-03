@@ -306,4 +306,15 @@
     <string name="guide_radio_hint">Radio internet Indonesia di layar mobil</string>
     <string name="guide_radio_allow">Tampilkan Radio di Android Auto (sekali saja)</string>
     <string name="guide_radio_play">Dengarkan di mobil</string>
+
+    <!-- When the car is left (car/CarLeft.kt) -->
+    <string name="car_left_channel">Saat mobil ditinggalkan</string>
+    <string name="parking_title">Mobil diparkir di sini</string>
+    <string name="parking_at">Pukul %1$s</string>
+    <string name="parking_accuracy">±%1$d m</string>
+    <string name="parking_label">Mobil</string>
+    <string name="parking_share">Bagikan</string>
+    <string name="parking_share_text">Mobil diparkir di sini: %1$s</string>
+    <string name="hotspot_left_title">Hotspot masih menyala</string>
+    <string name="hotspot_left_text">Mobil sudah tidak tersambung. Matikan hotspot untuk menghemat baterai dan kuota. Ketuk untuk membuka pengaturan hotspot.</string>
 </resources>

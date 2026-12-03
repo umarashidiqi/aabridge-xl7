@@ -18,6 +18,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <!-- The Radio plays on while the screen is off. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Reads where the car was parked while the phone is locked (car/ParkingLocator.kt). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -37,6 +39,8 @@
          one-click head-unit-server start. -->
     <queries>
         <package android:name="com.google.android.projection.gearhead" />
+        <!-- The hotspot reminder opens Settings' hotspot page directly (car/CarLeft.kt). -->
+        <package android:name="com.android.settings" />
     </queries>
 
     <!-- usesCleartextTraffic: many Indonesian radio streams are plain http:// on hosts nobody can list
@@ -90,7 +94,7 @@
         <service
             android:name=".service.UsbLinkForegroundService"
             android:exported="false"
-            android:foregroundServiceType="connectedDevice|microphone|mediaProjection" />
+            android:foregroundServiceType="connectedDevice|microphone|mediaProjection|location" />
 
         <!-- Radio: internet radio in Android Auto's launcher (radio/RadioService.kt). -->
         <service

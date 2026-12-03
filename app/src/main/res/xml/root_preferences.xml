@@ -64,6 +64,19 @@
             android:defaultValue="true" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="Saat mobil ditinggalkan">
+        <SwitchPreferenceCompat
+            android:key="parking_spot_enabled"
+            android:title="Simpan lokasi parkir"
+            android:summary="Setelah mobil dimatikan, notifikasi menunjukkan di mana mobil diparkir. Ketuk untuk membuka peta."
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="hotspot_reminder_enabled"
+            android:title="Ingatkan matikan hotspot"
+            android:summary="Kalau hotspot HP masih menyala setelah mobil pergi, muncul pengingat untuk mematikannya."
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="Pembaruan">
         <SwitchPreferenceCompat
             android:key="update_auto_check"
