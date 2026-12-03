@@ -4,6 +4,7 @@ import java.util.Properties
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 /** Release signing comes from the gitignored keystore.properties. Without it, release builds come out unsigned. */
@@ -73,12 +74,12 @@ fun gitSha(): String = runCatching {
 
 android {
     namespace = "dev.caraalink"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "io.github.alimorgaan.aabridge"
         minSdk = 29
-        targetSdk = 34
+        targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
@@ -112,9 +113,6 @@ android {
         }
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
-    }
 
     signingConfigs {
         // Committed on purpose (see .gitignore) so every debug build --

@@ -61,6 +61,7 @@ class SteeringTestActivity : Activity() {
             setBackgroundColor(0xFF0A0E12.toInt())
             addView(column)
         })
+        padForSystemBars()
 
         session = MediaSession(this, "AABridgeSteeringTest").apply {
             setCallback(object : MediaSession.Callback() {

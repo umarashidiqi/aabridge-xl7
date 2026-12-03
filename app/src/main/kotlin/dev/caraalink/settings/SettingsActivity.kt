@@ -12,6 +12,7 @@ class SettingsActivity : AppCompatActivity() {
         super.attachBaseContext(dev.caraalink.LocaleWrap.wrap(newBase))
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        padForSystemBars()
         if (savedInstanceState == null) {
             supportFragmentManager
                 .beginTransaction()
