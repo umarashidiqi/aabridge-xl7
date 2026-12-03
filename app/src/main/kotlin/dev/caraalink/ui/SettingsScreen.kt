@@ -116,6 +116,9 @@ fun SettingsScreen(
             SettingsRow(rememberVectorPainter(Icons.Rounded.PlayArrow), stringResource(R.string.guide_fermata), stringResource(R.string.guide_fermata_hint)) {
                 onGuide(Guide.FERMATA)
             }
+            SettingsRow(painterResource(R.drawable.ic_radio), stringResource(R.string.guide_radio), stringResource(R.string.guide_radio_hint)) {
+                onGuide(Guide.RADIO)
+            }
             SettingsRow(painterResource(R.drawable.ic_help), stringResource(R.string.guide_faq), stringResource(R.string.guide_faq_hint)) {
                 onGuide(Guide.FAQ)
             }

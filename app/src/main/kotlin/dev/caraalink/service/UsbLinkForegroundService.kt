@@ -21,6 +21,9 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import dev.caraalink.MainActivity
 import dev.caraalink.R
+import dev.caraalink.car.CarLeft
+import dev.caraalink.car.Fix
+import dev.caraalink.car.ParkingLocator
 import dev.caraalink.connection.CarLink
 import dev.caraalink.connection.ConnectionPhase
 import dev.caraalink.connection.ConnectionSnapshot
@@ -60,6 +63,9 @@ class UsbLinkForegroundService : Service() {
     private val stateListener: (ConnectionSnapshot) -> Unit = {
         updateNotification(it)
         ConnectWidget.refresh(this)
+        val nowStreaming = it.phase == ConnectionPhase.STREAMING
+        if (nowStreaming && !wasStreaming) handler.post { onCarStreaming() }
+        wasStreaming = nowStreaming
         if (it.phase == ConnectionPhase.STREAMING) {
             if (it.link == CarLink.HOTSPOT && it.wireless != WirelessPhase.IDLE) handler.post { onStreaming() }
             AppSettings.setCarConnectedOnce(this)
@@ -240,27 +246,32 @@ class UsbLinkForegroundService : Service() {
     private fun toast(text: Int) = handler.post { android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show() }
 
     /**
-     * Android 14 refuses a microphone-typed start from the background, so fall back to
-     * connectedDevice alone rather than failing the session.
+     * Android 14 refuses a microphone- or location-typed start from the background, so fall back
+     * type by type to connectedDevice alone rather than failing the session. Location lets the
+     * parking note (car/CarLeft.kt) and the parked guard read GPS while the phone is locked.
      */
     private fun startForegroundWithMic(withProjection: Boolean = false) {
         val notification = buildNotification(ConnectionStateHolder.snapshot)
         lastNotifiedText = statusText(ConnectionStateHolder.snapshot)
         val projectionType = if (withProjection) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0
+        val base = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or projectionType
         val micGranted = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val locationGranted = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
         // The microphone type only exists from Android 11; on 10 it's an undeclared type and throws.
-        if (micGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val mic = if (micGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
+        val location = if (locationGranted) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
+        val tries = listOf(base or mic or location, base or mic, base or location).filter { it != base }.distinct()
+        for (type in tries) {
             try {
-                startForeground(NOTIFICATION_ID, notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or projectionType)
-                phoneLog.log("service started with microphone")
+                startForeground(NOTIFICATION_ID, notification, type)
+                phoneLog.log("service started with microphone=${type and mic != 0} location=${type and location != 0}")
                 return
             } catch (e: SecurityException) {
-                Log.w(TAG, "startForeground with microphone refused -- retrying connectedDevice only", e)
+                Log.w(TAG, "startForeground type $type refused -- trying fewer types", e)
             }
         }
-        phoneLog.log("service started without microphone (permission=$micGranted)")
-        startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or projectionType)
+        phoneLog.log("service started without microphone or location (mic=$micGranted location=$locationGranted)")
+        startForeground(NOTIFICATION_ID, notification, base)
     }
 
     /**
@@ -277,6 +288,7 @@ class UsbLinkForegroundService : Service() {
         }
         wirelessLog.log("start HOTSPOT: waiting for the car to reach ${SocketTransport.PORTS}")
         stopping = false
+        resetCarLeft()
         acquireWakeLock()
         cancelWaitTimeout()
         carPeer = null
@@ -351,6 +363,7 @@ class UsbLinkForegroundService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             if (ConnectionStateHolder.snapshot.link != CarLink.USB) return
             phoneLog.log("USB: cable unplugged")
+            onCarGone(forGood = true)
             stopping = true
             stopSelfCleanly()
         }
@@ -370,6 +383,7 @@ class UsbLinkForegroundService : Service() {
         }
         phoneLog.log("USB: ${accessory.manufacturer}/${accessory.model} attached")
         stopping = false
+        resetCarLeft()
         acquireWakeLock()
         cancelWaitTimeout()
         discoveryAttempt++
@@ -384,6 +398,7 @@ class UsbLinkForegroundService : Service() {
                 if (session !== s) return@post
                 phoneLog.log("USB session ended: $reason")
                 session = null
+                onCarGone(forGood = true)
                 stopping = true
                 stopSelfCleanly()
             }
@@ -431,6 +446,9 @@ class UsbLinkForegroundService : Service() {
         session = null
         if (stopping) return
         wirelessLog.log("wireless session ended: $reason")
+        // The car may only be restarting; whether it left for good is known when the window runs out.
+        // Only a session that streamed: a failed redial later in the window may be after the driver walked off.
+        if (streamed) onCarGone(forGood = false)
         discoveryAttempt++
         streamed = false
         startSession()
@@ -443,6 +461,8 @@ class UsbLinkForegroundService : Service() {
 
     private fun endWaiting(phase: WirelessPhase) {
         wirelessLog.log("wireless ended: $phase")
+        // IDLE is the reconnect window running out after a drive; NOT_FOUND never found the car.
+        if (phase == WirelessPhase.IDLE && everStreamed) carLeft = true
         ConnectionStateHolder.update { it.copy(wireless = phase) }
         stopping = true
         stopSelfCleanly()
@@ -460,6 +480,72 @@ class UsbLinkForegroundService : Service() {
         waitTimeout = null
     }
 
+    // --- the car left: where it is parked, and the hotspot still on (car/CarLeft.kt) ---
+
+    private val parkingLocator by lazy { ParkingLocator(this) }
+    @Volatile private var wasStreaming = false
+    /** This run has had the car on screen at least once. */
+    private var everStreamed = false
+    /** The link ended because the car went, not because the driver tapped Disconnect. */
+    private var carLeft = false
+    private var parkingFix: Fix? = null
+    /** Bumped to drop a location fix that is still on its way from an older capture. */
+    private var parkingCapture = 0
+    private var capturing = false
+    /** Set when the service stopped before the fix arrived: the note goes out when it does. */
+    private var reportOnFix: CarLink? = null
+
+    private fun onCarStreaming() {
+        everStreamed = true
+        carLeft = false
+        forgetParking()
+        CarLeft.clear(this)
+    }
+
+    /**
+     * The car's link dropped after a drive. The phone is still in the car right now, so its
+     * location is taken now; [forGood] when nothing will reconnect (the USB cable).
+     */
+    private fun onCarGone(forGood: Boolean) {
+        if (!everStreamed) return
+        if (forGood) carLeft = true
+        val gen = ++parkingCapture
+        capturing = true
+        parkingFix = null
+        parkingLocator.capture { fix ->
+            if (gen != parkingCapture) return@capture
+            capturing = false
+            parkingFix = fix
+            reportOnFix?.let { link ->
+                reportOnFix = null
+                CarLeft.onCarLeft(applicationContext, streamed = true, carLeft = true, link = link, spot = fix)
+            }
+        }
+    }
+
+    private fun forgetParking() {
+        parkingCapture++
+        capturing = false
+        parkingFix = null
+        reportOnFix = null
+    }
+
+    private fun reportCarLeft(link: CarLink) {
+        if (everStreamed && carLeft && capturing) {
+            reportOnFix = link
+        } else {
+            CarLeft.onCarLeft(applicationContext, everStreamed, carLeft, link, parkingFix)
+        }
+        everStreamed = false
+        carLeft = false
+    }
+
+    private fun resetCarLeft() {
+        everStreamed = false
+        carLeft = false
+        forgetParking()
+    }
+
     private var cleaningUp = false
 
     private fun stopSelfCleanly() {
@@ -474,6 +560,7 @@ class UsbLinkForegroundService : Service() {
     }
 
     private fun cleanUp() {
+        reportCarLeft(ConnectionStateHolder.snapshot.link)
         stopPhoneScreen("link stopped", restoreForeground = false, askAgain = false)
         cancelPhoneConsent()
         cancelWaitTimeout()

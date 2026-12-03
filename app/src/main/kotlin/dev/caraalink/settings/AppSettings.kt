@@ -211,6 +211,15 @@ object AppSettings {
     fun limitPhoneWhileDriving(context: Context): Boolean =
         prefs(context).getBoolean("phone_limit_driving", true)
 
+    /** The parking note and the hotspot reminder once the car is left (car/CarLeft.kt). */
+    fun parkingSpotEnabled(context: Context): Boolean = prefs(context).getBoolean("parking_spot_enabled", true)
+    fun hotspotReminderEnabled(context: Context): Boolean = prefs(context).getBoolean("hotspot_reminder_enabled", true)
+
+    /** Where the car was last left, as "lat,lng,epochMs"; null before the first one. */
+    fun lastParking(context: Context): String? = prefs(context).getString("last_parking", null)
+    fun setLastParking(context: Context, lat: Double, lng: Double, atMs: Long) =
+        prefs(context).edit().putString("last_parking", "$lat,$lng,$atMs").apply()
+
     /** Pose as Google's Desktop Head Unit, so Android Auto admits Fermata Auto's video. */
     fun devHeadUnitIdentity(context: Context): Boolean =
         prefs(context).getBoolean("aa_dev_head_unit", false)

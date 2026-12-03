@@ -16,6 +16,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- The phone's own screen on the car while parked. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <!-- The Radio plays on while the screen is off. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Reads where the car was parked while the phone is locked (car/ParkingLocator.kt). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -35,16 +39,26 @@
          one-click head-unit-server start. -->
     <queries>
         <package android:name="com.google.android.projection.gearhead" />
+        <!-- The hotspot reminder opens Settings' hotspot page directly (car/CarLeft.kt). -->
+        <package android:name="com.android.settings" />
     </queries>
 
+    <!-- usesCleartextTraffic: many Indonesian radio streams are plain http:// on hosts nobody can list
+         ahead of time (radio/RadioService.kt). The app's own servers are all https:// URLs in code. -->
     <application
         android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
         android:name=".CarAALinkApplication"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:allowBackup="false"
         android:theme="@style/Theme.CarAALink">
+
+        <!-- Android Auto lists the Radio as a media app (needs Unknown sources for a sideloaded APK). -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
 
         <activity
             android:name=".MainActivity"
@@ -80,7 +94,20 @@
         <service
             android:name=".service.UsbLinkForegroundService"
             android:exported="false"
-            android:foregroundServiceType="connectedDevice|microphone|mediaProjection" />
+            android:foregroundServiceType="connectedDevice|microphone|mediaProjection|location" />
+
+        <!-- Radio: internet radio in Android Auto's launcher (radio/RadioService.kt). -->
+        <service
+            android:name=".radio.RadioService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            android:icon="@drawable/ic_radio"
+            android:label="@string/radio_label">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
 
         <!-- Quick Settings tile: one tap to connect from the notification shade. -->
         <service

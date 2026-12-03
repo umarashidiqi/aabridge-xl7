@@ -12,6 +12,7 @@
 -keep class dev.caraalink.diagnostics.DeveloperToolsActivity { *; }
 -keep class dev.caraalink.aa.AaPreviewActivity { *; }
 -keep class dev.caraalink.service.UsbLinkForegroundService { *; }
+-keep class dev.caraalink.radio.RadioService { *; }
 -keep class dev.caraalink.CarAALinkApplication { *; }
 
 # Preference screens are inflated by name from res/xml/root_preferences.xml.
