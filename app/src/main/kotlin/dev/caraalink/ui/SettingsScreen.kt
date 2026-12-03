@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Brush
 import dev.caraalink.BuildConfig
 import dev.caraalink.donation.Donation
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Icon
@@ -45,6 +46,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import dev.caraalink.service.ConnectWidget
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -127,6 +129,16 @@ fun SettingsScreen(
         GroupLabel(R.string.settings_group_custom)
         DashGroup {
             SettingsRow(painterResource(R.drawable.ic_car), stringResource(R.string.look_title), stringResource(R.string.look_row_hint), onClick = onCustomize)
+            var festiveOn by remember { mutableStateOf(AppSettings.festiveTheme(context)) }
+            SettingsRow(
+                rememberVectorPainter(Icons.Rounded.Star),
+                stringResource(R.string.settings_festive),
+                stringResource(if (festiveOn) R.string.settings_festive_on else R.string.settings_festive_off),
+            ) {
+                festiveOn = !festiveOn
+                AppSettings.setFestiveTheme(context, festiveOn)
+                ConnectWidget.refresh(context)
+            }
             SettingsRow(painterResource(R.drawable.ic_tune), stringResource(R.string.settings_advanced), stringResource(R.string.settings_advanced_hint)) {
                 context.startActivity(Intent(context, SettingsActivity::class.java))
             }

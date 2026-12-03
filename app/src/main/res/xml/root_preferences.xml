@@ -118,6 +118,13 @@
             android:key="steering_test"
             android:title="@string/steering_test_title"
             android:summary="@string/steering_test_summary" />
+        <ListPreference
+            android:key="festive_preview"
+            android:title="Pratinjau tema hari raya (tes)"
+            android:summary="%s"
+            android:entries="@array/festive_preview_entries"
+            android:entryValues="@array/festive_preview_values"
+            android:defaultValue="auto" />
         <SwitchPreferenceCompat
             android:key="trip_fast_clock"
             android:title="Jam perjalanan cepat (tes)"

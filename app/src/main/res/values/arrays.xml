@@ -1,5 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Debug: show any holiday on Home today (ui/theme/Occasions.kt). Values are Occasion names. -->
+    <string-array name="festive_preview_entries">
+        <item>Otomatis (sesuai tanggal)</item>
+        <item>Natal</item>
+        <item>Tahun Baru</item>
+        <item>Imlek</item>
+        <item>Ramadan</item>
+        <item>Nyepi</item>
+        <item>Idul Fitri</item>
+        <item>Paskah</item>
+        <item>Kenaikan Isa Almasih</item>
+        <item>Idul Adha</item>
+        <item>Waisak</item>
+        <item>HUT RI</item>
+    </string-array>
+    <string-array name="festive_preview_values">
+        <item>auto</item>
+        <item>CHRISTMAS</item>
+        <item>NEW_YEAR</item>
+        <item>IMLEK</item>
+        <item>RAMADAN</item>
+        <item>NYEPI</item>
+        <item>EID_FITR</item>
+        <item>EASTER</item>
+        <item>ASCENSION</item>
+        <item>EID_ADHA</item>
+        <item>VESAK</item>
+        <item>INDEPENDENCE</item>
+    </string-array>
+
     <string-array name="rest_hours_entries">
         <item>Mati</item>
         <item>Setiap 2 jam</item>

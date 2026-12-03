@@ -211,6 +211,15 @@ object AppSettings {
     fun limitPhoneWhileDriving(context: Context): Boolean =
         prefs(context).getBoolean("phone_limit_driving", true)
 
+    /** Holiday decorations on Home and the widget (ui/Festive.kt). On by default. */
+    fun festiveTheme(context: Context): Boolean = prefs(context).getBoolean("festive_theme", true)
+    fun setFestiveTheme(context: Context, on: Boolean) = prefs(context).edit().putBoolean("festive_theme", on).apply()
+    /** Debug: "auto", or an Occasion name to show that holiday today. */
+    fun festivePreview(context: Context): String = prefs(context).getString("festive_preview", "auto") ?: "auto"
+    /** The holiday card the driver closed, until the next holiday (Occasions.instanceKey). */
+    fun festiveDismissed(context: Context): String? = prefs(context).getString("festive_dismissed", null)
+    fun setFestiveDismissed(context: Context, key: String) = prefs(context).edit().putString("festive_dismissed", key).apply()
+
     /** Long-drive reminders (car/TripMonitor.kt). 0 hours = no rest reminder. */
     fun restReminderHours(context: Context): Int =
         prefs(context).getString("rest_reminder_hours", "4")?.toIntOrNull() ?: 4

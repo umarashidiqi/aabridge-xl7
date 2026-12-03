@@ -332,4 +332,33 @@
     <string name="trip_bmkg_title">Peringatan cuaca</string>
     <string name="trip_bmkg">Peringatan BMKG: %1$s, berlaku sampai pukul %2$s.</string>
     <string name="trip_bmkg_source">Sumber: BMKG</string>
+
+    <!-- Holiday theme (ui/theme/Occasions.kt, ui/Festive.kt) -->
+    <string name="fest_christmas">Selamat Natal</string>
+    <string name="fest_christmas_tribute">Damai Natal untuk Anda dan keluarga di perjalanan.</string>
+    <string name="fest_new_year">Selamat Tahun Baru %1$d</string>
+    <string name="fest_new_year_tribute">Terima kasih sudah menemani perjalanan sepanjang %2$d.</string>
+    <string name="fest_new_year_countdown">Menuju %1$d: %2$s</string>
+    <string name="fest_imlek">Gong Xi Fa Cai — Selamat Tahun Baru Imlek</string>
+    <string name="fest_imlek_tribute">Semoga tahun yang baru membawa rezeki dan kesehatan.</string>
+    <string name="fest_ramadan">Marhaban ya Ramadan</string>
+    <string name="fest_ramadan_tribute">Selamat menjalankan ibadah puasa. Tetap waspada saat menyetir menjelang berbuka.</string>
+    <string name="fest_nyepi">Selamat Hari Raya Nyepi</string>
+    <string name="fest_nyepi_tribute">Selamat Tahun Baru Saka %1$d. Hening untuk Bali.</string>
+    <string name="fest_eid_fitr">Selamat Idul Fitri, mohon maaf lahir dan batin</string>
+    <string name="fest_eid_fitr_tribute">Selamat mudik. Utamakan keselamatan dan istirahat setiap 4 jam.</string>
+    <string name="fest_easter">Selamat Paskah</string>
+    <string name="fest_easter_tribute">Damai dan sukacita Paskah untuk Anda dan keluarga.</string>
+    <string name="fest_ascension">Selamat Hari Kenaikan Isa Almasih</string>
+    <string name="fest_ascension_tribute">Semoga damai menyertai perjalanan Anda.</string>
+    <string name="fest_eid_adha">Selamat Idul Adha</string>
+    <string name="fest_eid_adha_tribute">Semoga kurban membawa berkah untuk sesama.</string>
+    <string name="fest_vesak">Selamat Hari Raya Waisak</string>
+    <string name="fest_vesak_tribute">Semoga semua makhluk berbahagia.</string>
+    <string name="fest_independence">Dirgahayu Republik Indonesia ke-%1$d</string>
+    <string name="fest_independence_tribute">Merdeka! Hormat untuk para pahlawan bangsa.</string>
+    <string name="fest_close">Tutup ucapan</string>
+    <string name="settings_festive">Tema hari raya</string>
+    <string name="settings_festive_on">Nyala: hiasan dan ucapan di Beranda dan widget saat hari raya</string>
+    <string name="settings_festive_off">Mati: Beranda selalu tampil biasa</string>
 </resources>

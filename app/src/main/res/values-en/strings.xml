@@ -328,4 +328,33 @@
     <string name="trip_bmkg_title">Weather warning</string>
     <string name="trip_bmkg">BMKG warning: %1$s, until %2$s.</string>
     <string name="trip_bmkg_source">Source: BMKG</string>
+
+    <!-- Holiday theme (ui/theme/Occasions.kt, ui/Festive.kt) -->
+    <string name="fest_christmas">Merry Christmas</string>
+    <string name="fest_christmas_tribute">Peace and joy to you and your family on the road.</string>
+    <string name="fest_new_year">Happy New Year %1$d</string>
+    <string name="fest_new_year_tribute">Thank you for driving with us through %2$d.</string>
+    <string name="fest_new_year_countdown">To %1$d: %2$s</string>
+    <string name="fest_imlek">Gong Xi Fa Cai — Happy Lunar New Year</string>
+    <string name="fest_imlek_tribute">May the new year bring good fortune and good health.</string>
+    <string name="fest_ramadan">Ramadan Kareem</string>
+    <string name="fest_ramadan_tribute">A blessed fast to you. Stay alert at the wheel before iftar.</string>
+    <string name="fest_nyepi">Happy Nyepi</string>
+    <string name="fest_nyepi_tribute">Happy Saka New Year %1$d. A day of silence for Bali.</string>
+    <string name="fest_eid_fitr">Eid Mubarak</string>
+    <string name="fest_eid_fitr_tribute">Safe travels home. Put safety first and rest every 4 hours.</string>
+    <string name="fest_easter">Happy Easter</string>
+    <string name="fest_easter_tribute">Easter peace and joy to you and your family.</string>
+    <string name="fest_ascension">Blessed Ascension Day</string>
+    <string name="fest_ascension_tribute">May peace be with you on your journey.</string>
+    <string name="fest_eid_adha">Eid al-Adha Mubarak</string>
+    <string name="fest_eid_adha_tribute">May the sacrifice bring blessings to all.</string>
+    <string name="fest_vesak">Happy Vesak</string>
+    <string name="fest_vesak_tribute">May all beings be happy.</string>
+    <string name="fest_independence">Happy Independence Day, Indonesia — %1$d years</string>
+    <string name="fest_independence_tribute">Merdeka! Honour to the nation\'s heroes.</string>
+    <string name="fest_close">Close greeting</string>
+    <string name="settings_festive">Holiday theme</string>
+    <string name="settings_festive_on">On: decorations and greetings on Home and the widget on holidays</string>
+    <string name="settings_festive_off">Off: Home always looks plain</string>
 </resources>
