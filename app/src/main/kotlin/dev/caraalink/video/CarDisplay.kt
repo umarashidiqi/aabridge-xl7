@@ -89,13 +89,22 @@ class CarDisplay(
         val surface = encoderSurface
         if (surface == null || phoneMirror != null) return@post
         val (w, h) = encoderSize
+        // A surface takes one producer. Our own display lets go of the encoder first: Android 16
+        // connects the mirror the moment it is created, and refused it ("already connected") while
+        // ours still held the surface, so the car froze on its last frame.
+        carDisplay?.surface = newSink(w, h)
         phoneMirror = runCatching {
             projection.createVirtualDisplay(
                 "CarAALink-phone", w, h, dpiFor(w, h),
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, surface, null, main,
             )
-        }.onFailure { logger.log("phone mirror failed: $it") }.getOrNull() ?: return@post
-        carDisplay?.surface = newSink(w, h)
+        }.onFailure { logger.log("phone mirror failed: $it") }.getOrNull()
+        if (phoneMirror == null) {
+            carDisplay?.surface = surface
+            sink?.close()
+            sink = null
+            return@post
+        }
         showingPhone = true
         logger.log("phone screen on the car at ${w}x$h")
     }
