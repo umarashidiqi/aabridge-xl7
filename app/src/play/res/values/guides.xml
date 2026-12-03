@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Play build's FAQ: no Fermata, no self-update, and the unlock is a Play purchase. -->
+<resources>
+    <string-array name="faq_questions">
+        <item>Layar mobil hitam atau Mobil tidak ditemukan</item>
+        <item>Muncul \"Android Auto perlu diketuk\"</item>
+        <item>Macet di \"Memulai Android Auto…\" atau \"Android Auto tidak merespons\"</item>
+        <item>Mobil menulis \"tidak bisa saat mengemudi\"</item>
+        <item>Tidak ada suara di mobil</item>
+        <item>Tombol next/prev di setir tidak ganti lagu</item>
+        <item>Dock Android Auto di sisi kiri, atau ikon terlalu kecil/besar</item>
+        <item>Warna layar pucat atau kebiruan</item>
+        <item>Kenapa aplikasi meminta pembelian?</item>
+        <item>Sudah membeli tapi aplikasi belum terbuka</item>
+        <item>Apakah aplikasi ini menghabiskan kuota?</item>
+        <item>Bisa pakai kabel USB?</item>
+    </string-array>
+    <string-array name="faq_answers">
+        <item>Pastikan hotspot HP menyala, head unit mobil tersambung ke hotspot itu, dan halaman phone-link terbuka di layar mobil. Lalu ketuk Sambungkan lagi. Kalau masih gagal, matikan dan nyalakan hotspot, atau restart head unit dengan mematikan mesin sebentar.</item>
+        <item>Server Android Auto mati, biasanya setelah HP di-restart. Ketuk notifikasinya, lalu ⋮ → Start head unit server.</item>
+        <item>Di Android Auto: ⋮ → Stop head unit server, lalu Start head unit server. Kalau tetap macet: Pengaturan HP → Aplikasi → Android Auto → Paksa berhenti, lalu nyalakan servernya lagi. Kalau Android Auto menolak mobil, buka pengaturan Android Auto → Forget all cars, lalu sambungkan ulang.</item>
+        <item>Android Auto meminta persetujuan di HP saat pertama kali. Buka kunci HP, ketuk Continue, dan izinkan semuanya termasuk akses notifikasi.</item>
+        <item>Suara Android Auto keluar lewat Bluetooth HP. Pastikan HP tersambung Bluetooth ke mobil dan sumber audio head unit diatur ke Bluetooth. Atur di Pengaturan → Lanjutan → Mikrofon / speaker Android Auto.</item>
+        <item>Selama layar head unit menampilkan AA Bridge, tombol next/prev di setir ditahan oleh head unit dan tidak diteruskan ke HP — ini berlaku untuk semua aplikasi mirroring, termasuk aplikasi bawaan CarbitLink. Supaya tombol setir bisa ganti lagu, pindahkan layar head unit ke aplikasi BT Music bawaan head unit. Musik tetap jalan dan AA Bridge tetap tersambung di latar belakang; kembali ke layar AA Bridge saat butuh navigasi.</item>
+        <item>Buka Pengaturan → Tampilan Android Auto. Posisi setir Kanan memindahkan dock ke sisi pengemudi; Ukuran tampilan mengatur besar ikon dan teks.</item>
+        <item>Pengaturan → Tampilan Android Auto → Warna layar. Naikkan Kontras ke sekitar 110–120, atau turunkan Biru ke sekitar 90. Perubahan langsung terlihat di mobil.</item>
+        <item>AA Bridge CarbitLink dibuat dan dirawat sendiri. Masa coba gratis 15 hari dimulai saat HP pertama kali tersambung ke mobil. Setelah itu, satu kali pembelian lewat Google Play membuka aplikasi selamanya di akun Google Anda.</item>
+        <item>Ketuk Pulihkan pembelian di layar pembelian, dengan akun Google yang sama dan HP terhubung internet. Kalau membayar di minimarket atau dengan pulsa, aplikasi terbuka setelah Google Play menerima pembayarannya.</item>
+        <item>Tidak untuk koneksi ke mobil: head unit tersambung lewat hotspot HP di jaringan lokal. Kuota hanya terpakai oleh aplikasi yang memang memakai internet, seperti Maps, Spotify atau YouTube.</item>
+        <item>Bisa. Colok kabel data USB (bukan kabel charge saja) dari HP ke port USB head unit, lalu pilih AA Bridge CarbitLink saat Android bertanya. AA Bridge tersambung sendiri tanpa hotspot. Kalau tidak muncul pertanyaan, cabut-colok kabel atau coba port USB lain.</item>
+    </string-array>
+</resources>

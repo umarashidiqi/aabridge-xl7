@@ -93,6 +93,25 @@ android {
         compose = true
     }
 
+    /**
+     * Two builds from one tree. `github` is the APK on GitHub Releases: it updates itself and unlocks
+     * with a Saweria donation. `play` is the Play Store build: Play updates it, Play Billing unlocks it,
+     * and it leaves out what bends Android Auto's own rules. See store/Store.kt.
+     */
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            buildConfigField("String", "STORE", "\"github\"")
+        }
+        create("play") {
+            dimension = "store"
+            // Its own id: the GitHub APK keeps the original one, and Play never sees it.
+            applicationId = "io.github.umarashidiqi.aabridge"
+            buildConfigField("String", "STORE", "\"play\"")
+        }
+    }
+
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.14"
     }
@@ -170,6 +189,8 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.activity:activity-compose:1.9.0")
+    // The Play build unlocks with a one-time Play purchase (store/PlayUnlock.kt).
+    "playImplementation"("com.android.billingclient:billing-ktx:7.1.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")

@@ -16,7 +16,6 @@ import androidx.compose.runtime.setValue
 import dev.caraalink.connection.ConnectionStateHolder
 import dev.caraalink.donation.Donation
 import dev.caraalink.settings.AppSettings
-import dev.caraalink.ui.DonateScreen
 import dev.caraalink.ui.isCarConnected
 import dev.caraalink.ui.AboutScreen
 import dev.caraalink.ui.CustomizeScreen
@@ -117,7 +116,8 @@ class MainActivity : ComponentActivity() {
         dev.caraalink.diagnostics.CrashMarker.consumeLastCrash(this)?.let { summary ->
             Toast.makeText(this, getString(R.string.restarted_after_crash, summary), Toast.LENGTH_LONG).show()
         }
-        dev.caraalink.update.UpdateChecker.checkIfDue(this)
+        dev.caraalink.store.StoreFlavor.init(this)
+        dev.caraalink.store.StoreFlavor.checkForUpdatesIfDue(this)
         if (savedInstanceState == null) Donation.syncTrial(this)
         if (savedInstanceState == null) startUsbIfAttached(intent)
         if (savedInstanceState == null) connectFromShortcut(intent)
@@ -162,7 +162,7 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = screen != Screen.HOME && screen != Screen.SETUP && !gated) { back() }
                 when (screen) {
                     Screen.SETUP -> SetupScreen(onDone = { screen = Screen.HOME })
-                    Screen.DONATE -> DonateScreen(onUnlocked = { screen = Screen.HOME })
+                    Screen.DONATE -> dev.caraalink.store.StoreFlavor.UnlockScreen(onUnlocked = { screen = Screen.HOME })
                     Screen.HOME -> HomeScreen(
                         onOpenSettings = { screen = Screen.SETTINGS },
                         onNeedDonation = { screen = Screen.DONATE },

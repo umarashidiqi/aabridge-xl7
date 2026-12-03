@@ -47,6 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val AUTO_CHECK_MS = 10_000L
+private const val SAWERIA_URL = "https://saweria.co/umardev"
 
 /**
  * Shown instead of Home once the free opens are used up. It explains, hands over the phone's code,
@@ -131,7 +132,7 @@ fun DonateScreen(onUnlocked: () -> Unit) {
             Spacer(Modifier.height(24.dp))
             GlowButton(stringResource(R.string.donate_open_saweria), {
                 copyCode()
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Donation.SAWERIA_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SAWERIA_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             })
             Spacer(Modifier.height(8.dp))
             DashLink(stringResource(R.string.donate_check)) { scope.launch { check(quiet = false) } }

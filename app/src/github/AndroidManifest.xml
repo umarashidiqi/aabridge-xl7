@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The GitHub APK only: it installs its own updates (update/UpdateChecker.kt). The Play build never
+     asks for this; Play does its updating. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Installing the downloaded update APK ourselves (instead of just
+         opening the release page and making the user do it) needs this on
+         API 26+, same as any app distributed outside the Play Store. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>

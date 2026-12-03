@@ -213,7 +213,7 @@ object AppSettings {
 
     /** Pose as Google's Desktop Head Unit, so Android Auto admits Fermata Auto's video. */
     fun devHeadUnitIdentity(context: Context): Boolean =
-        prefs(context).getBoolean("aa_dev_head_unit", false)
+        dev.caraalink.store.Store.aaWorkarounds && prefs(context).getBoolean("aa_dev_head_unit", false)
 
     /** Ask Android Auto for turn-by-turn on the phone (navigation_status). Experimental, off by default. */
     fun aaNavStatus(context: Context): Boolean =

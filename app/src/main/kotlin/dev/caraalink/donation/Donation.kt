@@ -29,7 +29,6 @@ object Donation {
 
     const val TRIAL_DAYS = 15
     private const val DAY_MS = 86_400_000L
-    const val SAWERIA_URL = "https://saweria.co/umardev"
 
     private const val KEY_TOKEN = "donation_token"
     private const val KEY_TRIAL_START = "trial_start_ms"
@@ -110,7 +109,11 @@ object Donation {
     private fun parseIso(text: String?): Long? =
         text?.takeIf { it.isNotBlank() && it != "null" }?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
 
-    fun isUnlocked(context: Context): Boolean {
+    /** Unlocked by this build's own way: a donation token (GitHub) or a Play purchase (Play). */
+    fun isUnlocked(context: Context): Boolean = dev.caraalink.store.StoreFlavor.isUnlocked(context)
+
+    /** A Saweria donation's token from the Worker, checked offline against the key in the APK. */
+    fun hasDonationToken(context: Context): Boolean {
         val token = prefs(context).getString(KEY_TOKEN, null) ?: return false
         return verifyToken(BuildConfig.DONATION_PUBKEY, deviceCode(context), token)
     }

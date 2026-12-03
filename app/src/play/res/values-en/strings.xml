@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Play build: its own share text, and the Play purchase screen (ui/PlayUnlockScreen.kt). -->
+<resources>
+    <string name="share_text">AA Bridge CarbitLink — Android Auto on CarbitLink head units (Suzuki XL7, Ertiga and more).</string>
+    <string name="support_hint">Contact the app\'s author. Include the phone code for purchase questions.</string>
+    <string name="guide_faq_hint">Black screen, Android Auto stuck, sound, purchase</string>
+    <string name="unlock_title">Unlock AA Bridge CarbitLink</string>
+    <string name="unlock_body">The %1$d-day free trial is over. Thank you for using AA Bridge CarbitLink! It is built and maintained by one person. One purchase unlocks the app for good on your Google account.</string>
+    <string name="unlock_buy">Buy on Google Play</string>
+    <string name="unlock_buy_price">Buy · %1$s</string>
+    <string name="unlock_restore">Restore purchase</string>
+    <string name="unlock_checking">Checking your purchase…</string>
+    <string name="unlock_pending">Your payment is being processed. The app opens by itself once Google Play receives it.</string>
+    <string name="unlock_unavailable">Google Play cannot be reached yet. Make sure the phone is online and signed in to Google Play, then try again.</string>
+</resources>

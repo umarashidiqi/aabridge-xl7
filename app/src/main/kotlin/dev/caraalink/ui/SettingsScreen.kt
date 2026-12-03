@@ -50,6 +50,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.caraalink.settings.AppSettings
+import dev.caraalink.store.Store
+import dev.caraalink.store.StoreFlavor
 import dev.caraalink.ui.theme.Dash
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
@@ -70,7 +72,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import dev.caraalink.R
 import dev.caraalink.settings.SettingsActivity
-import dev.caraalink.update.UpdateChecker
 
 /**
  * Page with a back arrow and a title; Settings, Help and About share it. A page that brings its own
@@ -113,8 +114,10 @@ fun SettingsScreen(
             SettingsRow(painterResource(R.drawable.ic_wifi), stringResource(R.string.guide_connect), stringResource(R.string.guide_connect_hint)) {
                 onGuide(Guide.CONNECT)
             }
-            SettingsRow(rememberVectorPainter(Icons.Rounded.PlayArrow), stringResource(R.string.guide_fermata), stringResource(R.string.guide_fermata_hint)) {
-                onGuide(Guide.FERMATA)
+            if (Store.aaWorkarounds) {
+                SettingsRow(rememberVectorPainter(Icons.Rounded.PlayArrow), stringResource(R.string.guide_fermata), stringResource(R.string.guide_fermata_hint)) {
+                    onGuide(Guide.FERMATA)
+                }
             }
             SettingsRow(painterResource(R.drawable.ic_help), stringResource(R.string.guide_faq), stringResource(R.string.guide_faq_hint)) {
                 onGuide(Guide.FAQ)
@@ -155,8 +158,10 @@ fun SettingsScreen(
                     .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_text))
                 context.startActivity(Intent.createChooser(send, context.getString(R.string.settings_share)))
             }
-            SettingsRow(rememberVectorPainter(Icons.Rounded.Refresh), stringResource(R.string.settings_updates), stringResource(R.string.settings_updates_hint)) {
-                UpdateChecker.checkNow(context, manual = true)
+            if (Store.selfUpdates) {
+                SettingsRow(rememberVectorPainter(Icons.Rounded.Refresh), stringResource(R.string.settings_updates), stringResource(R.string.settings_updates_hint)) {
+                    StoreFlavor.checkForUpdatesNow(context)
+                }
             }
             SettingsRow(rememberVectorPainter(Icons.Rounded.Build), stringResource(R.string.help_setup_again), stringResource(R.string.settings_setup_hint)) {
                 AppSettings.setSetupComplete(context, false)

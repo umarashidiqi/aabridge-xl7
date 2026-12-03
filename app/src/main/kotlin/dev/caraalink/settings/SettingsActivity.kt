@@ -58,9 +58,12 @@ class SettingsActivity : AppCompatActivity() {
                 true
             }
             findPreference<Preference>("check_for_updates_now")?.setOnPreferenceClickListener {
-                dev.caraalink.update.UpdateChecker.checkNow(requireContext(), manual = true)
+                dev.caraalink.store.StoreFlavor.checkForUpdatesNow(requireContext())
                 true
             }
+            // The Play build: Play does the updating, and Android Auto's rules are not worked around.
+            if (!dev.caraalink.store.Store.selfUpdates) findPreference<Preference>("updates")?.isVisible = false
+            if (!dev.caraalink.store.Store.aaWorkarounds) findPreference<Preference>("aa_dev_head_unit")?.isVisible = false
         }
     }
 }

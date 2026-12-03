@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Play build: its own share text, and the Play purchase screen (ui/PlayUnlockScreen.kt). -->
+<resources>
+    <string name="share_text">AA Bridge CarbitLink — Android Auto di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya).</string>
+    <string name="support_hint">Hubungi pembuat aplikasi. Sertakan kode HP kalau soal pembelian.</string>
+    <string name="guide_faq_hint">Layar hitam, Android Auto macet, suara, pembelian</string>
+    <string name="unlock_title">Buka AA Bridge CarbitLink</string>
+    <string name="unlock_body">Masa coba gratis %1$d hari sudah selesai. Terima kasih sudah memakai AA Bridge CarbitLink! Aplikasi ini dibuat dan dirawat sendiri. Satu kali pembelian membuka aplikasi selamanya di akun Google Anda.</string>
+    <string name="unlock_buy">Beli lewat Google Play</string>
+    <string name="unlock_buy_price">Beli · %1$s</string>
+    <string name="unlock_restore">Pulihkan pembelian</string>
+    <string name="unlock_checking">Mengecek pembelian…</string>
+    <string name="unlock_pending">Pembayaran sedang diproses. Aplikasi terbuka sendiri setelah Google Play menerimanya.</string>
+    <string name="unlock_unavailable">Google Play belum bisa dihubungi. Pastikan HP terhubung internet dan Google Play sudah login, lalu coba lagi.</string>
+</resources>

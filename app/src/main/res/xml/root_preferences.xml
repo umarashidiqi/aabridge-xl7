@@ -64,7 +64,9 @@
             android:defaultValue="true" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="Pembaruan">
+    <PreferenceCategory
+        android:key="updates"
+        android:title="Pembaruan">
         <SwitchPreferenceCompat
             android:key="update_auto_check"
             android:title="Cek otomatis"
