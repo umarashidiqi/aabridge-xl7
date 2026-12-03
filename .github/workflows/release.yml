@@ -69,7 +69,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --no-daemon
+        run: ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest --no-daemon
 
       # A release with no key still builds: it proves R8, resource shrinking and the release
       # variant compile. It just cannot be installed, so it is never published.
@@ -143,24 +143,27 @@ jobs:
           fi
           echo "$TAG does not exist yet -- this build will publish it."
 
-      - name: Build release APK
-        run: ./gradlew assembleRelease --no-daemon
+      # The GitHub APK is what this workflow publishes. The Play bundle is built from the same commit
+      # and kept as an artifact, to be uploaded to the Play Console by hand.
+      - name: Build release APK and Play bundle
+        run: ./gradlew assembleGithubRelease bundlePlayRelease --no-daemon
 
       - name: Check the release build really was optimized
         run: |
-          APK=app/build/outputs/apk/release/app-release.apk
-          [ -f "$APK" ] || APK=app/build/outputs/apk/release/app-release-unsigned.apk
+          APK=app/build/outputs/apk/github/release/app-github-release.apk
+          [ -f "$APK" ] || APK=app/build/outputs/apk/github/release/app-github-release-unsigned.apk
           unzip -l "$APK" | grep -q "classes.dex"
           # R8 only writes a mapping when shrinking/obfuscating actually ran. Without it the
           # release variant silently fell back to an unoptimized build.
-          test -s app/build/outputs/mapping/release/mapping.txt
-          echo "APK $(stat -c%s "$APK") bytes, R8 mapping $(stat -c%s app/build/outputs/mapping/release/mapping.txt) bytes"
+          test -s app/build/outputs/mapping/githubRelease/mapping.txt
+          echo "APK $(stat -c%s "$APK") bytes, R8 mapping $(stat -c%s app/build/outputs/mapping/githubRelease/mapping.txt) bytes"
+          ls -l app/build/outputs/bundle/playRelease/
 
       - name: Stage the APK under the name the README links to
         if: steps.signing.outputs.signed == 'true'
         run: |
-          APK=app/build/outputs/apk/release/app-release.apk
-          [ -f "$APK" ] || APK=app/build/outputs/apk/release/app-release-unsigned.apk
+          APK=app/build/outputs/apk/github/release/app-github-release.apk
+          [ -f "$APK" ] || APK=app/build/outputs/apk/github/release/app-github-release-unsigned.apk
           cp "$APK" AA-Bridge.apk
           ls -l AA-Bridge.apk
 
@@ -201,6 +204,8 @@ jobs:
         with:
           name: release-${{ steps.version.outputs.name }}
           path: |
-            app/build/outputs/apk/release/*.apk
-            app/build/outputs/mapping/release/mapping.txt
+            app/build/outputs/apk/github/release/*.apk
+            app/build/outputs/mapping/githubRelease/mapping.txt
+            app/build/outputs/bundle/playRelease/*.aab
+            app/build/outputs/mapping/playRelease/mapping.txt
           retention-days: 30

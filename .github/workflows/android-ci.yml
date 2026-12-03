@@ -59,10 +59,10 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --no-daemon
+        run: ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest --no-daemon
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Build debug APKs
+        run: ./gradlew assembleGithubDebug assemblePlayDebug --no-daemon
 
       # An unsigned APK cannot be installed, so say so loudly rather than handing out a broken
       # artifact: a pull request from a fork never receives the repository secrets.
@@ -80,26 +80,27 @@ jobs:
       # R8 and the resource shrinker only run for release; a broken keep rule would otherwise first
       # show up when main tries to publish. Building it here catches it on develop instead.
       - name: Build the optimized release variant
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleGithubRelease bundlePlayRelease --no-daemon
 
       - name: Check the optimized build really was optimized
         run: |
-          test -s app/build/outputs/mapping/release/mapping.txt
-          ls -l app/build/outputs/apk/release/
+          test -s app/build/outputs/mapping/githubRelease/mapping.txt
+          test -s app/build/outputs/mapping/playRelease/mapping.txt
+          ls -l app/build/outputs/apk/github/release/ app/build/outputs/bundle/playRelease/
 
       - name: Upload unit test results
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: unit-test-results
-          path: app/build/reports/tests/testDebugUnitTest
+          path: app/build/reports/tests/
           retention-days: 7
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
           name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/*/debug/*.apk
           retention-days: 14
 
       # The shipping build, minus the tag. Installable when the key is present, so it can be tried
@@ -108,7 +109,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: app-release-optimized
-          path: app/build/outputs/apk/release/*.apk
+          path: |
+            app/build/outputs/apk/github/release/*.apk
+            app/build/outputs/bundle/playRelease/*.aab
           if-no-files-found: error
           retention-days: 14
 
@@ -116,5 +119,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: mapping-release
-          path: app/build/outputs/mapping/release/mapping.txt
+          path: app/build/outputs/mapping/*Release/mapping.txt
           retention-days: 14
