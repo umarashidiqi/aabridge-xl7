@@ -103,6 +103,17 @@ Android Auto hanya menjalankan aplikasi layar penuh seperti Fermata Auto kalau d
 
 Kalau keduanya tidak berhasil, pakai mode Layar HP.
 
+## Radio
+
+AA Bridge punya radio internet sendiri yang muncul di peluncur Android Auto. Isinya stasiun Indonesia
+dari [Radio Browser](https://www.radio-browser.info): **Populer**, **Kategori** (Pop, Dangdut,
+Berita, Religi, Jazz, Rock), **Favorit**, **Terakhir diputar**, dan pencarian. Ketuk ☆ saat
+stasiun diputar untuk menyimpannya. Suara lewat Bluetooth mobil dan memakai kuota data HP.
+
+Karena AA Bridge tidak dipasang dari Play Store, Android Auto baru menampilkannya setelah
+**⋮ → Developer settings → Unknown sources** dicentang. Panduannya ada di **Pengaturan → Radio di
+Android Auto**.
+
 ## Donasi
 
 Setelah masa coba 15 hari (dihitung sejak pertama tersambung ke mobil), aplikasi meminta dukungan lewat [Saweria](https://saweria.co/umardev).

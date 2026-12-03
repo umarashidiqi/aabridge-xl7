@@ -83,4 +83,16 @@
         <item>Not for the connection to the car: the car connects over the phone hotspot on the local network. Mobile data is only used by apps that actually use the internet, such as Maps, Spotify or YouTube.</item>
         <item>Yes. Plug a USB data cable (not a charge-only cable) from the phone into the car USB port, then choose AA Bridge CarbitLink when Android asks. AA Bridge connects on its own without a hotspot. If no prompt appears, unplug and replug the cable or try another USB port.</item>
     </string-array>
+
+    <string-array name="guide_radio_allow_steps">
+        <item>In Android Auto: ⋮ → Developer settings → tick Unknown sources. Without it Android Auto hides Radio, because AA Bridge is not installed from the Play Store.</item>
+        <item>Still in Android Auto\'s settings: Display → Customise launcher, and make sure AA Bridge CarbitLink (Radio) is ticked.</item>
+        <item>Reconnect to the car so Android Auto reads its app list again.</item>
+    </string-array>
+    <string-array name="guide_radio_play_steps">
+        <item>On the car screen, open the Android Auto app launcher (the grid icon) and pick AA Bridge CarbitLink.</item>
+        <item>Pick Popular, Genres, or search for a station name (the magnifier icon).</item>
+        <item>Tap ☆ while a station plays to keep it in Favourites.</item>
+        <item>Sound goes over the car\'s Bluetooth like any other music, and uses the phone\'s mobile data (about 30–60 MB an hour, depending on the station).</item>
+    </string-array>
 </resources>

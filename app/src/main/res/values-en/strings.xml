@@ -282,4 +282,23 @@
     <string name="widget_pill_ready">● Ready</string>
     <string name="widget_pill_connecting">● Connecting</string>
     <string name="widget_pill_live">● Live</string>
+
+    <!-- Radio (radio/RadioService.kt) -->
+    <string name="radio_label">Radio</string>
+    <string name="radio_favorites">Favourites</string>
+    <string name="radio_popular">Popular</string>
+    <string name="radio_categories">Genres</string>
+    <string name="radio_recent">Recently played</string>
+    <string name="radio_fav_add">Add to favourites</string>
+    <string name="radio_fav_remove">Remove from favourites</string>
+    <string name="radio_cat_pop">Pop</string>
+    <string name="radio_cat_dangdut">Dangdut</string>
+    <string name="radio_cat_news">News</string>
+    <string name="radio_cat_religi">Religious</string>
+    <string name="radio_cat_jazz">Jazz</string>
+    <string name="radio_cat_rock">Rock</string>
+    <string name="guide_radio">Radio in Android Auto</string>
+    <string name="guide_radio_hint">Indonesian internet radio on the car screen</string>
+    <string name="guide_radio_allow">Show Radio in Android Auto (once)</string>
+    <string name="guide_radio_play">Listen in the car</string>
 </resources>

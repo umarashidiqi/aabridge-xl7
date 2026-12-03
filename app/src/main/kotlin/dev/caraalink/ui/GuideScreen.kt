@@ -43,8 +43,8 @@ import dev.caraalink.aa.AndroidAutoServer
 import dev.caraalink.settings.SettingsActivity
 import dev.caraalink.ui.theme.Dash
 
-/** The three guides reachable from Settings. */
-enum class Guide { CONNECT, FERMATA, FAQ }
+/** The guides reachable from Settings. */
+enum class Guide { CONNECT, FERMATA, RADIO, FAQ }
 
 private const val FERMATA_RELEASES = "https://github.com/AndreyPavlenko/Fermata/releases/latest"
 
@@ -54,6 +54,7 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
     val title = when (guide) {
         Guide.CONNECT -> R.string.guide_connect
         Guide.FERMATA -> R.string.guide_fermata
+        Guide.RADIO -> R.string.guide_radio
         Guide.FAQ -> R.string.guide_faq
     }
     SubScreen(stringResource(title), onBack) {
@@ -81,6 +82,12 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
                     })
                 }
                 StepSection(R.string.guide_fermata_play, R.array.guide_fermata_play_steps)
+            }
+            Guide.RADIO -> {
+                StepSection(R.string.guide_radio_allow, R.array.guide_radio_allow_steps) {
+                    GlowButton(stringResource(R.string.guide_open_aa), { AndroidAutoServer.openSettings(context) })
+                }
+                StepSection(R.string.guide_radio_play, R.array.guide_radio_play_steps)
             }
             Guide.FAQ -> {
                 val questions = stringArrayResource(R.array.faq_questions)

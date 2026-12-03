@@ -83,4 +83,16 @@
         <item>Tidak untuk koneksi ke mobil: head unit tersambung lewat hotspot HP di jaringan lokal. Kuota hanya terpakai oleh aplikasi yang memang memakai internet, seperti Maps, Spotify atau YouTube.</item>
         <item>Bisa. Colok kabel data USB (bukan kabel charge saja) dari HP ke port USB head unit, lalu pilih AA Bridge CarbitLink saat Android bertanya. AA Bridge tersambung sendiri tanpa hotspot. Kalau tidak muncul pertanyaan, cabut-colok kabel atau coba port USB lain.</item>
     </string-array>
+
+    <string-array name="guide_radio_allow_steps">
+        <item>Di Android Auto: ⋮ → Developer settings → centang Unknown sources. Tanpa ini Android Auto menyembunyikan Radio, karena AA Bridge tidak dipasang dari Play Store.</item>
+        <item>Masih di pengaturan Android Auto: Display → Customise launcher, lalu pastikan AA Bridge CarbitLink (Radio) dicentang.</item>
+        <item>Sambungkan ulang ke mobil supaya Android Auto membaca daftar aplikasinya lagi.</item>
+    </string-array>
+    <string-array name="guide_radio_play_steps">
+        <item>Di layar mobil, buka peluncur aplikasi Android Auto (ikon kotak-kotak) dan pilih AA Bridge CarbitLink.</item>
+        <item>Pilih Populer, Kategori, atau cari nama stasiun (ikon kaca pembesar).</item>
+        <item>Ketuk ☆ saat stasiun diputar untuk menyimpannya di Favorit.</item>
+        <item>Suara lewat Bluetooth mobil seperti musik lain, dan memakai kuota data HP (sekitar 30–60 MB per jam, tergantung stasiun).</item>
+    </string-array>
 </resources>
