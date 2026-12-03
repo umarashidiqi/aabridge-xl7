@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string-array name="rest_hours_entries">
+        <item>Mati</item>
+        <item>Setiap 2 jam</item>
+        <item>Setiap 3 jam</item>
+        <item>Setiap 4 jam</item>
+    </string-array>
+    <string-array name="rest_hours_values">
+        <item>0</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+
     <string-array name="frame_rate_entries">
         <item>24 fps</item>
         <item>30 fps</item>

@@ -24,6 +24,7 @@ import dev.caraalink.R
 import dev.caraalink.car.CarLeft
 import dev.caraalink.car.Fix
 import dev.caraalink.car.ParkingLocator
+import dev.caraalink.car.TripMonitor
 import dev.caraalink.connection.CarLink
 import dev.caraalink.connection.ConnectionPhase
 import dev.caraalink.connection.ConnectionSnapshot
@@ -119,6 +120,7 @@ class UsbLinkForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        tripMonitor.stop()
         stopPhoneScreen("service stopped", restoreForeground = false, askAgain = false)
         cancelWaitTimeout()
         session?.stop()
@@ -483,6 +485,7 @@ class UsbLinkForegroundService : Service() {
     // --- the car left: where it is parked, and the hotspot still on (car/CarLeft.kt) ---
 
     private val parkingLocator by lazy { ParkingLocator(this) }
+    private val tripMonitor by lazy { TripMonitor(this) }
     @Volatile private var wasStreaming = false
     /** This run has had the car on screen at least once. */
     private var everStreamed = false
@@ -496,6 +499,8 @@ class UsbLinkForegroundService : Service() {
     private var reportOnFix: CarLink? = null
 
     private fun onCarStreaming() {
+        // Rest, phone and weather reminders run from the first picture until the service stops.
+        tripMonitor.start()
         everStreamed = true
         carLeft = false
         forgetParking()
@@ -561,6 +566,7 @@ class UsbLinkForegroundService : Service() {
 
     private fun cleanUp() {
         reportCarLeft(ConnectionStateHolder.snapshot.link)
+        tripMonitor.stop()
         stopPhoneScreen("link stopped", restoreForeground = false, askAgain = false)
         cancelPhoneConsent()
         cancelWaitTimeout()

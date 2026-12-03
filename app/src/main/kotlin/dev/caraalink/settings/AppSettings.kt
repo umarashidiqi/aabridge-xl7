@@ -211,6 +211,15 @@ object AppSettings {
     fun limitPhoneWhileDriving(context: Context): Boolean =
         prefs(context).getBoolean("phone_limit_driving", true)
 
+    /** Long-drive reminders (car/TripMonitor.kt). 0 hours = no rest reminder. */
+    fun restReminderHours(context: Context): Int =
+        prefs(context).getString("rest_reminder_hours", "4")?.toIntOrNull() ?: 4
+    fun phoneHealthAlerts(context: Context): Boolean = prefs(context).getBoolean("phone_health_alerts", true)
+    fun bmkgAlerts(context: Context): Boolean = prefs(context).getBoolean("bmkg_alerts", true)
+    fun tripVoice(context: Context): Boolean = prefs(context).getBoolean("trip_voice", true)
+    /** Debug: an hour of the rest reminder is a minute. */
+    fun tripFastClock(context: Context): Boolean = prefs(context).getBoolean("trip_fast_clock", false)
+
     /** The parking note and the hotspot reminder once the car is left (car/CarLeft.kt). */
     fun parkingSpotEnabled(context: Context): Boolean = prefs(context).getBoolean("parking_spot_enabled", true)
     fun hotspotReminderEnabled(context: Context): Boolean = prefs(context).getBoolean("hotspot_reminder_enabled", true)

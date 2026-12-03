@@ -101,12 +101,23 @@ class RadioService : MediaLibraryService() {
         )
         .build()
 
-    private fun rootFolders() = listOf(
+    private fun rootFolders() = listOfNotNull(
         folder(FOLDER_FAVORITES, R.string.radio_favorites),
+        folder(FOLDER_CHRISTMAS, R.string.radio_christmas).takeIf { Season.isChristmas(java.time.LocalDate.now()) },
         folder(FOLDER_POPULAR, R.string.radio_popular),
+        folder(FOLDER_TRAFFIC, R.string.radio_traffic),
         folder(FOLDER_CATEGORIES, R.string.radio_categories),
         folder(FOLDER_RECENT, R.string.radio_recent),
     )
+
+    /** Lists that change slowly, kept for a few hours so Android Auto opens them at once. */
+    private val slowLists = ConcurrentHashMap<String, Pair<Long, List<RadioStation>>>()
+
+    private fun cached(key: String, load: () -> List<RadioStation>): List<RadioStation> {
+        val now = System.currentTimeMillis()
+        slowLists[key]?.let { (at, list) -> if (now - at < SLOW_LIST_MS && list.isNotEmpty()) return list }
+        return load().also { slowLists[key] = now to it }
+    }
 
     private fun categoryFolders() = CATEGORIES.map { (tag, title) -> folder(TAG_PREFIX + tag, title) }
 
@@ -117,6 +128,8 @@ class RadioService : MediaLibraryService() {
         parentId == FOLDER_FAVORITES -> stations(store.favorites())
         parentId == FOLDER_RECENT -> stations(store.recents())
         parentId == FOLDER_POPULAR -> stations(popular())
+        parentId == FOLDER_CHRISTMAS -> stations(cached(FOLDER_CHRISTMAS) { client.christmas() })
+        parentId == FOLDER_TRAFFIC -> stations(cached(FOLDER_TRAFFIC) { client.trafficAndNews() })
         parentId.startsWith(TAG_PREFIX) -> stations(client.byTag(parentId.removePrefix(TAG_PREFIX)))
         else -> null
     }
@@ -350,6 +363,9 @@ class RadioService : MediaLibraryService() {
         private const val FOLDER_CATEGORIES = "folder:categories"
         private const val FOLDER_RECENT = "folder:recent"
         private const val TAG_PREFIX = "tag:"
+        private const val FOLDER_CHRISTMAS = "folder:christmas"
+        private const val FOLDER_TRAFFIC = "folder:traffic"
+        private const val SLOW_LIST_MS = 6 * 60 * 60 * 1000L
 
         /** Radio Browser tags (matched as substrings, so "islam" also finds "islamic"). */
         private val CATEGORIES = listOf(

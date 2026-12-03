@@ -288,6 +288,8 @@
     <string name="radio_favorites">Favourites</string>
     <string name="radio_popular">Popular</string>
     <string name="radio_categories">Genres</string>
+    <string name="radio_christmas">Christmas songs</string>
+    <string name="radio_traffic">Traffic &amp; news</string>
     <string name="radio_recent">Recently played</string>
     <string name="radio_fav_add">Add to favourites</string>
     <string name="radio_fav_remove">Remove from favourites</string>
@@ -312,4 +314,18 @@
     <string name="parking_share_text">My car is parked here: %1$s</string>
     <string name="hotspot_left_title">Hotspot is still on</string>
     <string name="hotspot_left_text">The car is no longer connected. Turn the hotspot off to save battery and data. Tap to open the hotspot settings.</string>
+
+    <!-- Long-drive reminders (car/TripMonitor.kt); spoken in the car -->
+    <string name="trip_channel">Trip</string>
+    <string name="trip_rest_title">Time for a break</string>
+    <plurals name="trip_rest">
+        <item quantity="one">You have been driving for %1$d hour. Take a 30-minute break at the next rest area.</item>
+        <item quantity="other">You have been driving for %1$d hours. Take a 30-minute break at the next rest area.</item>
+    </plurals>
+    <string name="trip_phone_title">Phone status</string>
+    <string name="trip_hot">The phone is getting hot. Keep it out of direct sun, or point the air conditioning at it.</string>
+    <string name="trip_low">The phone battery is down to %1$d percent. Plug in a charger so navigation keeps running.</string>
+    <string name="trip_bmkg_title">Weather warning</string>
+    <string name="trip_bmkg">BMKG warning: %1$s, until %2$s.</string>
+    <string name="trip_bmkg_source">Source: BMKG</string>
 </resources>

@@ -293,6 +293,8 @@
     <string name="radio_favorites">Favorit</string>
     <string name="radio_popular">Populer</string>
     <string name="radio_categories">Kategori</string>
+    <string name="radio_christmas">Lagu Natal</string>
+    <string name="radio_traffic">Info Lalu Lintas &amp; Berita</string>
     <string name="radio_recent">Terakhir diputar</string>
     <string name="radio_fav_add">Tambah ke favorit</string>
     <string name="radio_fav_remove">Hapus dari favorit</string>
@@ -317,4 +319,17 @@
     <string name="parking_share_text">Mobil diparkir di sini: %1$s</string>
     <string name="hotspot_left_title">Hotspot masih menyala</string>
     <string name="hotspot_left_text">Mobil sudah tidak tersambung. Matikan hotspot untuk menghemat baterai dan kuota. Ketuk untuk membuka pengaturan hotspot.</string>
+
+    <!-- Long-drive reminders (car/TripMonitor.kt); spoken in the car -->
+    <string name="trip_channel">Perjalanan</string>
+    <string name="trip_rest_title">Waktunya istirahat</string>
+    <plurals name="trip_rest">
+        <item quantity="other">Sudah %1$d jam menyetir. Istirahatlah 30 menit di rest area berikutnya.</item>
+    </plurals>
+    <string name="trip_phone_title">Kondisi HP</string>
+    <string name="trip_hot">HP mulai panas. Jauhkan dari sinar matahari langsung, atau arahkan AC ke HP.</string>
+    <string name="trip_low">Baterai HP tinggal %1$d persen. Colok charger supaya navigasi tidak mati.</string>
+    <string name="trip_bmkg_title">Peringatan cuaca</string>
+    <string name="trip_bmkg">Peringatan BMKG: %1$s, berlaku sampai pukul %2$s.</string>
+    <string name="trip_bmkg_source">Sumber: BMKG</string>
 </resources>
