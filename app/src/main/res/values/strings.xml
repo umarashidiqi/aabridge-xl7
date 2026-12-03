@@ -179,7 +179,7 @@
     <string name="settings_share_hint">Kirim link ke sesama pemilik mobil dengan head unit CarbitLink</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto dan YouTube di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya). Unduh: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">Yang baru di versi ini</string>
-    <string name="whats_new">• Layar HP tidak lagi membeku di mobil pada HP Android 16\n• Status bar tidak lagi hijau setelah layar pembuka</string>
+    <string name="whats_new">• Radio internet Indonesia di Android Auto (Favorit, Populer, Kategori, cari)\n• Lokasi parkir setelah mobil dimatikan\n• Pengingat mematikan hotspot\n• Layar HP tidak lagi membeku di HP Android 16</string>
     <string name="whats_new_ok">Oke</string>
     <string name="settings_about_hint">Versi, kode HP, lisensi</string>
     <string name="settings_setup_hint">Ulangi langkah izin dan mode developer</string>
