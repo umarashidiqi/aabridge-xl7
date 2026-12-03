@@ -357,4 +357,5 @@
     <string name="settings_festive">Holiday theme</string>
     <string name="settings_festive_on">On: decorations and greetings on Home and the widget on holidays</string>
     <string name="settings_festive_off">Off: Home always looks plain</string>
+    <string name="back">Back</string>
 </resources>

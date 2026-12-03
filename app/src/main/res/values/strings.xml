@@ -361,4 +361,5 @@
     <string name="settings_festive">Tema hari raya</string>
     <string name="settings_festive_on">Nyala: hiasan dan ucapan di Beranda dan widget saat hari raya</string>
     <string name="settings_festive_off">Mati: Beranda selalu tampil biasa</string>
+    <string name="back">Kembali</string>
 </resources>

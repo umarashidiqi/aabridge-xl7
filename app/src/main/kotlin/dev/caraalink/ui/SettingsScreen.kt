@@ -74,6 +74,18 @@ import dev.caraalink.R
 import dev.caraalink.settings.SettingsActivity
 import dev.caraalink.update.UpdateChecker
 
+/** The back arrow and the title every sub-page starts with, Advanced settings (a View screen) included. */
+@Composable
+fun SubScreenHeader(title: String, onBack: () -> Unit) {
+    Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = Dash.Accent)
+        }
+        Spacer(Modifier.width(4.dp))
+        Text(title.uppercase(), color = Dash.Accent, style = MaterialTheme.typography.labelMedium)
+    }
+}
+
 /**
  * Page with a back arrow and a title; Settings, Help and About share it. A page that brings its own
  * lazy list passes [scroll] false, since a lazy list cannot sit inside a scrolling column.
@@ -82,11 +94,7 @@ import dev.caraalink.update.UpdateChecker
 fun SubScreen(title: String, onBack: () -> Unit, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     Surface(Modifier.fillMaxSize().dashGlow(Dash.GlowIdle), color = Color.Transparent, contentColor = Dash.Text) {
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
-            Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = Dash.Accent) }
-                Spacer(Modifier.width(4.dp))
-                Text(title.uppercase(), color = Dash.Accent, style = MaterialTheme.typography.labelMedium)
-            }
+            SubScreenHeader(title, onBack)
             // Rows stay a readable width on a wide (landscape) screen instead of running edge to edge.
             Column(
                 Modifier.weight(1f).fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 640.dp)
