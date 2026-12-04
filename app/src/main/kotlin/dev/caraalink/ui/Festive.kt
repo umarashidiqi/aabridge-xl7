@@ -118,18 +118,28 @@ fun rememberSky(festive: FestiveDay?): DayPart? {
     return DailyGreeting.part(now.toLocalTime())
 }
 
-/** "Good evening · Enjoy the weekend": the ordinary-day line under the car name, quieter than a holiday's gold. */
+/** "Good evening" and, on its own line, "Enjoy the weekend": the ordinary-day greeting under the car name, quieter than a holiday's gold. */
 @Composable
 fun DailyGreetingLine(sky: DayPart?) {
     if (sky == null) return
     val message = DailyGreeting.message(rememberNow())
+    // Greeting and message on their own lines: in Indonesian the two together outgrow one line.
     Text(
-        "${sky.emoji} " + stringResource(sky.greeting) + (message?.let { " · " + stringResource(it) } ?: ""),
+        "${sky.emoji} " + stringResource(sky.greeting),
         color = Dash.Muted,
         style = MaterialTheme.typography.bodySmall,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
+    if (message != null) {
+        Text(
+            stringResource(message),
+            color = Dash.Muted,
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 /** A thin wash of the sky's colour over the top of Home: lighter than a holiday's, still dark enough for the dial. */
@@ -270,7 +280,7 @@ fun FestiveGreeting(day: FestiveDay?) {
         "${day.occasion.emoji} " + stringResource(day.occasion.greeting, n, n - 1),
         color = Gold,
         style = MaterialTheme.typography.bodySmall,
-        maxLines = 1,
+        maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )
 }

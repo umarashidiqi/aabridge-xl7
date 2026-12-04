@@ -376,7 +376,7 @@
     <string name="greet_evening">Selamat sore</string>
     <string name="greet_night">Selamat malam</string>
     <string name="greet_monday">Semangat Senin!</string>
-    <string name="greet_friday">Selamat akhir pekan, hati-hati di jalan</string>
+    <string name="greet_friday">Akhir pekan tiba, hati-hati di jalan</string>
     <string name="greet_weekend">Selamat berakhir pekan</string>
     <string name="greet_sunday_evening">Istirahat cukup untuk besok</string>
 </resources>
