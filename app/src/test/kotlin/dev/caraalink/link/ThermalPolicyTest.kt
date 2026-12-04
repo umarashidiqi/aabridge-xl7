@@ -18,6 +18,42 @@ class ThermalPolicyTest {
     }
 
     @Test
+    fun theHotspotBacksOffAlreadyAtLightHeat() {
+        // Over Wi-Fi the radio sends the whole stream on top of the encoding, so it starts sooner.
+        val cap = ThermalPolicy.limitsFor(ThermalPolicy.LIGHT, wireless = true)
+
+        assertEquals(1280, cap?.maxWidth)
+        assertEquals(2_500_000, cap?.maxBitRate)
+        assertNull(ThermalPolicy.limitsFor(ThermalPolicy.NONE, wireless = true))
+    }
+
+    @Test
+    fun theLiveBitrateDropsWhenHotAndComesBackWhenCool() {
+        val carAsked = 4_194_304
+
+        assertEquals(carAsked, ThermalPolicy.liveBitRate(carAsked, ThermalPolicy.LIGHT, wireless = false))
+        assertEquals(2_500_000, ThermalPolicy.liveBitRate(carAsked, ThermalPolicy.LIGHT, wireless = true))
+        assertEquals(1_500_000, ThermalPolicy.liveBitRate(carAsked, ThermalPolicy.SEVERE, wireless = false))
+        assertEquals(carAsked, ThermalPolicy.liveBitRate(carAsked, ThermalPolicy.NONE, wireless = true))
+    }
+
+    @Test
+    fun aHotBatteryStandsInForAPhoneThatReportsNoThermalStatus() {
+        // A Mi 8 on LineageOS reported NONE all drive while its battery reached 50 °C.
+        assertEquals(ThermalPolicy.NONE, ThermalPolicy.statusFromBattery(null))
+        assertEquals(ThermalPolicy.NONE, ThermalPolicy.statusFromBattery(41f))
+        assertEquals(ThermalPolicy.LIGHT, ThermalPolicy.statusFromBattery(42f))
+        assertEquals(ThermalPolicy.MODERATE, ThermalPolicy.statusFromBattery(46f))
+        assertEquals(ThermalPolicy.SEVERE, ThermalPolicy.statusFromBattery(50f))
+        assertEquals(ThermalPolicy.CRITICAL, ThermalPolicy.statusFromBattery(52f))
+    }
+
+    @Test
+    fun theLiveBitrateNeverRaisesALowerConfiguredOne() {
+        assertEquals(1_000_000, ThermalPolicy.liveBitRate(1_000_000, ThermalPolicy.MODERATE, wireless = true))
+    }
+
+    @Test
     fun moderateHeatStopsTheCarFromAskingForMoreThanThePhoneCanEncode() {
         val cap = ThermalPolicy.limitsFor(ThermalPolicy.MODERATE)
 

@@ -44,6 +44,12 @@ class AaCarPresentation(
     private val heightMargin: Int = 0,
     private val onSurface: (Surface?) -> Unit,
     private val onTouch: (pointers: List<Triple<Int, Int, Int>>, actionIndex: Int, action: Int) -> Unit,
+    /** Android Auto's share of the screen width beside [SidePanel]; 0 is full screen, as before. */
+    private val splitRatio: Float = 0f,
+    /** Split mode puts Android Auto on the right and the panel on the left. */
+    private val aaOnRight: Boolean = false,
+    /** The driver let go of the divider: Android Auto's new share, to be saved. */
+    private val onSplitRatioChanged: (Float) -> Unit = {},
 ) : Presentation(context, display) {
 
     private var surface: Surface? = null
@@ -164,10 +170,35 @@ class AaCarPresentation(
                 texture.post { texture.layoutParams = lp }
             }
         }
-        root.addView(area, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        root.addView(starting, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val aaPanel = FrameLayout(context)
+        aaPanel.addView(area, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        aaPanel.addView(starting, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(splitOrFull(aaPanel), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         dev.caraalink.diagnostics.PerfStats.attachHud(context, root)
         setContentView(root)
+    }
+
+    /**
+     * [aaPanel] alone, or beside a [SidePanel] with a divider. Moving the divider only re-lays out
+     * [aaPanel]; `area`'s layout listener then rescales the video to it, touch mapping included.
+     */
+    private fun splitOrFull(aaPanel: View): View {
+        if (splitRatio <= 0f) return aaPanel
+        val min = dev.caraalink.settings.AppSettings.MIN_SPLIT_RATIO
+        val max = dev.caraalink.settings.AppSettings.MAX_SPLIT_RATIO
+        // SplitLayout's ratio is its left child's share; with AA on the right that is the panel's.
+        return SplitLayout(
+            context,
+            leftRatio = if (aaOnRight) 1f - splitRatio else splitRatio,
+            minLeft = if (aaOnRight) 1f - max else min,
+            maxLeft = if (aaOnRight) 1f - min else max,
+            dividerPx = dp(16),
+            onRatioChanged = { left -> onSplitRatioChanged(if (aaOnRight) 1f - left else left) },
+        ).apply {
+            val panel = SidePanel(context)
+            addView(if (aaOnRight) panel else aaPanel)
+            addView(if (aaOnRight) aaPanel else panel)
+        }
     }
 
     private fun dp(v: Int) = TypedValue.applyDimension(

@@ -111,12 +111,40 @@ object ThermalPolicy {
     const val EMERGENCY = 5
     const val SHUTDOWN = 6
 
-    /** The cap this thermal status justifies, or null when the phone is cool enough for none. */
-    fun limitsFor(thermalStatus: Int): StreamLimits? = when {
+    /**
+     * The cap this thermal status justifies, or null when the phone is cool enough for none.
+     * Over the hotspot the Wi-Fi radio transmits the whole stream and cannot sleep, on top of the
+     * same encoding a cable does, so a [wireless] link already backs off at LIGHT.
+     */
+    fun limitsFor(thermalStatus: Int, wireless: Boolean = false): StreamLimits? = when {
         thermalStatus >= CRITICAL -> StreamLimits(maxWidth = 960, maxHeight = 540, maxFps = 20, maxBitRate = 1_000_000)
         thermalStatus >= SEVERE -> StreamLimits(maxWidth = 1280, maxHeight = 720, maxFps = 24, maxBitRate = 1_500_000)
-        thermalStatus >= MODERATE -> StreamLimits(maxWidth = 1280, maxHeight = 720, maxFps = 30, maxBitRate = 2_500_000)
+        thermalStatus >= MODERATE || (wireless && thermalStatus >= LIGHT) ->
+            StreamLimits(maxWidth = 1280, maxHeight = 720, maxFps = 30, maxBitRate = 2_500_000)
         else -> null
+    }
+
+    /**
+     * A thermal status read off the battery, for ROMs that never report one: a Mi 8 on LineageOS said
+     * NONE for a whole drive while its battery went from 41 to 50 °C. Null (no reading) is NONE.
+     */
+    fun statusFromBattery(tempC: Float?): Int = when {
+        tempC == null -> NONE
+        tempC >= 52f -> CRITICAL
+        tempC >= 48f -> SEVERE
+        tempC >= 45f -> MODERATE
+        tempC >= 42f -> LIGHT
+        else -> NONE
+    }
+
+    /**
+     * The bitrate a running encoder should use at [thermalStatus]: [configured] (what it was built
+     * with) or the thermal cap, whichever is lower. Resolution and frame rate wait for the car's next
+     * `CONFIG_CAPTURE`; the bitrate can change live, and it is what the radio and encoder pay for.
+     */
+    fun liveBitRate(configured: Int, thermalStatus: Int, wireless: Boolean): Int {
+        val cap = limitsFor(thermalStatus, wireless)?.maxBitRate ?: return configured
+        return if (configured <= 0) configured else minOf(configured, cap)
     }
 }
 
