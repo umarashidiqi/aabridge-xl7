@@ -117,6 +117,10 @@ object AppSettings {
     fun setSplitRatio(context: Context, ratio: Float) =
         prefs(context).edit().putFloat("split_ratio", ratio.coerceIn(MIN_SPLIT_RATIO, MAX_SPLIT_RATIO)).apply()
 
+    /** The site open in the split panel, so it comes back when Android Auto restarts; null on the panel's home. */
+    fun lastWebUrl(context: Context): String? = prefs(context).getString("last_web_url", null)
+    fun setLastWebUrl(context: Context, url: String?) = prefs(context).edit().putString("last_web_url", url).apply()
+
     const val DEFAULT_SPLIT_RATIO = 0.65f
     const val MIN_SPLIT_RATIO = 0.4f
     const val MAX_SPLIT_RATIO = 0.8f

@@ -147,6 +147,10 @@
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isya</string>
     <string name="panel_nothing_playing">Tidak ada musik</string>
+    <string name="panel_site_youtube">YouTube</string>
+    <string name="panel_site_youtube_music">YT Music</string>
+    <string name="panel_site_spotify">Spotify</string>
+    <string name="panel_site_google">Google</string>
     <string name="look_color">Warna layar</string>
     <string name="look_color_hint">Koreksi layar head unit yang pucat atau warnanya terlalu dingin/hangat. Langsung terlihat di mobil saat digeser. Tidak berlaku di mode Layar HP.</string>
     <string name="look_color_brightness">Kecerahan</string>

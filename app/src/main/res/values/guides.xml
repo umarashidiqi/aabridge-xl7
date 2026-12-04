@@ -67,6 +67,7 @@
         <item>Apakah aplikasi ini menghabiskan kuota?</item>
         <item>Bisa pakai kabel USB?</item>
         <item>HP panas saat pakai hotspot</item>
+        <item>Tidak bisa login YouTube di panel layar terbagi</item>
         <item>@string/faq_calls_question</item>
     </string-array>
     <string-array name="faq_answers">
@@ -85,6 +86,7 @@
         <item>Tidak untuk koneksi ke mobil: head unit tersambung lewat hotspot HP di jaringan lokal. Kuota hanya terpakai oleh aplikasi yang memang memakai internet, seperti Maps, Spotify atau YouTube.</item>
         <item>Bisa. Colok kabel data USB (bukan kabel charge saja) dari HP ke port USB head unit, lalu pilih AA Bridge CarbitLink saat Android bertanya. AA Bridge tersambung sendiri tanpa hotspot. Kalau tidak muncul pertanyaan, cabut-colok kabel atau coba port USB lain.</item>
         <item>Lewat hotspot, Wi-Fi HP terus mengirim video ke mobil, sementara HP juga mengolah video Android Auto, memakai data seluler, dan sering sambil di-charge. AA Bridge menurunkan kualitas video sendiri saat HP mulai panas. Supaya lebih dingin: pilih kualitas Lancar di Beranda, pakai hotspot 5 GHz kalau head unit mendukung, hindari charger wireless dan sinar matahari langsung, atau pakai kabel USB.</item>
+        <item>Google tidak mengizinkan login di dalam browser aplikasi, jadi YouTube, YT Music dan Google di panel dipakai tanpa akun (ada iklan, tanpa langganan). Spotify web bisa login dengan email dan kata sandi Spotify. Keyboard muncul di panel saat kolom pencarian disentuh. Video hanya untuk penumpang atau saat parkir.</item>
         <item>Panggilan masuk ke head unit lewat Bluetooth, bukan lewat AA Bridge. Buka pengaturan Bluetooth, ketuk ⚙ di sebelah nama head unit, matikan Panggilan telepon dan biarkan Audio media menyala. Panggilan lalu berdering dan dijawab di HP, musik tetap keluar dari mobil. Mikrofon dan speaker mobil tidak dipakai lagi untuk telepon. Pengaturan ini tersimpan, jadi cukup sekali.</item>
     </string-array>
 

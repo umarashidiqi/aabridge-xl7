@@ -143,6 +143,10 @@
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isha</string>
     <string name="panel_nothing_playing">Nothing playing</string>
+    <string name="panel_site_youtube">YouTube</string>
+    <string name="panel_site_youtube_music">YT Music</string>
+    <string name="panel_site_spotify">Spotify</string>
+    <string name="panel_site_google">Google</string>
     <string name="look_color">Screen colour</string>
     <string name="look_color_hint">Corrects a head unit screen that looks washed out or too cool/warm. Takes effect live in the car as you slide. Does not apply in Phone Screen mode.</string>
     <string name="look_color_brightness">Brightness</string>
