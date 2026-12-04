@@ -13,6 +13,16 @@ import org.junit.Test
 class AaServiceDiscoveryTest {
 
     @Test
+    fun `split mode gives Android Auto only its panel's width to lay out for`() {
+        assertEquals(1920, AaServiceDiscovery.splitPanelWidth(1920, 0f))
+        assertEquals(1248, AaServiceDiscovery.splitPanelWidth(1920, 0.65f))
+        // 1248x720 is narrower than 16:9, so AA trims width rather than height.
+        val (widthMargin, heightMargin) = AaServiceDiscovery.autoMargin(AaResolution.R1920X1080, carWidth = 1248, carHeight = 720)
+        assertEquals(true, widthMargin > 0)
+        assertEquals(0, heightMargin)
+    }
+
+    @Test
     fun `this car (1920x720, 2point67-to-1) crops height off a 1920x1080 resolution`() {
         val (widthMargin, heightMargin) = AaServiceDiscovery.autoMargin(AaResolution.R1920X1080, carWidth = 1920, carHeight = 720)
 

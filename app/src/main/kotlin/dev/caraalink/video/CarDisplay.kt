@@ -180,6 +180,12 @@ class CarDisplay(
             context, display, w, h, wm, hm,
             onSurface = { s -> aaOnSurface?.invoke(s) },
             onTouch = { pointers, actionIndex, action -> aaOnTouch?.invoke(pointers, actionIndex, action) },
+            splitRatio = dev.caraalink.settings.AppSettings.splitRatio(context),
+            aaOnRight = dev.caraalink.settings.AppSettings.splitMode(context) == dev.caraalink.settings.AppSettings.SplitMode.AA_RIGHT,
+            onSplitRatioChanged = { ratio ->
+                dev.caraalink.settings.AppSettings.setSplitRatio(context, ratio)
+                logger.log("split: Android Auto now ${(ratio * 100).toInt()}% wide; its layout follows on the next start")
+            },
         )
     }
 

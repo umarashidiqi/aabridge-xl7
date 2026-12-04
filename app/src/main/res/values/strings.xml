@@ -123,6 +123,12 @@
     <string name="look_driver_hint">Dock dan tombol Android Auto pindah ke sisi pengemudi. Mobil Indonesia umumnya setir kanan, seperti XL7 dan Ertiga.</string>
     <string name="look_driver_left">Kiri</string>
     <string name="look_driver_right">Kanan</string>
+    <string name="look_split">Layar terbagi</string>
+    <string name="look_split_hint">Android Auto di satu sisi, jam, belokan berikutnya dan musik di sisi lain. Geser garis pembatas di layar mobil untuk mengatur lebarnya; tata letak Android Auto menyesuaikan saat dibuka lagi.</string>
+    <string name="look_split_off">Mati</string>
+    <string name="look_split_aa_left">AA di kiri</string>
+    <string name="look_split_aa_right">AA di kanan</string>
+    <string name="panel_nothing_playing">Tidak ada musik</string>
     <string name="look_color">Warna layar</string>
     <string name="look_color_hint">Koreksi layar head unit yang pucat atau warnanya terlalu dingin/hangat. Langsung terlihat di mobil saat digeser. Tidak berlaku di mode Layar HP.</string>
     <string name="look_color_brightness">Kecerahan</string>

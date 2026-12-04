@@ -119,6 +119,12 @@
     <string name="look_driver_hint">The Android Auto dock and buttons move to the driver\'s side. Indonesian cars such as the XL7 and Ertiga are right-hand drive.</string>
     <string name="look_driver_left">Left</string>
     <string name="look_driver_right">Right</string>
+    <string name="look_split">Split screen</string>
+    <string name="look_split_hint">Android Auto on one side, the time, next turn and music on the other. Drag the divider on the car screen to set the width; Android Auto\'s layout follows the next time it opens.</string>
+    <string name="look_split_off">Off</string>
+    <string name="look_split_aa_left">AA left</string>
+    <string name="look_split_aa_right">AA right</string>
+    <string name="panel_nothing_playing">Nothing playing</string>
     <string name="look_color">Screen colour</string>
     <string name="look_color_hint">Corrects a head unit screen that looks washed out or too cool/warm. Takes effect live in the car as you slide. Does not apply in Phone Screen mode.</string>
     <string name="look_color_brightness">Brightness</string>
