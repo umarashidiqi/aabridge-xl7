@@ -96,6 +96,17 @@ fun CustomizeScreen(onBack: () -> Unit) {
                 },
             )
         }
+        Section(R.string.look_prayer, R.string.look_prayer_hint) {
+            var prayer by remember { mutableStateOf(AppSettings.panelPrayer(context)) }
+            ChoiceRow(
+                listOf(stringResource(R.string.look_prayer_off), stringResource(R.string.look_prayer_on)),
+                selected = if (prayer) 1 else 0,
+                onSelect = { i ->
+                    prayer = i == 1
+                    AppSettings.setPanelPrayer(context, prayer)
+                },
+            )
+        }
         Section(R.string.look_theme, R.string.look_theme_hint) {
             var theme by remember { mutableStateOf(AppSettings.aaTheme(context)) }
             val themes = AaLook.Theme.entries

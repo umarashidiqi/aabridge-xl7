@@ -12,6 +12,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextClock
 import android.widget.TextView
 import dev.caraalink.R
@@ -20,38 +21,55 @@ import dev.caraalink.connection.ConnectionStateHolder
 import dev.caraalink.link.CarKeys
 
 /**
- * The panel beside Android Auto in split mode: the time, the next turn and what is playing, with
- * previous / play-pause / next. Plain views fed by [ConnectionStateHolder], nothing that renders on
- * its own, so the split costs the phone almost nothing beyond what Android Auto already does.
+ * The panel beside Android Auto in split mode: the time, this drive's speed, time and distance, the
+ * next prayer (when turned on), the next turn and what is playing, with previous / play-pause /
+ * next. Plain views refreshed once a second from [DriveStats] and [ConnectionStateHolder], nothing
+ * that renders on its own, so the split costs the phone almost nothing beyond Android Auto.
  */
 @SuppressLint("ViewConstructor")
 class SidePanel(context: Context) : FrameLayout(context) {
 
     private val home = LinearLayout(context)
 
+    private val speed = label(52f, TEXT, bold = true)
+    private val trip = label(16f, MUTED)
+    private val prayer = label(18f, ACCENT, bold = true)
     private val turn = label(22f, ACCENT, bold = true)
     private val song = label(22f, TEXT, bold = true)
     private val artist = label(18f, MUTED)
     private val playPause = button("⏯", KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
 
     private val listener: (ConnectionSnapshot) -> Unit = { snapshot -> post { show(snapshot) } }
+    private val tick = object : Runnable {
+        override fun run() {
+            showDrive()
+            postDelayed(this, 1_000)
+        }
+    }
 
     init {
         setBackgroundColor(BACKGROUND)
         home.orientation = LinearLayout.VERTICAL
         home.gravity = Gravity.CENTER
         home.setPadding(dp(20), dp(16), dp(20), dp(16))
-        addView(home, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        // A short (600 px) screen cannot always fit every line; scrolling beats cutting one off.
+        addView(ScrollView(context).apply {
+            isFillViewport = true
+            addView(home, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         home.addView(TextClock(context).apply {
             format12Hour = "h:mm"
             format24Hour = "HH:mm"
-            textSize = 56f
+            textSize = 40f
             setTextColor(TEXT)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
         })
+        home.addView(speed, spaced(dp(8)))
+        home.addView(trip, spaced(dp(0)))
+        home.addView(prayer, spaced(dp(12)))
         home.addView(turn, spaced(dp(12)))
-        home.addView(song, spaced(dp(24)))
+        home.addView(song, spaced(dp(20)))
         home.addView(artist, spaced(dp(4)))
         home.addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -67,10 +85,13 @@ class SidePanel(context: Context) : FrameLayout(context) {
         super.onAttachedToWindow()
         ConnectionStateHolder.addListener(listener)
         show(ConnectionStateHolder.snapshot)
+        removeCallbacks(tick)
+        post(tick)
     }
 
     override fun onDetachedFromWindow() {
         ConnectionStateHolder.removeListener(listener)
+        removeCallbacks(tick)
         super.onDetachedFromWindow()
     }
 
@@ -86,6 +107,39 @@ class SidePanel(context: Context) : FrameLayout(context) {
         artist.text = by.orEmpty()
         artist.visibility = if (by == null) View.GONE else View.VISIBLE
         playPause.text = if (playing?.playing == true) "⏸" else "▶"
+    }
+
+    /** Speed, this drive's time and distance, and the next prayer if the driver turned it on. */
+    private fun showDrive() {
+        val now = System.currentTimeMillis()
+        val kmh = dev.caraalink.car.DriveStats.speedKmh(now)
+        speed.text = android.text.SpannableStringBuilder().apply {
+            append(kmh?.toString() ?: "–")
+            val unit = length
+            append(" ").append(context.getString(R.string.panel_speed_unit))
+            setSpan(android.text.style.RelativeSizeSpan(0.35f), unit, length, 0)
+        }
+        val minutes = dev.caraalink.car.DriveStats.elapsedMs(now) / 60_000
+        trip.text = context.getString(
+            R.string.panel_trip,
+            "%d:%02d".format(minutes / 60, minutes % 60),
+            "%.1f".format(dev.caraalink.car.DriveStats.meters / 1000),
+        )
+        val lat = dev.caraalink.car.DriveStats.lastLat
+        val lon = dev.caraalink.car.DriveStats.lastLon
+        if (!dev.caraalink.settings.AppSettings.panelPrayer(context) || lat == null || lon == null) {
+            prayer.visibility = View.GONE
+            return
+        }
+        val next = runCatching { dev.caraalink.car.PrayerTimes.next(now, lat, lon) }.getOrNull()
+        if (next == null) {
+            prayer.visibility = View.GONE
+            return
+        }
+        val name = context.getString(PRAYER_NAMES.getValue(next.prayer))
+        val at = android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(next.atMillis))
+        prayer.text = context.getString(R.string.panel_prayer_next, name, at, next.minutesLeft)
+        prayer.visibility = View.VISIBLE
     }
 
     private fun label(size: Float, color: Int, bold: Boolean = false) = TextView(context).apply {
@@ -117,6 +171,13 @@ class SidePanel(context: Context) : FrameLayout(context) {
     ).toInt()
 
     private companion object {
+        val PRAYER_NAMES = mapOf(
+            dev.caraalink.car.PrayerTimes.Prayer.FAJR to R.string.prayer_fajr,
+            dev.caraalink.car.PrayerTimes.Prayer.DHUHR to R.string.prayer_dhuhr,
+            dev.caraalink.car.PrayerTimes.Prayer.ASR to R.string.prayer_asr,
+            dev.caraalink.car.PrayerTimes.Prayer.MAGHRIB to R.string.prayer_maghrib,
+            dev.caraalink.car.PrayerTimes.Prayer.ISHA to R.string.prayer_isha,
+        )
         // The phone's O21 dashboard palette, as on CarStatusPresentation.
         val BACKGROUND = Color.parseColor("#0A0E12")
         val SURFACE = Color.parseColor("#121A20")

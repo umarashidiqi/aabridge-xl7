@@ -83,6 +83,7 @@ class CarSession(
         // Android Auto's own word that music started, beside the phone's playback callback.
         dev.caraalink.aa.AaReconnectBus.onAaMediaPlaying = { acquireBluetoothAudio(true) }
         dev.caraalink.diagnostics.PerfStats.beginSession()
+        dev.caraalink.car.DriveStats.reset(System.currentTimeMillis())
         runCatching { context.getSystemService(android.os.PowerManager::class.java)?.addThermalStatusListener(thermalListener) }
         features.start()
         val usb = accessory
@@ -352,7 +353,8 @@ class CarSession(
         val (req, sent, enc) = statsAt
         logger.log("stats 5s: requests=${frameRequests - req} sent=${framesSent - sent} encoded=${framesEncoded - enc} " +
             "queued=${pullQueue.size} pending=$pendingRequests thermal=${thermalStatus()}/${ThermalPolicy.statusFromBattery(batteryTempC())} " +
-            "batt=${batteryTempC() ?: "?"}C bitrate=$liveBitRate | ${dev.caraalink.diagnostics.PerfStats.summary()}")
+            "batt=${batteryTempC() ?: "?"}C bitrate=$liveBitRate " +
+            "speed=${dev.caraalink.car.DriveStats.speedKmh(System.currentTimeMillis()) ?: "?"} trip=${"%.1f".format(dev.caraalink.car.DriveStats.meters / 1000)}km | ${dev.caraalink.diagnostics.PerfStats.summary()}")
         statsAt = Triple(frameRequests, framesSent, framesEncoded)
         // The OS listener never fires on ROMs without thermal reporting; the battery is checked here instead.
         onThermalStatus(thermalStatus())

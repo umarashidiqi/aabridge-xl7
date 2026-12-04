@@ -106,6 +106,10 @@ object AppSettings {
     fun setSplitCollapsed(context: Context, collapsed: Boolean) =
         prefs(context).edit().putBoolean("split_collapsed", collapsed).apply()
 
+    /** Next prayer time on the split panel; off unless the driver turns it on (not every driver prays). */
+    fun panelPrayer(context: Context): Boolean = prefs(context).getBoolean("panel_prayer", false)
+    fun setPanelPrayer(context: Context, on: Boolean) = prefs(context).edit().putBoolean("panel_prayer", on).apply()
+
     /** Share of the car screen width Android Auto gets in split mode, 0 when the split is off or the panel is hidden. */
     fun splitRatio(context: Context): Float =
         if (splitMode(context) == SplitMode.OFF || splitCollapsed(context)) 0f
