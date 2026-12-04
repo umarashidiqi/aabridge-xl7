@@ -124,6 +124,8 @@
     <string name="look_split_off">Off</string>
     <string name="look_split_aa_left">AA left</string>
     <string name="look_split_aa_right">AA right</string>
+    <string name="faq_calls_question">Keep phone calls off the car</string>
+    <string name="faq_open_bluetooth">Open Bluetooth settings</string>
     <string name="panel_nothing_playing">Nothing playing</string>
     <string name="look_color">Screen colour</string>
     <string name="look_color_hint">Corrects a head unit screen that looks washed out or too cool/warm. Takes effect live in the car as you slide. Does not apply in Phone Screen mode.</string>

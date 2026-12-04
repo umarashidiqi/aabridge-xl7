@@ -128,6 +128,8 @@
     <string name="look_split_off">Mati</string>
     <string name="look_split_aa_left">AA di kiri</string>
     <string name="look_split_aa_right">AA di kanan</string>
+    <string name="faq_calls_question">Panggilan telepon jangan masuk ke mobil</string>
+    <string name="faq_open_bluetooth">Buka pengaturan Bluetooth</string>
     <string name="panel_nothing_playing">Tidak ada musik</string>
     <string name="look_color">Warna layar</string>
     <string name="look_color_hint">Koreksi layar head unit yang pucat atau warnanya terlalu dingin/hangat. Langsung terlihat di mobil saat digeser. Tidak berlaku di mode Layar HP.</string>
