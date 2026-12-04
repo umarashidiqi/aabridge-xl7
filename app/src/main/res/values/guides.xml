@@ -66,6 +66,7 @@
         <item>Update gagal dengan \"App not installed\"</item>
         <item>Apakah aplikasi ini menghabiskan kuota?</item>
         <item>Bisa pakai kabel USB?</item>
+        <item>HP panas saat pakai hotspot</item>
     </string-array>
     <string-array name="faq_answers">
         <item>Pastikan hotspot HP menyala, head unit mobil tersambung ke hotspot itu, dan halaman phone-link terbuka di layar mobil. Lalu ketuk Sambungkan lagi. Kalau masih gagal, matikan dan nyalakan hotspot, atau restart head unit dengan mematikan mesin sebentar.</item>
@@ -82,6 +83,7 @@
         <item>Aplikasi yang terpasang dibuat dengan kunci lain, misalnya build dari komputer. Hapus AA Bridge CarbitLink, lalu pasang APK dari link unduhan resmi (s.id/bridge-xl7). Setelah itu update berikutnya bisa langsung dari aplikasi.</item>
         <item>Tidak untuk koneksi ke mobil: head unit tersambung lewat hotspot HP di jaringan lokal. Kuota hanya terpakai oleh aplikasi yang memang memakai internet, seperti Maps, Spotify atau YouTube.</item>
         <item>Bisa. Colok kabel data USB (bukan kabel charge saja) dari HP ke port USB head unit, lalu pilih AA Bridge CarbitLink saat Android bertanya. AA Bridge tersambung sendiri tanpa hotspot. Kalau tidak muncul pertanyaan, cabut-colok kabel atau coba port USB lain.</item>
+        <item>Lewat hotspot, Wi-Fi HP terus mengirim video ke mobil, sementara HP juga mengolah video Android Auto, memakai data seluler, dan sering sambil di-charge. AA Bridge menurunkan kualitas video sendiri saat HP mulai panas. Supaya lebih dingin: pilih kualitas Lancar di Beranda, pakai hotspot 5 GHz kalau head unit mendukung, hindari charger wireless dan sinar matahari langsung, atau pakai kabel USB.</item>
     </string-array>
 
     <string-array name="guide_radio_allow_steps">
