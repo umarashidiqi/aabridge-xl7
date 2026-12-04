@@ -82,6 +82,20 @@ fun CustomizeScreen(onBack: () -> Unit) {
                 },
             )
         }
+        Section(R.string.look_split, R.string.look_split_hint) {
+            var split by remember { mutableStateOf(AppSettings.splitMode(context)) }
+            val modes = AppSettings.SplitMode.entries
+            ChoiceRow(
+                listOf(R.string.look_split_off, R.string.look_split_aa_left, R.string.look_split_aa_right)
+                    .map { stringResource(it) },
+                selected = modes.indexOf(split),
+                onSelect = { i ->
+                    split = modes[i]
+                    AppSettings.setSplitMode(context, split)
+                    reconnect()
+                },
+            )
+        }
         Section(R.string.look_theme, R.string.look_theme_hint) {
             var theme by remember { mutableStateOf(AppSettings.aaTheme(context)) }
             val themes = AaLook.Theme.entries

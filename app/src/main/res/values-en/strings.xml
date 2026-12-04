@@ -119,6 +119,14 @@
     <string name="look_driver_hint">The Android Auto dock and buttons move to the driver\'s side. Indonesian cars such as the XL7 and Ertiga are right-hand drive.</string>
     <string name="look_driver_left">Left</string>
     <string name="look_driver_right">Right</string>
+    <string name="look_split">Split screen</string>
+    <string name="look_split_hint">Android Auto on one side, the time, next turn and music on the other. Drag the divider on the car screen to set the width; Android Auto\'s layout follows the next time it opens.</string>
+    <string name="look_split_off">Off</string>
+    <string name="look_split_aa_left">AA left</string>
+    <string name="look_split_aa_right">AA right</string>
+    <string name="faq_calls_question">Keep phone calls off the car</string>
+    <string name="faq_open_bluetooth">Open Bluetooth settings</string>
+    <string name="panel_nothing_playing">Nothing playing</string>
     <string name="look_color">Screen colour</string>
     <string name="look_color_hint">Corrects a head unit screen that looks washed out or too cool/warm. Takes effect live in the car as you slide. Does not apply in Phone Screen mode.</string>
     <string name="look_color_brightness">Brightness</string>
@@ -174,7 +182,7 @@
     <string name="settings_share_hint">Send the link to other owners of cars with a CarbitLink head unit</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto and YouTube on CarbitLink head units (Suzuki XL7, Ertiga and more). Download: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">What\'s new in this version</string>
-    <string name="whats_new">• The phone screen no longer freezes on the car with Android 16 phones\n• No more green status bar after the launch screen</string>
+    <string name="whats_new">• Split screen: Android Auto on one side, the time, next turn and music on the other. Drag to resize\n• A cooler phone: video quality steps down by itself as the phone heats up\n• FAQ: how to keep phone calls on the phone</string>
     <string name="whats_new_ok">OK</string>
     <string name="settings_about_hint">Version, phone code, licence</string>
     <string name="settings_setup_hint">Redo the permission and developer-mode steps</string>

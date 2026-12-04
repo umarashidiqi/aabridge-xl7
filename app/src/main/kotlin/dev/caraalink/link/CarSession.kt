@@ -29,6 +29,11 @@ class CarSession(
     private var transport: CarTransport? = null
     private var config: CaptureConfig? = null
     private var lastBitRate: Int = -1
+    /** What the running encoder is set to now: [lastBitRate], or lower while the phone is hot. */
+    private var liveBitRate: Int = -1
+    /** The hotspot: the Wi-Fi radio carries the stream as well, so heat is capped one step sooner. */
+    private val wireless = accessory == null
+    private val thermalListener = android.os.PowerManager.OnThermalStatusChangedListener { onThermalStatus(it) }
     private var encoder: CarVideoEncoder? = null
     private var pxc: PxcChannel? = null
     private val features = CarFeatures(context)
@@ -78,6 +83,7 @@ class CarSession(
         // Android Auto's own word that music started, beside the phone's playback callback.
         dev.caraalink.aa.AaReconnectBus.onAaMediaPlaying = { acquireBluetoothAudio(true) }
         dev.caraalink.diagnostics.PerfStats.beginSession()
+        runCatching { context.getSystemService(android.os.PowerManager::class.java)?.addThermalStatusListener(thermalListener) }
         features.start()
         val usb = accessory
         if (usb != null) {
@@ -115,8 +121,8 @@ class CarSession(
      * car's next `CONFIG_CAPTURE` instead of needing a reconnect.
      */
     fun streamLimits(): StreamLimits? {
-        val thermal = thermalStatus()
-        val thermalCap = ThermalPolicy.limitsFor(thermal)
+        val thermal = effectiveThermal(thermalStatus())
+        val thermalCap = ThermalPolicy.limitsFor(thermal, wireless)
         if (thermalCap != null) logger.log("thermal status $thermal -- capping the stream")
         val presetCap = if (dev.caraalink.settings.AppSettings.lightStream(context)) StreamLimits() else null
         return tightest(presetCap, thermalCap)
@@ -127,6 +133,31 @@ class CarSession(
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return@runCatching 0
         context.getSystemService(android.os.PowerManager::class.java)?.currentThermalStatus ?: 0
     }.getOrDefault(0)
+
+    /**
+     * The phone got hotter or cooler mid-drive. The car may not send another `CONFIG_CAPTURE` for the
+     * whole trip, so waiting for one let the phone keep heating at full bitrate. Only the bitrate moves
+     * here: rebuilding the encoder mid-AA tears the surface AA is streaming into.
+     */
+    private fun onThermalStatus(osStatus: Int) {
+        val enc = encoder ?: return
+        val status = effectiveThermal(osStatus)
+        val target = ThermalPolicy.liveBitRate(lastBitRate, status, wireless)
+        if (target == liveBitRate || target <= 0) return
+        logger.log("thermal status $status (os $osStatus, battery ${batteryTempC() ?: "?"}C) -- bitrate ${liveBitRate}bps -> ${target}bps")
+        enc.setBitRate(target)
+        liveBitRate = target
+    }
+
+    /** The hotter of what the OS reports and what the battery says; some ROMs never report at all. */
+    private fun effectiveThermal(osStatus: Int): Int = maxOf(osStatus, ThermalPolicy.statusFromBattery(batteryTempC()))
+
+    /** Battery temperature in °C for the drive log, or null when the phone does not report it. */
+    private fun batteryTempC(): Float? = runCatching {
+        val battery = context.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+        battery?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+            ?.takeIf { it != Int.MIN_VALUE }?.div(10f)
+    }.getOrNull()
 
     private fun onTransportClosed(reason: String) {
         Log.i(TAG, "transport closed: $reason")
@@ -141,6 +172,7 @@ class CarSession(
 
     private fun release() {
         released = true
+        runCatching { context.getSystemService(android.os.PowerManager::class.java)?.removeThermalStatusListener(thermalListener) }
         dev.caraalink.diagnostics.PerfStats.endSession(context)
         aaWatchdog.removeCallbacksAndMessages(null)
         pollThread?.interrupt()
@@ -319,8 +351,11 @@ class CarSession(
     private fun logStats() {
         val (req, sent, enc) = statsAt
         logger.log("stats 5s: requests=${frameRequests - req} sent=${framesSent - sent} encoded=${framesEncoded - enc} " +
-            "queued=${pullQueue.size} pending=$pendingRequests | ${dev.caraalink.diagnostics.PerfStats.summary()}")
+            "queued=${pullQueue.size} pending=$pendingRequests thermal=${thermalStatus()}/${ThermalPolicy.statusFromBattery(batteryTempC())} " +
+            "batt=${batteryTempC() ?: "?"}C bitrate=$liveBitRate | ${dev.caraalink.diagnostics.PerfStats.summary()}")
         statsAt = Triple(frameRequests, framesSent, framesEncoded)
+        // The OS listener never fires on ROMs without thermal reporting; the battery is checked here instead.
+        onThermalStatus(thermalStatus())
     }
 
     private val aaWatchdogTick = object : Runnable {
@@ -481,6 +516,7 @@ class CarSession(
             pullQueue.clear()
         }
         encoder = enc
+        liveBitRate = bitRate
         display.attach(enc.inputSurface, config.encodeWidth, config.encodeHeight)
         // First point the car display exists; once per session, since every CONFIG_CAPTURE lands here.
         if (!autoLaunchedAa) {

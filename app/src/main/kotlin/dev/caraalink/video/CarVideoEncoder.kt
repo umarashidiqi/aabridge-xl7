@@ -130,6 +130,13 @@ class CarVideoEncoder(
         runCatching { codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) }) }
     }
 
+    /** Changes the bitrate of the running encoder, without rebuilding it and its input surface. */
+    fun setBitRate(bps: Int) {
+        if (released) return
+        runCatching { codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, bps) }) }
+            .onFailure { log("encoder bitrate change failed: $it") }
+    }
+
     fun release() {
         if (released) return
         released = true

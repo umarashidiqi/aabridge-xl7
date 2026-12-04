@@ -1,0 +1,106 @@
+package dev.caraalink.video
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.view.MotionEvent
+import android.view.ViewGroup
+
+/**
+ * Two panels side by side with a divider the driver drags on the car screen.
+ *
+ * Adapted from AA-Bridge-Plus (github.com/IsmanCode/AA-Bridge-Plus, `video/SplitLayout.kt`, GPL-3.0).
+ * Child 0 is the left panel, child 1 the right one; [leftRatio] is the left panel's share of the
+ * width. The ratio follows the finger live, and [onRatioChanged] fires once on release so the caller
+ * saves it only then.
+ */
+@SuppressLint("ViewConstructor")
+class SplitLayout(
+    context: Context,
+    var leftRatio: Float,
+    private val minLeft: Float,
+    private val maxLeft: Float,
+    private val dividerPx: Int,
+    private val onRatioChanged: (Float) -> Unit,
+) : ViewGroup(context) {
+
+    private var dragging = false
+    private var dragStartX = 0f
+    private var dragStartRatio = 0f
+
+    private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1F2A30") }
+    private val gripPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#5EEAD4") }
+
+    init {
+        setWillNotDraw(false)
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        val h = MeasureSpec.getSize(heightMeasureSpec)
+        val left = leftWidth(w, dividerPx, leftRatio)
+        val exactH = MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY)
+        getChildAt(0)?.measure(MeasureSpec.makeMeasureSpec(left, MeasureSpec.EXACTLY), exactH)
+        getChildAt(1)?.measure(MeasureSpec.makeMeasureSpec((w - dividerPx - left).coerceAtLeast(0), MeasureSpec.EXACTLY), exactH)
+        setMeasuredDimension(w, h)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val w = r - l
+        val h = b - t
+        val left = leftWidth(w, dividerPx, leftRatio)
+        getChildAt(0)?.layout(0, 0, left, h)
+        getChildAt(1)?.layout(left + dividerPx, 0, w, h)
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        val left = leftWidth(width, dividerPx, leftRatio).toFloat()
+        canvas.drawRect(left, 0f, left + dividerPx, height.toFloat(), barPaint)
+        // A short bright grip in the middle says "drag me" without a label.
+        val cx = left + dividerPx / 2f
+        val half = dividerPx / 4f
+        canvas.drawRoundRect(cx - half, height / 2f - dividerPx * 2, cx + half, height / 2f + dividerPx * 2, half, half, gripPaint)
+    }
+
+    /** Takes the gesture only when it starts on the divider (widened so a finger finds it). */
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked != MotionEvent.ACTION_DOWN) return dragging
+        val left = leftWidth(width, dividerPx, leftRatio)
+        dragging = ev.x >= left - TOUCH_SLOP_PX && ev.x <= left + dividerPx + TOUCH_SLOP_PX
+        dragStartX = ev.x
+        dragStartRatio = leftRatio
+        return dragging
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(ev: MotionEvent): Boolean {
+        if (!dragging) return false
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_MOVE -> {
+                leftRatio = applyDrag(dragStartRatio, ev.x - dragStartX, width, dividerPx).coerceIn(minLeft, maxLeft)
+                requestLayout()
+                invalidate()
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                dragging = false
+                if (leftRatio != dragStartRatio) onRatioChanged(leftRatio)
+            }
+        }
+        return true
+    }
+
+    companion object {
+        private const val TOUCH_SLOP_PX = 24
+
+        /** Pixel width of the left panel. Pure, so it is tested without a device. */
+        fun leftWidth(totalWidth: Int, dividerPx: Int, ratio: Float): Int =
+            ((totalWidth - dividerPx).coerceAtLeast(0) * ratio.coerceIn(0f, 1f)).toInt()
+
+        /** The left share after a drag of [deltaPx] that started at [startRatio]. */
+        fun applyDrag(startRatio: Float, deltaPx: Float, totalWidth: Int, dividerPx: Int): Float =
+            (startRatio + deltaPx / (totalWidth - dividerPx).coerceAtLeast(1)).coerceIn(0f, 1f)
+    }
+}

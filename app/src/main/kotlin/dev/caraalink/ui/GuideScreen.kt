@@ -93,9 +93,17 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
                 val questions = stringArrayResource(R.array.faq_questions)
                 val answers = stringArrayResource(R.array.faq_answers)
                 var open by rememberSaveable { mutableIntStateOf(-1) }
+                val callsQuestion = stringResource(R.string.faq_calls_question)
                 Tile {
                     questions.forEachIndexed { i, q ->
-                        FaqItem(q, answers.getOrElse(i) { "" }, open == i) { open = if (open == i) -1 else i }
+                        FaqItem(q, answers.getOrElse(i) { "" }, open == i, onToggle = { open = if (open == i) -1 else i }) {
+                            // Apps cannot switch the call profile off themselves, so take the driver there.
+                            if (q == callsQuestion) {
+                                GlowButton(stringResource(R.string.faq_open_bluetooth), {
+                                    context.startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
+                                })
+                            }
+                        }
                     }
                 }
             }
@@ -165,7 +173,7 @@ private fun Notice(text: Int) {
 }
 
 @Composable
-private fun FaqItem(question: String, answer: String, open: Boolean, onToggle: () -> Unit) {
+private fun FaqItem(question: String, answer: String, open: Boolean, onToggle: () -> Unit, action: @Composable () -> Unit = {}) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onToggle).padding(vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -181,7 +189,10 @@ private fun FaqItem(question: String, answer: String, open: Boolean, onToggle: (
             )
         }
         AnimatedVisibility(open) {
-            Text(answer, color = Dash.Muted, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
+            Column {
+                Text(answer, color = Dash.Muted, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
+                action()
+            }
         }
     }
 }

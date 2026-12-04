@@ -91,6 +91,24 @@ object AppSettings {
     fun setAaDriverRight(context: Context, right: Boolean) =
         prefs(context).edit().putString("aa_driver_side", if (right) "right" else "left").apply()
 
+    /** Car screen split: off, or Android Auto on the left or right with the side panel beside it. */
+    enum class SplitMode(val key: String) { OFF("off"), AA_LEFT("left"), AA_RIGHT("right") }
+
+    fun splitMode(context: Context): SplitMode =
+        prefs(context).getString("split_mode", null).let { k -> SplitMode.entries.firstOrNull { it.key == k } } ?: SplitMode.OFF
+    fun setSplitMode(context: Context, mode: SplitMode) = prefs(context).edit().putString("split_mode", mode.key).apply()
+
+    /** Share of the car screen width Android Auto gets in split mode, 0 when the split is off. */
+    fun splitRatio(context: Context): Float =
+        if (splitMode(context) == SplitMode.OFF) 0f
+        else prefs(context).getFloat("split_ratio", DEFAULT_SPLIT_RATIO).coerceIn(MIN_SPLIT_RATIO, MAX_SPLIT_RATIO)
+    fun setSplitRatio(context: Context, ratio: Float) =
+        prefs(context).edit().putFloat("split_ratio", ratio.coerceIn(MIN_SPLIT_RATIO, MAX_SPLIT_RATIO)).apply()
+
+    const val DEFAULT_SPLIT_RATIO = 0.65f
+    const val MIN_SPLIT_RATIO = 0.4f
+    const val MAX_SPLIT_RATIO = 0.8f
+
     fun carColor(context: Context): AaLook.Color = prefs(context).let {
         AaLook.Color(
             it.getInt("car_color_brightness", 0), it.getInt("car_color_contrast", 100),

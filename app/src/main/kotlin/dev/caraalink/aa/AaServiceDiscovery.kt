@@ -214,7 +214,9 @@ object AaServiceDiscovery {
         // exclusive: FIT relies on the margin for a clean no-letterbox fit;
         // FILL needs the full uncropped frame to crop from itself.
         val (widthMargin, heightMargin) = if (AppSettings.aaAutoCrop(context) && AppSettings.aaFillMode(context) == AppSettings.AaFillMode.FIT) {
-            autoMargin(resolution, dev.caraalink.link.CarScreenInfo.width, dev.caraalink.link.CarScreenInfo.height)
+            // In split mode Android Auto fills only its panel, so it lays out for that shape instead.
+            val panelWidth = splitPanelWidth(dev.caraalink.link.CarScreenInfo.width, AppSettings.splitRatio(context))
+            autoMargin(resolution, panelWidth, dev.caraalink.link.CarScreenInfo.height)
         } else 0 to 0
         return Config(
             resolution = resolution, frameRate = frameRate, density = density,
@@ -228,6 +230,10 @@ object AaServiceDiscovery {
             driverPosition = if (AppSettings.aaDriverRight(context)) DRIVER_POSITION_RIGHT else DRIVER_POSITION_LEFT,
         )
     }
+
+    /** Width Android Auto gets on a [carWidth] screen at split [ratio]; the whole width when the split is off (0). */
+    fun splitPanelWidth(carWidth: Int, ratio: Float): Int =
+        if (ratio <= 0f || carWidth <= 0) carWidth else (carWidth * ratio).toInt()
 
     /** The smallest AA resolution of this orientation that covers the car's panel; null when the size is unknown or nothing covers it. */
     fun panelFitResolution(carWidth: Int, carHeight: Int, portrait: Boolean): AaResolution? {
