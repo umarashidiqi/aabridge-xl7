@@ -123,15 +123,23 @@ object UpdateChecker {
         return false
     }
 
-    /** The release notes without Markdown headings, cut to fit a dialog. */
-    internal fun shortNotes(body: String?, max: Int = 600): String {
-        val text = body.orEmpty()
-            .lineSequence()
-            .map { it.trimEnd() }
-            .filterNot { it.startsWith("# ") }
-            .map { it.removePrefix("## ").replace("**", "") }
-            .joinToString("\n")
-            .trim()
+    /**
+     * The release notes as plain text for the dialog: no Markdown headings or bold, "- " bullets as
+     * "• ", and a bullet's wrapped lines joined back so the text reflows on a narrow phone. The
+     * dialog scrolls, so [max] only guards against a runaway body.
+     */
+    internal fun shortNotes(body: String?, max: Int = 4000): String {
+        val lines = mutableListOf<String>()
+        body.orEmpty().lineSequence().map { it.trimEnd() }.filterNot { it.startsWith("# ") }.forEach { raw ->
+            val line = raw.removePrefix("## ").replace("**", "")
+            val continues = line.startsWith("  ") && line.isNotBlank() && lines.lastOrNull()?.isNotBlank() == true
+            when {
+                continues -> lines[lines.lastIndex] = lines.last() + " " + line.trim()
+                line.startsWith("- ") || line.startsWith("* ") -> lines += "• " + line.drop(2)
+                else -> lines += line
+            }
+        }
+        val text = lines.joinToString("\n").trim()
         return if (text.length <= max) text else text.take(max).substringBeforeLast('\n').trimEnd() + "\n…"
     }
 
@@ -236,7 +244,7 @@ object UpdateChecker {
         )
         AlertDialog.Builder(activity)
             .setTitle(activity.getString(dev.caraalink.R.string.update_available, info.title))
-            .setMessage(if (info.notes.isBlank()) ask else info.notes + "\n\n" + ask)
+            .setView(scrollingText(activity, if (info.notes.isBlank()) ask else info.notes + "\n\n" + ask))
             .setPositiveButton(dev.caraalink.R.string.update_download) { _, _ ->
                 if (info.apkUrl != null) {
                     downloadAndInstall(context, info.apkUrl, info.title, info.apkSha256)
@@ -246,6 +254,32 @@ object UpdateChecker {
             }
             .setNegativeButton(dev.caraalink.R.string.update_later, null)
             .show()
+    }
+
+    /**
+     * [text] in a ScrollView no taller than 60% of the screen. A long message through setMessage
+     * did not scroll on some phones and pushed Download / Later off the bottom; capping the height
+     * here keeps the buttons on screen and the notes scrollable on every skin.
+     */
+    private fun scrollingText(activity: android.app.Activity, text: String): android.view.View {
+        val density = activity.resources.displayMetrics.density
+        val maxHeight = (activity.resources.displayMetrics.heightPixels * 0.6f).toInt()
+        val body = android.widget.TextView(activity).apply {
+            this.text = text
+            textSize = 15f
+            setLineSpacing(0f, 1.15f)
+            val side = (24 * density).toInt()
+            setPadding(side, (12 * density).toInt(), side, (8 * density).toInt())
+        }
+        return object : android.widget.ScrollView(activity) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                super.onMeasure(widthMeasureSpec, android.view.View.MeasureSpec.makeMeasureSpec(maxHeight, android.view.View.MeasureSpec.AT_MOST))
+            }
+        }.apply {
+            isVerticalScrollBarEnabled = true
+            isScrollbarFadingEnabled = false
+            addView(body)
+        }
     }
 
     private fun openPage(context: Context, url: String) =
