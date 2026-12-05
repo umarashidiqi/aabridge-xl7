@@ -32,6 +32,14 @@
         <item>Pengaman saat berjalan bisa diatur di Pengaturan → Lanjutan → Layar HP.</item>
     </string-array>
 
+    <string-array name="guide_youtube_panel_steps">
+        <item>AA Bridge → Pengaturan → Tampilan Android Auto → Layar terbagi: pilih AA di kiri atau AA di kanan.</item>
+        <item>Di halaman yang sama, pastikan Shortcut di panel: Tampilkan.</item>
+        <item>Sambungkan ke mobil. Di panel samping, ketuk YouTube (atau YouTube Music, Spotify, Google).</item>
+        <item>Sentuh kolom pencarian, keyboard muncul di panel. Ketuk video untuk memutar; video bisa dibuat layar penuh.</item>
+        <item>Dipakai tanpa login akun Google. Kalau gambar di mobil jadi patah-patah (HP lama), tutup halamannya atau sembunyikan shortcut-nya.</item>
+    </string-array>
+
     <string-array name="guide_fermata_install_steps">
         <item>Unduh Fermata Auto (fermata-auto-…-arm64.apk) dari halaman rilis resmi di GitHub, lalu pasang.</item>
         <item>Buka Fermata di HP dan izinkan semua permintaannya.</item>
