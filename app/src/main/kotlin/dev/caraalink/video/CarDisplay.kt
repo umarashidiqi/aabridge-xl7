@@ -237,6 +237,8 @@ class CarDisplay(
         val now = SystemClock.uptimeMillis()
         if (action == MotionEvent.ACTION_DOWN) touchDownAt = now
         val ev = MotionEvent.obtain(touchDownAt, now, action, x, y, 0)
+        // WebView (Chromium) ignores touches that do not come from a touchscreen.
+        ev.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
         view.dispatchTouchEvent(ev)
         ev.recycle()
     }

@@ -58,12 +58,14 @@ class AaCarPresentation(
 ) : Presentation(context, display) {
 
     private var surface: Surface? = null
+    private lateinit var root: FrameLayout
+    private var fullscreen: View? = null
     private val touchLogger = dev.caraalink.diagnostics.DiagnosticLogger(context, "aa-touch")
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val root = FrameLayout(context).apply { setBackgroundColor(Color.BLACK) }
+        root = FrameLayout(context).apply { setBackgroundColor(Color.BLACK) }
         val area = FrameLayout(context)
         val texture = TextureView(context)
         // The handshake can take a while; say so until the first frame lands instead of showing black.
@@ -209,7 +211,7 @@ class AaCarPresentation(
             onRatioChanged = { left -> onSplitRatioChanged(if (aaOnRight) 1f - left else left) },
             onCollapse = onSplitCollapse,
         ).apply {
-            val panel = SidePanel(context)
+            val panel = SidePanel(context, ::showFullscreen)
             addView(if (aaOnRight) panel else aaPanel)
             addView(if (aaOnRight) aaPanel else panel)
         }
@@ -229,6 +231,29 @@ class AaCarPresentation(
         }
         isClickable = true
         setOnClickListener { onSplitExpand() }
+    }
+
+    /** A web video going full screen covers the whole car screen, Android Auto included, with a ✕. */
+    private fun showFullscreen(video: View?, exit: () -> Unit) {
+        fullscreen?.let { root.removeView(it) }
+        fullscreen = null
+        if (video == null) return
+        fullscreen = FrameLayout(context).apply {
+            setBackgroundColor(Color.BLACK)
+            addView(video, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            addView(TextView(context).apply {
+                text = "✕"
+                textSize = 24f
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.argb(170, 0, 0, 0)); cornerRadius = dp(28).toFloat()
+                }
+                isClickable = true
+                setOnClickListener { exit() }
+            }, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.TOP or Gravity.END).apply { setMargins(dp(16), dp(16), dp(16), dp(16)) })
+        }
+        root.addView(fullscreen, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
     private fun dp(v: Int) = TypedValue.applyDimension(
