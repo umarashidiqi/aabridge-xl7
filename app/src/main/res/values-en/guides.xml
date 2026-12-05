@@ -67,6 +67,7 @@
         <item>Does this app use mobile data?</item>
         <item>Can I use a USB cable?</item>
         <item>Phone gets hot on the hotspot</item>
+        <item>Cannot sign in to YouTube in the split panel</item>
         <item>@string/faq_calls_question</item>
     </string-array>
     <string-array name="faq_answers">
@@ -85,6 +86,7 @@
         <item>Not for the connection to the car: the car connects over the phone hotspot on the local network. Mobile data is only used by apps that actually use the internet, such as Maps, Spotify or YouTube.</item>
         <item>Yes. Plug a USB data cable (not a charge-only cable) from the phone into the car USB port, then choose AA Bridge CarbitLink when Android asks. AA Bridge connects on its own without a hotspot. If no prompt appears, unplug and replug the cable or try another USB port.</item>
         <item>Over the hotspot the phone\'s Wi-Fi sends video to the car nonstop, while the phone also processes Android Auto\'s video, uses mobile data, and is often charging. AA Bridge lowers the video quality by itself when the phone starts to heat up. To keep it cooler: choose Smooth quality on Home, use a 5 GHz hotspot if the head unit supports it, avoid wireless chargers and direct sunlight, or use a USB cable.</item>
+        <item>Google does not allow signing in inside an app\'s browser, so YouTube, YT Music and Google in the panel run signed out (with ads, no subscriptions). Spotify web can sign in with a Spotify email and password. A keyboard appears on the panel when a search field is tapped. Video is for passengers or while parked only.</item>
         <item>Calls reach the head unit over Bluetooth, not through AA Bridge. Open Bluetooth settings, tap ⚙ next to the head unit, turn off Phone calls and leave Media audio on. Calls then ring and are answered on the phone, while music still plays in the car. The car\'s microphone and speakers are no longer used for calls. The setting is kept, so this is needed only once.</item>
     </string-array>
 

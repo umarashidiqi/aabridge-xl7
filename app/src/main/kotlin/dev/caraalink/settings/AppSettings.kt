@@ -96,14 +96,34 @@ object AppSettings {
 
     fun splitMode(context: Context): SplitMode =
         prefs(context).getString("split_mode", null).let { k -> SplitMode.entries.firstOrNull { it.key == k } } ?: SplitMode.OFF
-    fun setSplitMode(context: Context, mode: SplitMode) = prefs(context).edit().putString("split_mode", mode.key).apply()
+    /** Choosing a split mode on the phone also brings a hidden panel back. */
+    fun setSplitMode(context: Context, mode: SplitMode) =
+        prefs(context).edit().putString("split_mode", mode.key).putBoolean("split_collapsed", false).apply()
 
-    /** Share of the car screen width Android Auto gets in split mode, 0 when the split is off. */
+    /** The driver dragged the panel away on the car screen; Android Auto has the whole screen until they bring it back. */
+    fun splitCollapsed(context: Context): Boolean =
+        splitMode(context) != SplitMode.OFF && prefs(context).getBoolean("split_collapsed", false)
+    fun setSplitCollapsed(context: Context, collapsed: Boolean) =
+        prefs(context).edit().putBoolean("split_collapsed", collapsed).apply()
+
+    /** Next prayer time on the split panel; off unless the driver turns it on (not every driver prays). */
+    fun panelPrayer(context: Context): Boolean = prefs(context).getBoolean("panel_prayer", false)
+    fun setPanelPrayer(context: Context, on: Boolean) = prefs(context).edit().putBoolean("panel_prayer", on).apply()
+
+    /** The YouTube / Spotify / Google shortcuts on the split panel; on unless the driver wants a quieter panel. */
+    fun panelSites(context: Context): Boolean = prefs(context).getBoolean("panel_sites", true)
+    fun setPanelSites(context: Context, on: Boolean) = prefs(context).edit().putBoolean("panel_sites", on).apply()
+
+    /** Share of the car screen width Android Auto gets in split mode, 0 when the split is off or the panel is hidden. */
     fun splitRatio(context: Context): Float =
-        if (splitMode(context) == SplitMode.OFF) 0f
+        if (splitMode(context) == SplitMode.OFF || splitCollapsed(context)) 0f
         else prefs(context).getFloat("split_ratio", DEFAULT_SPLIT_RATIO).coerceIn(MIN_SPLIT_RATIO, MAX_SPLIT_RATIO)
     fun setSplitRatio(context: Context, ratio: Float) =
         prefs(context).edit().putFloat("split_ratio", ratio.coerceIn(MIN_SPLIT_RATIO, MAX_SPLIT_RATIO)).apply()
+
+    /** The site open in the split panel, so it comes back when Android Auto restarts; null on the panel's home. */
+    fun lastWebUrl(context: Context): String? = prefs(context).getString("last_web_url", null)
+    fun setLastWebUrl(context: Context, url: String?) = prefs(context).edit().putString("last_web_url", url).apply()
 
     const val DEFAULT_SPLIT_RATIO = 0.65f
     const val MIN_SPLIT_RATIO = 0.4f

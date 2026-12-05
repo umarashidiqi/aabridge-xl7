@@ -50,15 +50,22 @@ class AaCarPresentation(
     private val aaOnRight: Boolean = false,
     /** The driver let go of the divider: Android Auto's new share, to be saved. */
     private val onSplitRatioChanged: (Float) -> Unit = {},
+    /** The driver dragged the panel off the screen edge. */
+    private val onSplitCollapse: () -> Unit = {},
+    /** The panel is hidden: a tab on this edge brings it back. 0 none, -1 left edge, 1 right edge. */
+    private val hiddenPanelEdge: Int = 0,
+    private val onSplitExpand: () -> Unit = {},
 ) : Presentation(context, display) {
 
     private var surface: Surface? = null
+    private lateinit var root: FrameLayout
+    private var fullscreen: View? = null
     private val touchLogger = dev.caraalink.diagnostics.DiagnosticLogger(context, "aa-touch")
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val root = FrameLayout(context).apply { setBackgroundColor(Color.BLACK) }
+        root = FrameLayout(context).apply { setBackgroundColor(Color.BLACK) }
         val area = FrameLayout(context)
         val texture = TextureView(context)
         // The handshake can take a while; say so until the first frame lands instead of showing black.
@@ -183,7 +190,14 @@ class AaCarPresentation(
      * [aaPanel]; `area`'s layout listener then rescales the video to it, touch mapping included.
      */
     private fun splitOrFull(aaPanel: View): View {
-        if (splitRatio <= 0f) return aaPanel
+        if (splitRatio <= 0f) {
+            if (hiddenPanelEdge == 0) return aaPanel
+            return FrameLayout(context).apply {
+                addView(aaPanel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                addView(panelTab(), FrameLayout.LayoutParams(dp(28), dp(96),
+                    Gravity.CENTER_VERTICAL or if (hiddenPanelEdge < 0) Gravity.START else Gravity.END))
+            }
+        }
         val min = dev.caraalink.settings.AppSettings.MIN_SPLIT_RATIO
         val max = dev.caraalink.settings.AppSettings.MAX_SPLIT_RATIO
         // SplitLayout's ratio is its left child's share; with AA on the right that is the panel's.
@@ -193,12 +207,53 @@ class AaCarPresentation(
             minLeft = if (aaOnRight) 1f - max else min,
             maxLeft = if (aaOnRight) 1f - min else max,
             dividerPx = dp(16),
+            panelOnRight = !aaOnRight,
             onRatioChanged = { left -> onSplitRatioChanged(if (aaOnRight) 1f - left else left) },
+            onCollapse = onSplitCollapse,
         ).apply {
-            val panel = SidePanel(context)
+            val panel = SidePanel(context, ::showFullscreen)
             addView(if (aaOnRight) panel else aaPanel)
             addView(if (aaOnRight) aaPanel else panel)
         }
+    }
+
+    /** A small half-round tab on the screen edge where the hidden panel was; a tap brings it back. */
+    private fun panelTab() = TextView(context).apply {
+        val onLeft = hiddenPanelEdge < 0
+        text = if (onLeft) "›" else "‹"
+        textSize = 22f
+        setTextColor(Color.WHITE)
+        gravity = Gravity.CENTER
+        val r = dp(48).toFloat()
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.argb(200, 13, 148, 136))
+            cornerRadii = if (onLeft) floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f) else floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
+        }
+        isClickable = true
+        setOnClickListener { onSplitExpand() }
+    }
+
+    /** A web video going full screen covers the whole car screen, Android Auto included, with a ✕. */
+    private fun showFullscreen(video: View?, exit: () -> Unit) {
+        fullscreen?.let { root.removeView(it) }
+        fullscreen = null
+        if (video == null) return
+        fullscreen = FrameLayout(context).apply {
+            setBackgroundColor(Color.BLACK)
+            addView(video, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            addView(TextView(context).apply {
+                text = "✕"
+                textSize = 24f
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.argb(170, 0, 0, 0)); cornerRadius = dp(28).toFloat()
+                }
+                isClickable = true
+                setOnClickListener { exit() }
+            }, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.TOP or Gravity.END).apply { setMargins(dp(16), dp(16), dp(16), dp(16)) })
+        }
+        root.addView(fullscreen, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
     private fun dp(v: Int) = TypedValue.applyDimension(

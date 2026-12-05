@@ -307,21 +307,23 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
         )
     }
     Spacer(Modifier.height(Dash.Space.md))
+    val portsBusy = connection.hotspotStatus == HotspotStatus.PORTS_BUSY
     val title = when (state) {
         HomeState.READY -> stringResource(R.string.home_ready_title)
         HomeState.NEEDS_TAP -> stringResource(R.string.home_needs_tap_title)
         HomeState.CONNECTED -> stringResource(R.string.ring_connected)
         HomeState.WAITING_HOTSPOT -> stringResource(R.string.home_hotspot_waiting_title)
-        HomeState.NOT_FOUND -> stringResource(R.string.home_not_found_title)
+        HomeState.NOT_FOUND -> stringResource(if (portsBusy) R.string.home_ports_busy_title else R.string.home_not_found_title)
     }
     val subtitle = when (state) {
         HomeState.NEEDS_TAP -> stringResource(R.string.home_step_of, 1, stringResource(R.string.home_step_server_off))
         HomeState.READY -> stringResource(R.string.home_step_of, 2, stringResource(R.string.home_step_hotspot))
-        HomeState.NOT_FOUND -> stringResource(R.string.home_not_found_body)
+        HomeState.NOT_FOUND -> stringResource(if (portsBusy) R.string.home_ports_busy_body else R.string.home_not_found_body)
         HomeState.WAITING_HOTSPOT -> when (connection.hotspotStatus) {
             HotspotStatus.SEARCHING -> stringResource(R.string.home_hotspot_searching)
             HotspotStatus.GREETED -> stringResource(R.string.home_hotspot_greeted)
             HotspotStatus.NOT_FOUND -> stringResource(R.string.home_hotspot_not_found)
+            HotspotStatus.PORTS_BUSY -> stringResource(R.string.home_ports_busy_body)
             HotspotStatus.IDLE -> stringResource(R.string.home_step_of, 3, stringResource(R.string.home_step_waiting))
         }
         HomeState.CONNECTED -> when {
@@ -345,13 +347,6 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
         Spacer(Modifier.height(Dash.Space.md))
         // On a holiday the tribute card takes the tip's place, until the driver closes it.
         if (!FestiveCard(festive)) InfoNote(painterResource(R.drawable.ic_usb), stringResource(R.string.home_usb_short))
-    }
-    // After a drive: how it went, so "it stuttered" comes with numbers.
-    if (state == HomeState.READY) {
-        sessionLine(context, remember { dev.caraalink.diagnostics.PerfStats.lastSession(context) })?.let {
-            Spacer(Modifier.height(Dash.Space.xs))
-            Text(stringResource(R.string.last_session_title) + ": " + it, style = MaterialTheme.typography.bodySmall, color = Dash.Muted, textAlign = TextAlign.Center)
-        }
     }
     if (state == HomeState.CONNECTED) {
         val turn = connection.nextTurn

@@ -186,7 +186,27 @@ class CarDisplay(
                 dev.caraalink.settings.AppSettings.setSplitRatio(context, ratio)
                 logger.log("split: Android Auto now ${(ratio * 100).toInt()}% wide; its layout follows on the next start")
             },
+            onSplitCollapse = { setSplitHidden(true) },
+            hiddenPanelEdge = when {
+                !dev.caraalink.settings.AppSettings.splitCollapsed(context) -> 0
+                dev.caraalink.settings.AppSettings.splitMode(context) == dev.caraalink.settings.AppSettings.SplitMode.AA_RIGHT -> -1
+                else -> 1
+            },
+            onSplitExpand = { setSplitHidden(false) },
         )
+    }
+
+    /**
+     * Hides or brings back the split panel from the car screen. Android Auto only lays itself out for
+     * a new shape when it starts, so it is reopened -- after this touch has finished dispatching, since
+     * the reopen dismisses the presentation the touch is in.
+     */
+    private fun setSplitHidden(hidden: Boolean) {
+        // A second tap before Android Auto reopens would reopen it twice; the first one is enough.
+        if (dev.caraalink.settings.AppSettings.splitCollapsed(context) == hidden) return
+        dev.caraalink.settings.AppSettings.setSplitCollapsed(context, hidden)
+        logger.log(if (hidden) "split: collapsed, Android Auto takes the whole screen" else "split: expanded")
+        main.post { dev.caraalink.aa.AaReconnectBus.onVideoSettingsChanged?.invoke() }
     }
 
     /**
@@ -217,6 +237,8 @@ class CarDisplay(
         val now = SystemClock.uptimeMillis()
         if (action == MotionEvent.ACTION_DOWN) touchDownAt = now
         val ev = MotionEvent.obtain(touchDownAt, now, action, x, y, 0)
+        // WebView (Chromium) ignores touches that do not come from a touchscreen.
+        ev.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
         view.dispatchTouchEvent(ev)
         ev.recycle()
     }

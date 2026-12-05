@@ -21,7 +21,15 @@ import org.json.JSONObject
 class CarFeatures(private val context: Context) {
 
     @Volatile private var last: Location? = null
-    private val listener = LocationListener { last = it }
+    private val listener = LocationListener {
+        last = it
+        dev.caraalink.car.DriveStats.onFix(
+            it.latitude, it.longitude,
+            speed = if (it.hasSpeed()) it.speed else null,
+            accuracyM = if (it.hasAccuracy()) it.accuracy else null,
+            timeMs = System.currentTimeMillis(),
+        )
+    }
     private var started = false
 
     fun start() {
@@ -30,6 +38,8 @@ class CarFeatures(private val context: Context) {
         try {
             lm.getProviders(true).forEach { p ->
                 lm.getLastKnownLocation(p)?.let { if (last == null || it.time > last!!.time) last = it }
+                // Where the phone was, for the panel's prayer times; not part of this drive's distance.
+                last?.let { dev.caraalink.car.DriveStats.onFix(it.latitude, it.longitude, null, null, it.time, counts = false) }
                 lm.requestLocationUpdates(p, 1000L, 0f, listener, Looper.getMainLooper())
             }
             started = true

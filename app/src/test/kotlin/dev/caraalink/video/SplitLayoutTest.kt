@@ -23,4 +23,15 @@ class SplitLayoutTest {
         assertEquals(1f, SplitLayout.applyDrag(0.9f, 5000f, 1936, 16), 0f)
         assertEquals(0f, SplitLayout.applyDrag(0.1f, -5000f, 1936, 16), 0f)
     }
+
+    @Test
+    fun lettingGoAtTheEdgeHidesThePanelOnThatSideOnly() {
+        // Panel on the right: dragging the divider right past 90% hides it.
+        assertEquals(true, SplitLayout.collapses(0.95f, panelOnRight = true))
+        assertEquals(false, SplitLayout.collapses(0.85f, panelOnRight = true))
+        assertEquals(false, SplitLayout.collapses(0.02f, panelOnRight = true))
+        // Panel on the left: dragging left past 10% hides it.
+        assertEquals(true, SplitLayout.collapses(0.05f, panelOnRight = false))
+        assertEquals(false, SplitLayout.collapses(0.95f, panelOnRight = false))
+    }
 }
