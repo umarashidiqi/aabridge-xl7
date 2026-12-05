@@ -211,7 +211,7 @@
     <string name="settings_share_hint">Kirim link ke sesama pemilik mobil dengan head unit CarbitLink</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto dan YouTube di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya). Unduh: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">Yang baru di versi ini</string>
-    <string name="whats_new">• Android Auto tidak lagi putus-nyambung saat navigasi Google Maps berjalan\n• Layar mobil menampilkan \"Terputus dari HP\" saat diputus dari HP\n• Pesan jelas kalau port dipakai aplikasi sambungan mobil lain\n• Kontak lewat Facebook di Butuh bantuan?</string>
+    <string name="whats_new">• YouTube, YouTube Music, Spotify dan Google langsung di panel layar terbagi\n• Keyboard di layar mobil untuk mengetik pencarian\n• Video bisa layar penuh di mobil\n• Tombolnya bisa disembunyikan di Pengaturan › Shortcut di panel</string>
     <string name="whats_new_ok">Oke</string>
     <string name="settings_about_hint">Versi, kode HP, lisensi</string>
     <string name="settings_setup_hint">Ulangi langkah izin dan mode developer</string>
