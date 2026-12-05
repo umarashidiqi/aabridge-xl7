@@ -36,4 +36,12 @@ class TripMathTest {
         assertEquals(true, TripMath.precise(8f))
         assertEquals(false, TripMath.precise(80f))
     }
+
+    @Test
+    fun aParkedCarAddsNoDistanceEvenWhenTheGpsDrifts() {
+        // A parked test drifted 100 m with steps over 5 m; the GPS's own speed said ~0.
+        assertEquals(false, TripMath.moving(0.3f))
+        assertEquals(true, TripMath.moving(8f))
+        assertEquals(true, TripMath.moving(null))
+    }
 }

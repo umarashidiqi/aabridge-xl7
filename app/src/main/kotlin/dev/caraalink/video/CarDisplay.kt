@@ -202,6 +202,8 @@ class CarDisplay(
      * the reopen dismisses the presentation the touch is in.
      */
     private fun setSplitHidden(hidden: Boolean) {
+        // A second tap before Android Auto reopens would reopen it twice; the first one is enough.
+        if (dev.caraalink.settings.AppSettings.splitCollapsed(context) == hidden) return
         dev.caraalink.settings.AppSettings.setSplitCollapsed(context, hidden)
         logger.log(if (hidden) "split: collapsed, Android Auto takes the whole screen" else "split: expanded")
         main.post { dev.caraalink.aa.AaReconnectBus.onVideoSettingsChanged?.invoke() }

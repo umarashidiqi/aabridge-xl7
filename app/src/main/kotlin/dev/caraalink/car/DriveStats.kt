@@ -48,7 +48,7 @@ object DriveStats {
         val from = anchor
         if (from == null) {
             anchor = fix
-        } else {
+        } else if (TripMath.moving(speed)) {
             val step = TripMath.step(from, fix) ?: return // a GPS jump: drop it, keep the anchor
             if (step > 0) {
                 meters += step
@@ -79,6 +79,11 @@ object TripMath {
     const val MIN_STEP_M = 5.0
     /** Faster than this (252 km/h) between two fixes is a GPS jump. */
     const val MAX_SPEED_MPS = 70.0
+    /** Below this (4 km/h) by the GPS's own speed, the car is parked: a parked test still drifted 100 m. */
+    const val MOVING_MPS = 1.1f
+
+    /** Whether a fix may add distance: the GPS says the car moves, or it gives no speed to go by. */
+    fun moving(speedMps: Float?): Boolean = speedMps == null || speedMps >= MOVING_MPS
 
     fun precise(accuracyM: Float?): Boolean = accuracyM == null || accuracyM <= MAX_ACCURACY_M
 
