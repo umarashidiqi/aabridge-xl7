@@ -171,6 +171,25 @@ class CarSession(
         transport?.stop("stopped by user") ?: release()
     }
 
+    /**
+     * The driver's own Disconnect: puts "Disconnected from the phone" on the car screen first, so the
+     * head unit is not left on a frozen frame, then stops. Without a car taking frames it stops at once.
+     */
+    fun stopWithNotice(onDone: () -> Unit) {
+        if (dataStream == null) {
+            stop()
+            onDone()
+            return
+        }
+        logger.log("showStatus DISCONNECTED before stopping")
+        display.hidePhone()
+        display.showStatus(CarScreen.DISCONNECTED)
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        // A still screen gives the encoder nothing to send, so ask for a whole frame once it is drawn.
+        main.postDelayed({ encoder?.requestKeyFrame() }, NOTICE_KEYFRAME_MS)
+        main.postDelayed({ stop(); onDone() }, NOTICE_MS)
+    }
+
     private fun release() {
         released = true
         runCatching { context.getSystemService(android.os.PowerManager::class.java)?.removeThermalStatusListener(thermalListener) }
@@ -715,6 +734,9 @@ class CarSession(
         private const val APPSTATUS_BACKGROUND = 0x20030
         private const val MAX_PULL_QUEUE = 2
         private const val ENCODER_STALL_MS = 200L
+        /** How long "Disconnected from the phone" stays up before the link closes, and when its keyframe is asked for. */
+        private const val NOTICE_MS = 1_500L
+        private const val NOTICE_KEYFRAME_MS = 300L
         /** A frame queued longer than this means the car fell behind: skip ahead to a fresh keyframe. */
         private const val MAX_PUSH_LAG_MS = 150L
         private const val AA_WATCHDOG_CHECK_MS = 5_000L

@@ -17,4 +17,7 @@ enum class HotspotStatus {
 
     /** Nothing answered on our network: the car is on the hotspot but not reachable. */
     NOT_FOUND,
+
+    /** Another app holds every port the car dials, so it would reach that app instead of us. */
+    PORTS_BUSY,
 }

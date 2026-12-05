@@ -111,8 +111,12 @@ class UsbLinkForegroundService : Service() {
                 if (intent.getStringExtra(EXTRA_MODE) == "phone") AppSettings.CarMode.PHONE else AppSettings.CarMode.AA,
             )
             ACTION_STOP -> {
+                // Set first: nothing reconnects while the car shows "Disconnected" for a moment. The session
+                // reports its end (and clears `session`) before this callback, so only `stopping` is checked:
+                // a new start in the meantime clears it, and that one must not be torn down.
                 stopping = true
-                stopSelfCleanly()
+                val s = session
+                if (s == null) stopSelfCleanly() else s.stopWithNotice { handler.post { if (stopping) stopSelfCleanly() } }
             }
         }
         return START_NOT_STICKY
@@ -300,6 +304,14 @@ class UsbLinkForegroundService : Service() {
                 hotspotAddress = HotspotDiscovery.hotspotAddress(), hotspotStatus = HotspotStatus.SEARCHING)
         }
         startSession()
+        // Another phone-link app (the head unit's own, often) holds every port: the car would dial it,
+        // not us, so searching and greeting the car cannot help. Say so instead of waiting two minutes.
+        if (!SocketTransport.listening) {
+            wirelessLog.log("hotspot: every port is taken by another app -- not searching")
+            ConnectionStateHolder.update { it.copy(hotspotStatus = HotspotStatus.PORTS_BUSY) }
+            endWaiting(WirelessPhase.NOT_FOUND)
+            return
+        }
         armWaitTimeout(HOTSPOT_TIMEOUT_MS) { endWaiting(WirelessPhase.NOT_FOUND) }
         // The car is on our network but not dialling, so go and find it: it is a DHCP client and
         // Android will not say who it is. Runs on its own thread -- mDNS waits are long.
@@ -337,7 +349,7 @@ class UsbLinkForegroundService : Service() {
                     if (attempt < MAX_HOTSPOT_DISCOVERY_ATTEMPTS) {
                         val delay = HOTSPOT_DISCOVERY_RETRY_MS * attempt
                         wirelessLog.log("hotspot: asking again in ${delay}ms (attempt ${attempt + 1}/$MAX_HOTSPOT_DISCOVERY_ATTEMPTS)")
-                        handler.postDelayed({ armHotspotDiscovery(attempt + 1) }, delay)
+                        handler.postDelayed({ retryHotspotDiscovery(generation, attempt + 1) }, delay)
                     }
                     return@post
                 }
@@ -348,12 +360,18 @@ class UsbLinkForegroundService : Service() {
                 if (attempt < MAX_HOTSPOT_DISCOVERY_ATTEMPTS) {
                     val delay = HOTSPOT_DISCOVERY_RETRY_MS * attempt
                     wirelessLog.log("hotspot: retrying in ${delay}ms (attempt ${attempt + 1}/$MAX_HOTSPOT_DISCOVERY_ATTEMPTS)")
-                    handler.postDelayed({ armHotspotDiscovery(attempt + 1) }, delay)
+                    handler.postDelayed({ retryHotspotDiscovery(generation, attempt + 1) }, delay)
                 } else {
                     wirelessLog.log("hotspot: gave up looking for the car after $attempt attempt(s)")
                 }
             }
         }, "hotspot-discovery").apply { isDaemon = true }.start()
+    }
+
+    /** A retry queued before the car dialled in (or before a stop) must not start another sweep. */
+    private fun retryHotspotDiscovery(generation: Int, attempt: Int) {
+        if (stopping || streamed || discoveryAttempt != generation) return
+        armHotspotDiscovery(attempt)
     }
 
     // --- USB cable: the phone is the head unit's AOA accessory, as with CarbitLink's own app ---

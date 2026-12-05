@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Face
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,10 +48,12 @@ import dev.caraalink.ui.theme.Dash
 const val SUPPORT_EMAIL = "umar.namaku@gmail.com"
 const val SUPPORT_DISCORD_NAME = "umarasik"
 const val SUPPORT_DISCORD_ID = "593383394919055384"
+const val SUPPORT_FACEBOOK_NAME = "umarashidiqi"
+const val SUPPORT_FACEBOOK_URL = "https://www.facebook.com/$SUPPORT_FACEBOOK_NAME"
 
 /**
  * Where to get help: email, prefilled with the version and the phone's code so a donation or a
- * bug can be found, and Discord. Shown in Settings, on the donation page and under the FAQ.
+ * bug can be found, Discord and Facebook. Shown in Settings, on the donation page and under the FAQ.
  */
 @Composable
 fun SupportCard(modifier: Modifier = Modifier, initiallyOpen: Boolean = false) {
@@ -101,6 +104,13 @@ fun SupportCard(modifier: Modifier = Modifier, initiallyOpen: Boolean = false) {
                     Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.com/users/$SUPPORT_DISCORD_ID")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
             }
+        }
+        Spacer(Modifier.height(8.dp))
+        ContactRow(Icons.Rounded.Person, stringResource(R.string.support_facebook), SUPPORT_FACEBOOK_NAME) {
+            // The Facebook app takes the link when installed, the browser otherwise.
+            runCatching {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SUPPORT_FACEBOOK_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }.onFailure { copy(context, SUPPORT_FACEBOOK_URL) }
         }
           }
         }
