@@ -716,7 +716,11 @@ class AaSessionProbe(
                         // root cause of "no music, ever" (not a routing or
                         // AudioTrack-timing bug after all).
                         sendAvAck(channel, message.channelId)
-                    } else if (chId == AaFraming.MSG_MEDIA_VIDEO_FOCUS_REQUEST) {
+                    } else if (chId == AaFraming.MSG_MEDIA_VIDEO_FOCUS_REQUEST &&
+                        message.channelId == AaServiceDiscovery.CHANNEL_MEDIA_SINK_VIDEO
+                    ) {
+                        // Video channel only: 32775 on the navigation channel is CURRENT_POSITION (next-turn
+                        // distance), and answering it with 32776 there crashed Android Auto in a reconnect loop.
                         // NATIVE(2) is the driver's Exit (as openauto reads it) unless the reason is PHONE_SCREEN_OFF(1). Phones
                         // also send one at startup, so it only counts once video has arrived on this connection.
                         val fields = AaProtobuf.parse(chBody)
