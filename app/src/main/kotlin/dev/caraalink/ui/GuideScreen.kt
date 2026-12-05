@@ -69,6 +69,8 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
             }
             Guide.FERMATA -> {
                 Notice(R.string.guide_fermata_safety)
+                StepSection(R.string.guide_youtube_panel, R.array.guide_youtube_panel_steps)
+                Notice(R.string.guide_fermata_other)
                 StepSection(R.string.guide_fermata_install, R.array.guide_fermata_install_steps) {
                     GlowButton(stringResource(R.string.guide_open_fermata), {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(FERMATA_RELEASES)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

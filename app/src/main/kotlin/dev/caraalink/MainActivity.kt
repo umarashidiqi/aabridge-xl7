@@ -11,6 +11,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.setValue
 import dev.caraalink.connection.ConnectionStateHolder
@@ -145,7 +148,12 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         title = { androidx.compose.material3.Text(stringResource(R.string.whats_new_title)) },
-                        text = { androidx.compose.material3.Text(stringResource(R.string.whats_new)) },
+                        text = {
+                            androidx.compose.material3.Text(
+                                stringResource(R.string.whats_new),
+                                Modifier.verticalScroll(rememberScrollState()),
+                            )
+                        },
                     )
                 }
                 var screen by rememberSaveable { mutableStateOf(firstScreen) }

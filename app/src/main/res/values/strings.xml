@@ -211,7 +211,7 @@
     <string name="settings_share_hint">Kirim link ke sesama pemilik mobil dengan head unit CarbitLink</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto dan YouTube di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya). Unduh: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">Yang baru di versi ini</string>
-    <string name="whats_new">• YouTube, YouTube Music, Spotify dan Google langsung di panel layar terbagi\n• Keyboard di layar mobil untuk mengetik pencarian\n• Video bisa layar penuh di mobil\n• Tombolnya bisa disembunyikan di Pengaturan › Shortcut di panel</string>
+    <string name="whats_new">• Catatan pembaruan di popup bisa di-scroll dan terbaca utuh\n• Panduan YouTube di mobil: langsung dari panel layar terbagi, atau lewat Fermata</string>
     <string name="whats_new_ok">Oke</string>
     <string name="settings_about_hint">Versi, kode HP, lisensi</string>
     <string name="settings_setup_hint">Ulangi langkah izin dan mode developer</string>
@@ -235,13 +235,15 @@
     <!-- Panduan -->
     <string name="guide_connect">Cara menyambung ke mobil</string>
     <string name="guide_connect_hint">Persiapan sekali, lalu langkah setiap berkendara</string>
-    <string name="guide_fermata">YouTube dengan Fermata</string>
-    <string name="guide_fermata_hint">Tonton YouTube di layar mobil lewat Android Auto</string>
+    <string name="guide_fermata">YouTube di mobil</string>
+    <string name="guide_fermata_hint">Langsung dari panel layar terbagi, atau lewat Fermata</string>
     <string name="guide_faq">FAQ dan solusi masalah</string>
     <string name="guide_faq_hint">Layar hitam, Android Auto macet, suara, donasi</string>
     <string name="guide_once">Persiapan (sekali saja)</string>
     <string name="guide_drive">Setiap berkendara (hotspot)</string>
     <string name="guide_phone_mode">Mode Layar HP</string>
+    <string name="guide_youtube_panel">Dari panel layar terbagi (paling mudah)</string>
+    <string name="guide_fermata_other">Cara lain: Fermata Auto. YouTube tampil layar penuh di dalam Android Auto, tetapi perlu aplikasi tambahan dan izin khusus di Android Auto.</string>
     <string name="guide_fermata_install">Pasang Fermata</string>
     <string name="guide_fermata_allow">Izinkan Fermata Auto di Android Auto</string>
     <string name="guide_fermata_play">Tonton di mobil</string>

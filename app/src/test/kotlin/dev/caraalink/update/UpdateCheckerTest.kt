@@ -119,8 +119,17 @@ class UpdateCheckerTest {
     @Test
     fun `release notes lose their Markdown headings and fit a dialog`() {
         val notes = UpdateChecker.shortNotes("# AA Bridge XL7 1.6.0\n\n## Baru\n- **Layar HP** di mobil")
-        assertEquals("Baru\n- Layar HP di mobil", notes)
+        assertEquals("Baru\n• Layar HP di mobil", notes)
         val long = UpdateChecker.shortNotes((1..100).joinToString("\n") { "- baris $it" }, max = 50)
         assertTrue(long.length <= 52 && long.endsWith("…"))
+    }
+
+    @Test
+    fun `a whole release note reaches the dialog with its wrapped lines joined`() {
+        val body = "# AA Bridge 1.17.0\n\n## Baru\n- **YouTube di panel.** Tombolnya ada di panel\n  samping.\n" +
+            (1..20).joinToString("\n") { "- Butir nomor $it yang cukup panjang untuk catatan rilis." }
+        val notes = UpdateChecker.shortNotes(body)
+        assertTrue(notes.startsWith("Baru\n• YouTube di panel. Tombolnya ada di panel samping.\n"))
+        assertTrue(notes.endsWith("• Butir nomor 20 yang cukup panjang untuk catatan rilis."))
     }
 }
