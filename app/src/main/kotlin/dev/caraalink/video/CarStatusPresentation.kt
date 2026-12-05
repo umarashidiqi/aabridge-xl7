@@ -19,7 +19,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import dev.caraalink.R
 
-enum class CarScreen { WAITING, STARTING, NOT_RESPONDING, CLOSED, PHONE_CONSENT }
+enum class CarScreen { WAITING, STARTING, NOT_RESPONDING, CLOSED, PHONE_CONSENT, DISCONNECTED }
 
 /** Full-screen car message shown whenever Android Auto isn't on the car screen. */
 class CarStatusPresentation(
@@ -42,6 +42,7 @@ class CarStatusPresentation(
             CarScreen.NOT_RESPONDING -> R.string.car_not_responding_title
             CarScreen.CLOSED -> R.string.car_closed_title
             CarScreen.PHONE_CONSENT -> R.string.car_phone_consent_title
+            CarScreen.DISCONNECTED -> R.string.car_disconnected_title
         }
         // Amber when the driver has to act, as on the phone.
         val needsDriver = screen == CarScreen.WAITING || screen == CarScreen.NOT_RESPONDING || screen == CarScreen.PHONE_CONSENT
@@ -61,6 +62,7 @@ class CarStatusPresentation(
             )
             CarScreen.CLOSED -> column.addView(openButton(), spaced())
             CarScreen.PHONE_CONSENT -> column.addView(text(R.string.car_phone_consent_body, 18f, MUTED))
+            CarScreen.DISCONNECTED -> column.addView(text(R.string.car_disconnected_body, 18f, MUTED))
         }
         setContentView(FrameLayout(context).apply {
             setBackgroundColor(BACKGROUND)

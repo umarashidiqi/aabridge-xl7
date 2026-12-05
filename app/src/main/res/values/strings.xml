@@ -10,6 +10,8 @@
     <string name="car_not_responding_title">Android Auto tidak merespons</string>
     <string name="car_not_responding_body">Di HP: buka Android Auto, ketuk ⋮, Stop head unit server, lalu Start head unit server.</string>
     <string name="car_closed_title">Android Auto ditutup</string>
+    <string name="car_disconnected_title">Terputus dari HP</string>
+    <string name="car_disconnected_body">Sambungkan lagi dari aplikasi AA Bridge di HP.</string>
     <string name="car_open_aa">Buka Android Auto</string>
     <string name="car_phone_consent_title">Izinkan berbagi layar di HP</string>
     <string name="car_phone_consent_body">Di HP, ketuk Mulai pada pertanyaan berbagi layar. Untuk Android Auto, pilih mode Android Auto di aplikasi.</string>
@@ -59,6 +61,8 @@
     <string name="home_hotspot_searching">Mencari mobil di hotspot…</string>
     <string name="home_hotspot_greeted">Mobil ditemukan, memintanya menyambung…</string>
     <string name="home_hotspot_not_found">Mobil ada di hotspot tapi belum menjawab. Pastikan halaman sambungan ponsel terbuka, lalu coba lagi.</string>
+    <string name="home_ports_busy_title">Port dipakai aplikasi lain</string>
+    <string name="home_ports_busy_body">Aplikasi sambungan mobil lain di HP ini (misalnya aplikasi bawaan head unit) sedang memakai port yang dibutuhkan AA Bridge. Paksa berhenti atau hapus aplikasi itu, lalu coba lagi.</string>
     <string name="open_aa">Buka Android Auto</string>
     <string name="ring_ready">Siap</string>
     <string name="ring_connecting">Menyambung</string>
@@ -215,6 +219,7 @@
     <string name="support_hint">Hubungi pembuat aplikasi. Sertakan kode HP kalau soal donasi.</string>
     <string name="support_email">Email</string>
     <string name="support_discord">Discord</string>
+    <string name="support_facebook">Facebook</string>
     <string name="support_copied">%1$s disalin</string>
     <string name="support_email_subject">AA Bridge CarbitLink · %1$s</string>
     <string name="support_email_body">Halo,\n\n(tulis pertanyaan atau masalahnya di sini)\n\n---\nVersi: %1$s\nKode HP: %2$s\nHP: %3$s, Android %4$s</string>
