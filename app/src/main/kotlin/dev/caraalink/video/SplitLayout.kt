@@ -23,12 +23,18 @@ class SplitLayout(
     private val minLeft: Float,
     private val maxLeft: Float,
     private val dividerPx: Int,
+    /** Which child is the panel that a drag to the screen edge hides: the right one, or the left. */
+    private val panelOnRight: Boolean,
     private val onRatioChanged: (Float) -> Unit,
+    /** The divider was let go past [COLLAPSE_EDGE] on the panel's side: hide the panel. */
+    private val onCollapse: () -> Unit,
 ) : ViewGroup(context) {
 
     private var dragging = false
     private var dragStartX = 0f
     private var dragStartRatio = 0f
+    /** Where the finger actually is, past the min/max the panels stop at. */
+    private var rawRatio = 0f
 
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1F2A30") }
     private val gripPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#5EEAD4") }
@@ -72,6 +78,7 @@ class SplitLayout(
         dragging = ev.x >= left - TOUCH_SLOP_PX && ev.x <= left + dividerPx + TOUCH_SLOP_PX
         dragStartX = ev.x
         dragStartRatio = leftRatio
+        rawRatio = leftRatio
         return dragging
     }
 
@@ -80,13 +87,20 @@ class SplitLayout(
         if (!dragging) return false
         when (ev.actionMasked) {
             MotionEvent.ACTION_MOVE -> {
-                leftRatio = applyDrag(dragStartRatio, ev.x - dragStartX, width, dividerPx).coerceIn(minLeft, maxLeft)
+                rawRatio = applyDrag(dragStartRatio, ev.x - dragStartX, width, dividerPx)
+                leftRatio = rawRatio.coerceIn(minLeft, maxLeft)
+                // Dim the panel once letting go would hide it, so the driver sees it coming.
+                getChildAt(if (panelOnRight) 1 else 0)?.alpha = if (collapses(rawRatio, panelOnRight)) 0.35f else 1f
                 requestLayout()
                 invalidate()
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 dragging = false
-                if (leftRatio != dragStartRatio) onRatioChanged(leftRatio)
+                getChildAt(if (panelOnRight) 1 else 0)?.alpha = 1f
+                when {
+                    ev.actionMasked == MotionEvent.ACTION_UP && collapses(rawRatio, panelOnRight) -> onCollapse()
+                    leftRatio != dragStartRatio -> onRatioChanged(leftRatio)
+                }
             }
         }
         return true
@@ -94,6 +108,13 @@ class SplitLayout(
 
     companion object {
         private const val TOUCH_SLOP_PX = 24
+
+        /** The panel hides when let go with less than this share of the screen left to it. */
+        const val COLLAPSE_EDGE = 0.1f
+
+        /** Whether a divider let go at [rawLeftRatio] hides the panel on the given side. */
+        fun collapses(rawLeftRatio: Float, panelOnRight: Boolean): Boolean =
+            if (panelOnRight) rawLeftRatio >= 1f - COLLAPSE_EDGE else rawLeftRatio <= COLLAPSE_EDGE
 
         /** Pixel width of the left panel. Pure, so it is tested without a device. */
         fun leftWidth(totalWidth: Int, dividerPx: Int, ratio: Float): Int =

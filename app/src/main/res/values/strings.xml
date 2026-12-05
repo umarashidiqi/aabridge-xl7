@@ -130,6 +130,18 @@
     <string name="look_split_aa_right">AA di kanan</string>
     <string name="faq_calls_question">Panggilan telepon jangan masuk ke mobil</string>
     <string name="faq_open_bluetooth">Buka pengaturan Bluetooth</string>
+    <string name="look_prayer">Jadwal sholat di panel</string>
+    <string name="look_prayer_hint">Waktu sholat berikutnya di panel layar terbagi, dihitung dari lokasi HP dengan metode Kemenag. Tanpa internet.</string>
+    <string name="look_prayer_off">Mati</string>
+    <string name="look_prayer_on">Tampilkan</string>
+    <string name="panel_speed_unit">km/j</string>
+    <string name="panel_trip">%1$s · %2$s km</string>
+    <string name="panel_prayer_next">%1$s %2$s · %3$d mnt lagi</string>
+    <string name="prayer_fajr">Subuh</string>
+    <string name="prayer_dhuhr">Dzuhur</string>
+    <string name="prayer_asr">Ashar</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isya</string>
     <string name="panel_nothing_playing">Tidak ada musik</string>
     <string name="look_color">Warna layar</string>
     <string name="look_color_hint">Koreksi layar head unit yang pucat atau warnanya terlalu dingin/hangat. Langsung terlihat di mobil saat digeser. Tidak berlaku di mode Layar HP.</string>
@@ -187,7 +199,7 @@
     <string name="settings_share_hint">Kirim link ke sesama pemilik mobil dengan head unit CarbitLink</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto dan YouTube di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya). Unduh: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">Yang baru di versi ini</string>
-    <string name="whats_new">• Layar terbagi: Android Auto di satu sisi, jam, belokan dan musik di sisi lain. Lebarnya bisa digeser\n• HP lebih adem: kualitas video turun sendiri saat HP mulai panas\n• FAQ: cara agar panggilan telepon tetap di HP</string>
+    <string name="whats_new">• Panel layar terbagi bisa disembunyikan: geser garis pembatas ke pinggir, tap tab untuk memunculkannya lagi\n• Panel menampilkan kecepatan, lama dan jarak perjalanan\n• Jadwal sholat di panel (nyalakan di Pengaturan)\n• Beranda lebih lega</string>
     <string name="whats_new_ok">Oke</string>
     <string name="settings_about_hint">Versi, kode HP, lisensi</string>
     <string name="settings_setup_hint">Ulangi langkah izin dan mode developer</string>

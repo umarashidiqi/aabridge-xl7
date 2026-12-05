@@ -333,13 +333,6 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
         Spacer(Modifier.height(Dash.Space.md))
         InfoNote(painterResource(R.drawable.ic_usb), stringResource(R.string.home_usb_short))
     }
-    // After a drive: how it went, so "it stuttered" comes with numbers.
-    if (state == HomeState.READY) {
-        sessionLine(context, remember { dev.caraalink.diagnostics.PerfStats.lastSession(context) })?.let {
-            Spacer(Modifier.height(Dash.Space.xs))
-            Text(stringResource(R.string.last_session_title) + ": " + it, style = MaterialTheme.typography.bodySmall, color = Dash.Muted, textAlign = TextAlign.Center)
-        }
-    }
     if (state == HomeState.CONNECTED) {
         val turn = connection.nextTurn
         val song = connection.nowPlaying
