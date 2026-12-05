@@ -137,6 +137,10 @@
     <string name="look_prayer">Jadwal sholat di panel</string>
     <string name="look_prayer_hint">Waktu sholat berikutnya di panel layar terbagi, dihitung dari lokasi HP dengan metode Kemenag. Tanpa internet.</string>
     <string name="look_prayer_off">Mati</string>
+    <string name="look_sites">Shortcut di panel</string>
+    <string name="look_sites_hint">Tombol YouTube, YouTube Music, Spotify dan Google di panel layar terbagi. Sembunyikan supaya panel lebih lega.</string>
+    <string name="look_sites_off">Sembunyikan</string>
+    <string name="look_sites_on">Tampilkan</string>
     <string name="look_prayer_on">Tampilkan</string>
     <string name="panel_speed_unit">km/j</string>
     <string name="panel_trip">%1$s · %2$s km</string>

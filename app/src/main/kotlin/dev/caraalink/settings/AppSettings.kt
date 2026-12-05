@@ -110,6 +110,10 @@ object AppSettings {
     fun panelPrayer(context: Context): Boolean = prefs(context).getBoolean("panel_prayer", false)
     fun setPanelPrayer(context: Context, on: Boolean) = prefs(context).edit().putBoolean("panel_prayer", on).apply()
 
+    /** The YouTube / Spotify / Google shortcuts on the split panel; on unless the driver wants a quieter panel. */
+    fun panelSites(context: Context): Boolean = prefs(context).getBoolean("panel_sites", true)
+    fun setPanelSites(context: Context, on: Boolean) = prefs(context).edit().putBoolean("panel_sites", on).apply()
+
     /** Share of the car screen width Android Auto gets in split mode, 0 when the split is off or the panel is hidden. */
     fun splitRatio(context: Context): Float =
         if (splitMode(context) == SplitMode.OFF || splitCollapsed(context)) 0f

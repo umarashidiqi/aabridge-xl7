@@ -41,6 +41,11 @@
         <package android:name="com.google.android.projection.gearhead" />
         <!-- The hotspot reminder opens Settings' hotspot page directly (car/CarLeft.kt). -->
         <package android:name="com.android.settings" />
+        <!-- The split panel's site tiles show these apps' own icons when installed (video/SidePanel.kt). -->
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.google.android.apps.youtube.music" />
+        <package android:name="com.spotify.music" />
+        <package android:name="com.google.android.googlequicksearchbox" />
     </queries>
 
     <!-- usesCleartextTraffic: many Indonesian radio streams are plain http:// on hosts nobody can list

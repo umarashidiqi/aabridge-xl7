@@ -133,6 +133,10 @@
     <string name="look_prayer">Prayer times on the panel</string>
     <string name="look_prayer_hint">The next prayer time on the split-screen panel, worked out from the phone\'s location with Indonesia\'s Kemenag method. No internet needed.</string>
     <string name="look_prayer_off">Off</string>
+    <string name="look_sites">Shortcuts on the panel</string>
+    <string name="look_sites_hint">The YouTube, YouTube Music, Spotify and Google buttons on the split-screen panel. Hide them for a quieter panel.</string>
+    <string name="look_sites_off">Hide</string>
+    <string name="look_sites_on">Show</string>
     <string name="look_prayer_on">Show</string>
     <string name="panel_speed_unit">km/h</string>
     <string name="panel_trip">%1$s · %2$s km</string>

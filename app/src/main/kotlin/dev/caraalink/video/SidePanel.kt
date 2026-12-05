@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextClock
@@ -40,6 +41,7 @@ class SidePanel(
     private val speed = label(52f, TEXT, bold = true)
     private val trip = label(16f, MUTED)
     private val prayer = label(18f, ACCENT, bold = true)
+    private val sitesRow by lazy { sites() }
     private val turn = label(22f, ACCENT, bold = true)
     private val song = label(22f, TEXT, bold = true)
     private val artist = label(18f, MUTED)
@@ -49,6 +51,8 @@ class SidePanel(
     private val tick = object : Runnable {
         override fun run() {
             showDrive()
+            // Read every tick, like the prayer time, so the setting applies without a reconnect.
+            sitesRow.visibility = if (dev.caraalink.settings.AppSettings.panelSites(context)) View.VISIBLE else View.GONE
             postDelayed(this, 1_000)
         }
     }
@@ -84,7 +88,7 @@ class SidePanel(
             addView(playPause, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = dp(16); marginEnd = dp(16) })
             addView(button("⏭", KeyEvent.KEYCODE_MEDIA_NEXT))
         }, spaced(dp(20)))
-        home.addView(sites(), spaced(dp(28)))
+        home.addView(sitesRow, spaced(dp(28)))
         show(ConnectionStateHolder.snapshot)
         dev.caraalink.settings.AppSettings.lastWebUrl(context)?.let { openWeb(it) }
     }
@@ -109,22 +113,40 @@ class SidePanel(
         WebPanel.SITES.chunked(2).forEach { pair ->
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
-                pair.forEach { (label, url) ->
-                    addView(siteTile(label) { openWeb(url) }, LinearLayout.LayoutParams(0, dp(56), 1f).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) })
+                pair.forEach { site ->
+                    addView(siteTile(site) { openWeb(site.url) }, LinearLayout.LayoutParams(0, dp(56), 1f).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) })
                 }
             })
         }
     }
 
-    private fun siteTile(label: Int, onTap: () -> Unit) = TextView(context).apply {
-        setText(label)
-        textSize = 18f
-        setTextColor(TEXT)
-        typeface = Typeface.DEFAULT_BOLD
-        gravity = Gravity.CENTER
-        background = GradientDrawable().apply { setColor(SURFACE); cornerRadius = dp(14).toFloat() }
-        isClickable = true
-        setOnClickListener { onTap() }
+    /**
+     * The site's own app icon when that app is on the phone (YouTube, Spotify...), its name otherwise.
+     * The icon comes from the installed app, so nothing of theirs is copied into ours.
+     */
+    private fun siteTile(site: WebPanel.Site, onTap: () -> Unit): View {
+        val icon = runCatching { context.packageManager.getApplicationIcon(site.iconPackage) }.getOrNull()
+        val tile = if (icon != null) {
+            ImageView(context).apply {
+                setImageDrawable(icon)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                contentDescription = context.getString(site.label)
+            }
+        } else {
+            TextView(context).apply {
+                setText(site.label)
+                textSize = 18f
+                setTextColor(TEXT)
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+            }
+        }
+        return tile.apply {
+            background = GradientDrawable().apply { setColor(SURFACE); cornerRadius = dp(14).toFloat() }
+            isClickable = true
+            setOnClickListener { onTap() }
+        }
     }
 
     override fun onAttachedToWindow() {
