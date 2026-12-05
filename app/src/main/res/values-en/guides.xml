@@ -32,6 +32,14 @@
         <item>The moving-car guard can be set in Settings → Advanced → Phone Screen.</item>
     </string-array>
 
+    <string-array name="guide_youtube_panel_steps">
+        <item>AA Bridge → Settings → Android Auto display → Split screen: pick AA left or AA right.</item>
+        <item>On the same page, make sure Shortcuts on the panel is set to Show.</item>
+        <item>Connect to the car. On the side panel, tap YouTube (or YouTube Music, Spotify, Google).</item>
+        <item>Touch the search box and a keyboard appears on the panel. Tap a video to play it; it can go full screen.</item>
+        <item>It runs without a Google sign-in. If the car picture stutters (older phones), close the page or hide the shortcuts.</item>
+    </string-array>
+
     <string-array name="guide_fermata_install_steps">
         <item>Download Fermata Auto (fermata-auto-…-arm64.apk) from its official GitHub release page, then install it.</item>
         <item>Open Fermata on the phone and allow all its requests.</item>
