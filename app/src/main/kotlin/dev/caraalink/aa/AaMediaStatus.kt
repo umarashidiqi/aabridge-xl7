@@ -36,3 +36,41 @@ object AaMediaStatus {
         }
     }
 }
+
+/**
+ * What the side panel shows beyond [NowPlaying]: the album, its cover and where the song is. Kept apart
+ * from [NowPlaying] because the position changes every status message and the cover is a byte array,
+ * and [NowPlaying] is compared with == to decide when the notification, widget and Home refresh.
+ */
+data class MediaExtras(
+    val album: String? = null,
+    /** The cover exactly as the phone sent it (PNG or JPEG), or null when it sent none. */
+    val art: ByteArray? = null,
+    val durationSec: Int? = null,
+    val positionSec: Int? = null,
+) {
+    /** [art] by content, so a resent identical cover does not count as a new one. */
+    val artKey: Int get() = art?.contentHashCode() ?: 0
+
+    companion object {
+        /**
+         * [current] updated with one message. MediaPlaybackMetadata { album = 3; album_art = 4 (bytes);
+         * duration_seconds = 6 }, MediaPlaybackStatus { playback_seconds = 3 } (aasdk newdev). A new
+         * song resets the position, a song without a cover clears the old one.
+         */
+        fun apply(current: MediaExtras, messageId: Int, body: ByteArray): MediaExtras {
+            val fields = runCatching { AaProtobuf.parse(body) }.getOrNull() ?: return current
+            return when (messageId) {
+                AaMediaStatus.MSG_STATUS -> fields.firstOrNull { it.number == 3 && it.bytes == null }
+                    ?.let { current.copy(positionSec = it.varint.toInt()) } ?: current
+                AaMediaStatus.MSG_METADATA -> MediaExtras(
+                    album = fields.firstOrNull { it.number == 3 }?.let(AaProtobuf::utf8)?.takeIf { it.isNotBlank() },
+                    art = fields.firstOrNull { it.number == 4 }?.bytes?.takeIf { it.isNotEmpty() },
+                    durationSec = fields.firstOrNull { it.number == 6 && it.bytes == null }?.varint?.toInt()?.takeIf { it > 0 },
+                    positionSec = null,
+                )
+                else -> current
+            }
+        }
+    }
+}

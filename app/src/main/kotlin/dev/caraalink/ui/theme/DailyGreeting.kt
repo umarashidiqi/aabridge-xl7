@@ -5,12 +5,15 @@ import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-/** The time of day Home greets with on an ordinary day, and the sky it shows (ui/Festive.kt). */
-enum class DayPart(val greeting: Int, val emoji: String) {
-    MORNING(R.string.greet_morning, "🌅"),
-    NOON(R.string.greet_noon, "☀️"),
-    EVENING(R.string.greet_evening, "🌇"),
-    NIGHT(R.string.greet_night, "🌙"),
+/**
+ * The time of day Home greets with on an ordinary day, and the sky it shows (ui/Festive.kt and the
+ * car's side panel): [skyTop] fading to [skyBottom], as ARGB.
+ */
+enum class DayPart(val greeting: Int, val emoji: String, val skyTop: Long, val skyBottom: Long) {
+    MORNING(R.string.greet_morning, "🌅", 0xFF3A1F2A, 0xFF2A1A14),
+    NOON(R.string.greet_noon, "☀️", 0xFF0F2B40, 0xFF0C1E2C),
+    EVENING(R.string.greet_evening, "🌇", 0xFF3D2010, 0xFF24123A),
+    NIGHT(R.string.greet_night, "🌙", 0xFF0B1433, 0xFF0A0F22),
 }
 
 /** Pure, so the hours and days are unit tested. */

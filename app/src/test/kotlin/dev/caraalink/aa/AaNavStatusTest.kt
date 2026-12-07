@@ -36,4 +36,26 @@ class AaNavStatusTest {
     fun shortDistancesStayInMeters() {
         assertEquals("80 m", AaNavStatus.apply(null, AaNavStatus.MSG_DISTANCE_EVENT, w().int(1, 80).int(2, 5).build())?.distance)
     }
+
+    @Test
+    fun readsWhichWayFromTheOldEvent() {
+        val right = AaNavStatus.apply(null, AaNavStatus.MSG_TURN_EVENT, w().string(1, "Jl. Sudirman").int(2, 2).int(3, 4).build())
+        assertEquals(Maneuver.RIGHT, right?.maneuver)
+        val round = AaNavStatus.apply(null, AaNavStatus.MSG_TURN_EVENT, w().string(1, "Bundaran HI").int(2, 3).int(3, 11).int(5, 2).build())
+        assertEquals(Maneuver.ROUNDABOUT, round?.maneuver)
+        assertEquals(2, round?.exit)
+    }
+
+    @Test
+    fun readsWhichWayAndTheDestinationFromTheNewMessages() {
+        val step = w().message(1, w().int(1, 8).build()).message(2, w().string(1, "Tol Jagorawi").build()).build()
+        val state = AaNavStatus.apply(null, AaNavStatus.MSG_STATE, w().message(1, step).build())
+        assertEquals(Maneuver.RIGHT, state?.maneuver)
+        val toTurn = w().message(1, w().int(1, 400).build()).build()
+        val toEnd = w().message(1, w().int(1, 1300).build()).string(2, "16:57").int(3, 2820).build()
+        val next = AaNavStatus.apply(state, AaNavStatus.MSG_CURRENT_POSITION, w().message(1, toTurn).message(2, toEnd).build())
+        assertEquals(1300, next?.remainingMeters)
+        assertEquals(2820, next?.arriveInSec)
+        assertEquals(Maneuver.RIGHT, next?.maneuver)
+    }
 }

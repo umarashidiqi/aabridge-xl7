@@ -150,12 +150,7 @@ private fun Modifier.greetingMarquee(): Modifier = basicMarquee(
 
 /** A thin wash of the sky's colour over the top of Home: lighter than a holiday's, still dark enough for the dial. */
 fun Modifier.skyGlow(sky: DayPart?): Modifier = if (sky == null) this else drawBehind {
-    val colors = when (sky) {
-        DayPart.MORNING -> listOf(Color(0xFF3A1F2A), Color(0xFF2A1A14))
-        DayPart.NOON -> listOf(Color(0xFF0F2B40), Color(0xFF0C1E2C))
-        DayPart.EVENING -> listOf(Color(0xFF3D2010), Color(0xFF24123A))
-        DayPart.NIGHT -> listOf(Color(0xFF0B1433), Color(0xFF0A0F22))
-    }
+    val colors = listOf(Color(sky.skyTop), Color(sky.skyBottom))
     drawRect(Brush.verticalGradient(colors.map { it.copy(alpha = 0.85f) } + Color.Transparent, startY = 0f, endY = size.height * 0.4f))
 }
 

@@ -1,0 +1,275 @@
+package dev.caraalink.video
+
+import android.animation.ValueAnimator
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.SweepGradient
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.view.View
+import kotlin.math.cos
+import kotlin.math.sin
+
+/**
+ * The side panel's look: dark cards with a hairline edge over a deep violet night, green for what
+ * moves you along (speed, the turn, play) and amber for the prayer time. Nothing here redraws faster
+ * than [GlassBackdrop.FRAME_MS], so the Android Auto video beside it keeps the GPU.
+ */
+object Glass {
+    val TEXT = Color.parseColor("#F5F5F7")
+    val MUTED = Color.parseColor("#A1A1AA")
+    val FAINT = Color.parseColor("#71717A")
+    val GREEN = Color.parseColor("#22C55E")
+    val TEAL = Color.parseColor("#2DD4BF")
+    val GREEN_TEXT = Color.parseColor("#4ADE80")
+    val AMBER = Color.parseColor("#FDBA74")
+    val CARD = Color.argb(220, 22, 22, 28)
+    val EDGE = Color.argb(22, 255, 255, 255)
+
+    private val fonts = HashMap<Int, Typeface>()
+
+    /**
+     * Plus Jakarta Sans at [weight]. It is a variable font, and Typeface.create(base, weight) only fakes
+     * bold on one, so the weight is set as a font variation, which needs the file on disk; copied to the
+     * cache once. The system font at [weight] if anything fails.
+     */
+    @Synchronized
+    fun font(context: Context, weight: Int): Typeface = fonts.getOrPut(weight) {
+        runCatching {
+            val file = java.io.File(context.cacheDir, "plus_jakarta_sans.ttf")
+            if (!file.exists()) {
+                context.resources.openRawResource(dev.caraalink.R.font.plus_jakarta_sans).use { input ->
+                    file.outputStream().use { input.copyTo(it) }
+                }
+            }
+            Typeface.Builder(file).setFontVariationSettings("'wght' $weight").build()
+        }.getOrNull() ?: Typeface.create(Typeface.DEFAULT, weight, false)
+    }
+
+    /** Green to teal, left to right, across [width]. */
+    fun greenShader(width: Float) = LinearGradient(0f, 0f, width, 0f, GREEN, TEAL, Shader.TileMode.CLAMP)
+}
+
+/**
+ * A rounded card: [fill] with a 1px [edge]. [glow] adds a soft halo of the edge colour around it (the
+ * prayer pill); the shape's own colours are fixed at construction.
+ */
+class CardDrawable(
+    private val radius: Float,
+    private val stroke: Float,
+    fill: Int = Glass.CARD,
+    edge: Int = Glass.EDGE,
+    private val glow: Float = 0f,
+) : Drawable() {
+    private val body = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fill }
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = stroke
+        color = edge
+        if (glow > 0f) setShadowLayer(glow, 0f, 0f, edge)
+    }
+    private val rect = RectF()
+
+    override fun onBoundsChange(bounds: android.graphics.Rect) {
+        rect.set(bounds)
+        rect.inset(stroke / 2 + glow, stroke / 2 + glow)
+    }
+
+    override fun draw(canvas: Canvas) {
+        val r = minOf(radius, rect.height() / 2)
+        canvas.drawRoundRect(rect, r, r, body)
+        canvas.drawRoundRect(rect, r, r, line)
+    }
+
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(colorFilter: ColorFilter?) {}
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = PixelFormat.TRANSLUCENT
+}
+
+/** A rounded square or circle filled green to teal, with a green glow when [glow] > 0 (play, the turn arrow). */
+class GreenDrawable(private val radius: Float, private val glow: Float = 0f) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rect = RectF()
+
+    override fun onBoundsChange(bounds: android.graphics.Rect) {
+        rect.set(bounds)
+        rect.inset(glow, glow)
+        paint.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom, Glass.TEAL, Glass.GREEN, Shader.TileMode.CLAMP)
+        if (glow > 0f) paint.setShadowLayer(glow, 0f, glow / 4, Color.argb(150, 34, 197, 94))
+    }
+
+    override fun draw(canvas: Canvas) {
+        val r = minOf(radius, rect.height() / 2)
+        canvas.drawRoundRect(rect, r, r, paint)
+    }
+
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(colorFilter: ColorFilter?) {}
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = PixelFormat.TRANSLUCENT
+}
+
+/** A thin rounded line filled green: how far the song has played, or how much of the route is done. */
+@SuppressLint("ViewConstructor")
+class GlassProgress(context: Context, private val thickness: Float) : View(context) {
+    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(36, 255, 255, 255) }
+    private val done = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rect = RectF()
+
+    var fraction = 0f
+        set(value) {
+            val v = value.coerceIn(0f, 1f)
+            if (v != field) { field = v; invalidate() }
+        }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), thickness.toInt())
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        done.shader = Glass.greenShader(w.toFloat())
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val r = height / 2f
+        rect.set(0f, 0f, width.toFloat(), height.toFloat())
+        canvas.drawRoundRect(rect, r, r, track)
+        if (fraction > 0f) {
+            rect.right = (width * fraction).coerceAtLeast(height.toFloat())
+            canvas.drawRoundRect(rect, r, r, done)
+        }
+    }
+}
+
+/**
+ * The speedometer: a 240° arc, grey track and a green-to-teal fill up to [kmh] of [MAX_KMH]. The number
+ * itself is a TextView laid over it, so this only redraws when the speed changes.
+ */
+class SpeedArc(context: Context, private val stroke: Float) : View(context) {
+    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = stroke; color = Color.argb(30, 255, 255, 255)
+    }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = stroke }
+    private val oval = RectF()
+
+    var kmh = 0
+        set(value) {
+            if (value != field) { field = value; invalidate() }
+        }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        // The arc is a circle's top 240°, sized by the height so its open ends sit at the bottom.
+        val d = minOf(w.toFloat(), h * 1.5f) - stroke
+        val cx = w / 2f
+        val cy = stroke / 2 + d / 2
+        oval.set(cx - d / 2, cy - d / 2, cx + d / 2, cy + d / 2)
+        fill.shader = SweepGradient(cx, cy, intArrayOf(Glass.TEAL, Glass.GREEN, Glass.GREEN, Glass.TEAL), floatArrayOf(0f, 0.4f, 0.6f, 1f)).apply {
+            setLocalMatrix(android.graphics.Matrix().apply { setRotate(START - 10f, cx, cy) })
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        canvas.drawArc(oval, START, SWEEP, false, track)
+        val part = (kmh.toFloat() / MAX_KMH).coerceIn(0f, 1f)
+        if (part > 0f) canvas.drawArc(oval, START, SWEEP * part, false, fill)
+    }
+
+    private companion object {
+        const val START = 150f
+        const val SWEEP = 240f
+        const val MAX_KMH = 140f
+    }
+}
+
+/**
+ * Behind the panel: a deep violet night fading to black, with one faint glow of the playing song's
+ * cover colour low on the right that drifts very slowly. Still when animations are off.
+ */
+class GlassBackdrop(context: Context) : View(context) {
+    private val sky = Paint()
+    private val orb = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var shownArt: Int = DEFAULT_ART
+    private var targetArt: Int = DEFAULT_ART
+    private var phase = 0f
+    private var lastFrame = 0L
+
+    private val frame = object : Runnable {
+        override fun run() {
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (lastFrame != 0L) phase = (phase + (now - lastFrame) / CYCLE_MS) % 1f
+            lastFrame = now
+            shownArt = blend(shownArt, targetArt, 0.08f)
+            invalidate()
+            postDelayed(this, FRAME_MS)
+        }
+    }
+
+    /** The cover colour the glow drifts toward; null goes back to the default violet. */
+    fun setArtColor(color: Int?) {
+        targetArt = color?.let(::lift) ?: DEFAULT_ART
+        if (!ValueAnimator.areAnimatorsEnabled()) { shownArt = targetArt; invalidate() }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        lastFrame = 0L
+        if (ValueAnimator.areAnimatorsEnabled()) post(frame)
+    }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(frame)
+        super.onDetachedFromWindow()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        sky.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(TOP, MIDDLE, BOTTOM), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        canvas.drawRect(0f, 0f, w, h, sky)
+        val a = phase * 2 * Math.PI
+        val x = w * (0.8f + 0.1f * sin(a).toFloat())
+        val y = h * (0.75f + 0.06f * cos(a).toFloat())
+        val r = maxOf(w, h * 0.6f) * 0.8f
+        val c = shownArt
+        orb.shader = RadialGradient(x, y, r, intArrayOf(Color.argb(46, Color.red(c), Color.green(c), Color.blue(c)), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+        canvas.drawCircle(x, y, r, orb)
+    }
+
+    private companion object {
+        const val FRAME_MS = 100L
+        const val CYCLE_MS = 30_000f
+        val TOP = Color.parseColor("#241A3A")
+        val MIDDLE = Color.parseColor("#120F1C")
+        val BOTTOM = Color.parseColor("#09090B")
+        val DEFAULT_ART = Color.parseColor("#7C3AED")
+
+        /** A dark cover would glow as nothing; keep its hue and raise it to a visible brightness. */
+        fun lift(color: Int): Int {
+            val hsv = FloatArray(3)
+            Color.colorToHSV(color, hsv)
+            hsv[1] = hsv[1].coerceIn(0.35f, 0.85f)
+            hsv[2] = hsv[2].coerceIn(0.65f, 0.95f)
+            return Color.HSVToColor(hsv)
+        }
+
+        fun blend(from: Int, to: Int, t: Float): Int {
+            if (from == to) return to
+            fun ch(a: Int, b: Int) = (a + (b - a) * t).toInt().let { if (it == a && a != b) a + if (b > a) 1 else -1 else it }
+            return Color.rgb(ch(Color.red(from), Color.red(to)), ch(Color.green(from), Color.green(to)), ch(Color.blue(from), Color.blue(to)))
+        }
+    }
+}
