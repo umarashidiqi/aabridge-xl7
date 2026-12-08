@@ -123,11 +123,14 @@ class SidePanel(
                 addView(TextClock(context).apply {
                     format12Hour = "h:mm"
                     format24Hour = "HH:mm"
-                    textSize = 56f
                     setTextColor(TEXT)
                     typeface = Glass.font(context, 300)
                     includeFontPadding = false
-                })
+                    // One line always: on a narrow panel the time shrinks instead of breaking "17:0 / 6".
+                    fitOneLine(28, 56)
+                    gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                // Auto-size needs a bounded height to grow into; 72dp holds 56sp on one line.
+                }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(72)))
                 addView(date, spaced(dp(2)))
             }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
             addView(prayerBox, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
@@ -362,8 +365,9 @@ class SidePanel(
         }
         val now = System.currentTimeMillis()
         tripLabel.text = context.getString(R.string.panel_drive).uppercase()
-        val minutes = dev.caraalink.car.DriveStats.elapsedMs(now) / 60_000
-        tripValue.text = "%d:%02d".format(minutes / 60, minutes % 60)
+        // Hours, minutes and seconds, ticking with the panel's once-a-second refresh.
+        val seconds = dev.caraalink.car.DriveStats.elapsedMs(now) / 1000
+        tripValue.text = "%d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60)
         tripBar.visibility = View.GONE
         tripDistance.text = km(dev.caraalink.car.DriveStats.meters.toInt())
     }

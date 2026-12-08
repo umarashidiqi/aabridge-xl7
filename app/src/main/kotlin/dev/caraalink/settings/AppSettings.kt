@@ -94,8 +94,13 @@ object AppSettings {
     /** Car screen split: off, or Android Auto on the left or right with the side panel beside it. */
     enum class SplitMode(val key: String) { OFF("off"), AA_LEFT("left"), AA_RIGHT("right") }
 
+    /**
+     * Android Auto on the left with the panel beside it unless the driver chose otherwise. Only a choice
+     * in Customize stores a value, so a driver who turned the split off keeps it off across updates, and
+     * everyone who never chose gets the panel.
+     */
     fun splitMode(context: Context): SplitMode =
-        prefs(context).getString("split_mode", null).let { k -> SplitMode.entries.firstOrNull { it.key == k } } ?: SplitMode.OFF
+        prefs(context).getString("split_mode", null).let { k -> SplitMode.entries.firstOrNull { it.key == k } } ?: SplitMode.AA_LEFT
     /** Choosing a split mode on the phone also brings a hidden panel back. */
     fun setSplitMode(context: Context, mode: SplitMode) =
         prefs(context).edit().putString("split_mode", mode.key).putBoolean("split_collapsed", false).apply()
@@ -125,7 +130,8 @@ object AppSettings {
     fun lastWebUrl(context: Context): String? = prefs(context).getString("last_web_url", null)
     fun setLastWebUrl(context: Context, url: String?) = prefs(context).edit().putString("last_web_url", url).apply()
 
-    const val DEFAULT_SPLIT_RATIO = 0.65f
+    /** 60:40, so the panel has room for the clock and the prayer pill on one line. */
+    const val DEFAULT_SPLIT_RATIO = 0.6f
     const val MIN_SPLIT_RATIO = 0.4f
     const val MAX_SPLIT_RATIO = 0.8f
 
