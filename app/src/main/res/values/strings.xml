@@ -225,7 +225,10 @@
     <string name="settings_share_hint">Kirim link ke sesama pemilik mobil dengan head unit CarbitLink</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto dan YouTube di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya). Unduh: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">Yang baru di versi ini</string>
-    <string name="whats_new">• Catatan pembaruan di popup bisa di-scroll dan terbaca utuh\n• Panduan YouTube di mobil: langsung dari panel layar terbagi, atau lewat Fermata</string>
+    <string name="whats_new">• Panel samping baru: speedometer, waktu tiba, arah belokan, sampul lagu dan progresnya
+• Panel samping langsung aktif (Android Auto di kiri); bisa dimatikan di Tampilan Android Auto › Layar terbagi
+• Tema hari raya dan salam harian di Beranda
+• Pengingat istirahat perjalanan jauh, peringatan cuaca BMKG, radio Natal dan lalu lintas</string>
     <string name="whats_new_ok">Oke</string>
     <string name="settings_about_hint">Versi, kode HP, lisensi</string>
     <string name="settings_setup_hint">Ulangi langkah izin dan mode developer</string>
