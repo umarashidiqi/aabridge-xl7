@@ -1,5 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Debug: show any holiday on Home today (ui/theme/Occasions.kt). Values are Occasion names. -->
+    <string-array name="festive_preview_entries">
+        <item>Otomatis (sesuai tanggal)</item>
+        <item>Natal</item>
+        <item>Tahun Baru</item>
+        <item>Imlek</item>
+        <item>Ramadan</item>
+        <item>Nyepi</item>
+        <item>Idul Fitri</item>
+        <item>Paskah</item>
+        <item>Kenaikan Isa Almasih</item>
+        <item>Idul Adha</item>
+        <item>Waisak</item>
+        <item>HUT RI</item>
+        <item>Langit pagi (hari biasa)</item>
+        <item>Langit siang (hari biasa)</item>
+        <item>Langit sore (hari biasa)</item>
+        <item>Langit malam (hari biasa)</item>
+    </string-array>
+    <string-array name="festive_preview_values">
+        <item>auto</item>
+        <item>CHRISTMAS</item>
+        <item>NEW_YEAR</item>
+        <item>IMLEK</item>
+        <item>RAMADAN</item>
+        <item>NYEPI</item>
+        <item>EID_FITR</item>
+        <item>EASTER</item>
+        <item>ASCENSION</item>
+        <item>EID_ADHA</item>
+        <item>VESAK</item>
+        <item>INDEPENDENCE</item>
+        <item>SKY_MORNING</item>
+        <item>SKY_NOON</item>
+        <item>SKY_EVENING</item>
+        <item>SKY_NIGHT</item>
+    </string-array>
+
+    <string-array name="rest_hours_entries">
+        <item>Mati</item>
+        <item>Setiap 2 jam</item>
+        <item>Setiap 3 jam</item>
+        <item>Setiap 4 jam</item>
+    </string-array>
+    <string-array name="rest_hours_values">
+        <item>0</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+
     <string-array name="frame_rate_entries">
         <item>24 fps</item>
         <item>30 fps</item>

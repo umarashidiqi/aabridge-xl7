@@ -1012,6 +1012,7 @@ class AaSessionProbe(
 
     /** Song and play state for the notification, widget and Home; a start also asks the car for Bluetooth audio. */
     private fun onMediaPlayback(messageId: Int, body: ByteArray) {
+        dev.caraalink.video.PanelMedia.onMessage(messageId, body)?.let(logger::log)
         val before = ConnectionStateHolder.snapshot.nowPlaying
         val after = AaMediaStatus.apply(before, messageId, body)
         if (after == before) return
@@ -1023,8 +1024,12 @@ class AaSessionProbe(
     private fun onNavigation(messageId: Int, body: ByteArray) {
         val before = ConnectionStateHolder.snapshot.nextTurn
         val after = AaNavStatus.apply(before, messageId, body)
+        dev.caraalink.video.PanelNav.onMessage(messageId, body, after)
         if (after == before) return
-        logger.log("navigation: ${after?.line() ?: "ended"}")
+        if (after?.line() != before?.line() || after?.maneuver != before?.maneuver) {
+            logger.log("navigation: ${after?.line() ?: "ended"} maneuver=${after?.maneuver} exit=${after?.exit} " +
+                "left=${after?.remainingMeters}m eta=${after?.arriveInSec}s image=${dev.caraalink.video.PanelNav.image != null}")
+        }
         ConnectionStateHolder.update { it.copy(nextTurn = after) }
     }
 

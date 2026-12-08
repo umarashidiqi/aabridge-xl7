@@ -93,6 +93,10 @@ class ConnectWidget : AppWidgetProvider() {
                 setInt(R.id.widget_pill, "setBackgroundResource", look.pill)
                 setTextColor(R.id.widget_pill, context.getColor(look.pillColor))
                 setTextViewText(R.id.widget_status, line)
+                // A holiday greeting under the status; refreshed every 3 hours, so it turns over near midnight.
+                val greeting = festiveGreeting(base)
+                setViewVisibility(R.id.widget_greeting, if (greeting == null) android.view.View.GONE else android.view.View.VISIBLE)
+                setTextViewText(R.id.widget_greeting, greeting.orEmpty())
                 // One round button: unlink on glass to disconnect, power on the green gradient to connect.
                 val action = context.getString(if (active) R.string.home_disconnect else R.string.shortcut_connect_short)
                 setInt(R.id.widget_button, "setBackgroundResource", if (active) R.drawable.widget_button_off else R.drawable.widget_button_on)
@@ -104,4 +108,16 @@ class ConnectWidget : AppWidgetProvider() {
             manager.updateAppWidget(ids, views)
         }
     }
+}
+
+/** Today's holiday greeting for the widget, or null on an ordinary day or with the theme off. */
+private fun festiveGreeting(context: Context): String? {
+    if (!dev.caraalink.settings.AppSettings.festiveTheme(context)) return null
+    val today = java.time.LocalDate.now()
+    val preview = dev.caraalink.settings.AppSettings.festivePreview(context)
+    val occasion = if (preview != "auto") dev.caraalink.ui.theme.Occasion.entries.firstOrNull { it.name == preview }
+    else dev.caraalink.ui.theme.Occasions.on(today)
+    occasion ?: return null
+    val n = occasion.number(today)
+    return "${occasion.emoji} " + context.getString(occasion.greeting, n, n - 1)
 }

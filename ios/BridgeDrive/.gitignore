@@ -1,7 +1,0 @@
-# SwiftPM build output, and the Xcode project XcodeGen generates from project.yml.
-.build/
-.swiftpm/
-*.xcodeproj/
-xcuserdata/
-DerivedData/
-*.h264

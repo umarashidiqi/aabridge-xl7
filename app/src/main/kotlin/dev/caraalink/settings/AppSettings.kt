@@ -94,8 +94,13 @@ object AppSettings {
     /** Car screen split: off, or Android Auto on the left or right with the side panel beside it. */
     enum class SplitMode(val key: String) { OFF("off"), AA_LEFT("left"), AA_RIGHT("right") }
 
+    /**
+     * Android Auto on the left with the panel beside it unless the driver chose otherwise. Only a choice
+     * in Customize stores a value, so a driver who turned the split off keeps it off across updates, and
+     * everyone who never chose gets the panel.
+     */
     fun splitMode(context: Context): SplitMode =
-        prefs(context).getString("split_mode", null).let { k -> SplitMode.entries.firstOrNull { it.key == k } } ?: SplitMode.OFF
+        prefs(context).getString("split_mode", null).let { k -> SplitMode.entries.firstOrNull { it.key == k } } ?: SplitMode.AA_LEFT
     /** Choosing a split mode on the phone also brings a hidden panel back. */
     fun setSplitMode(context: Context, mode: SplitMode) =
         prefs(context).edit().putString("split_mode", mode.key).putBoolean("split_collapsed", false).apply()
@@ -125,7 +130,8 @@ object AppSettings {
     fun lastWebUrl(context: Context): String? = prefs(context).getString("last_web_url", null)
     fun setLastWebUrl(context: Context, url: String?) = prefs(context).edit().putString("last_web_url", url).apply()
 
-    const val DEFAULT_SPLIT_RATIO = 0.65f
+    /** 60:40, so the panel has room for the clock and the prayer pill on one line. */
+    const val DEFAULT_SPLIT_RATIO = 0.6f
     const val MIN_SPLIT_RATIO = 0.4f
     const val MAX_SPLIT_RATIO = 0.8f
 
@@ -248,6 +254,24 @@ object AppSettings {
     /** On: the phone screen gives way to Android Auto once the car drives off. */
     fun limitPhoneWhileDriving(context: Context): Boolean =
         prefs(context).getBoolean("phone_limit_driving", true)
+
+    /** Holiday decorations on Home and the widget (ui/Festive.kt). On by default. */
+    fun festiveTheme(context: Context): Boolean = prefs(context).getBoolean("festive_theme", true)
+    fun setFestiveTheme(context: Context, on: Boolean) = prefs(context).edit().putBoolean("festive_theme", on).apply()
+    /** Debug: "auto", or an Occasion name to show that holiday today. */
+    fun festivePreview(context: Context): String = prefs(context).getString("festive_preview", "auto") ?: "auto"
+    /** The holiday card the driver closed, until the next holiday (Occasions.instanceKey). */
+    fun festiveDismissed(context: Context): String? = prefs(context).getString("festive_dismissed", null)
+    fun setFestiveDismissed(context: Context, key: String) = prefs(context).edit().putString("festive_dismissed", key).apply()
+
+    /** Long-drive reminders (car/TripMonitor.kt). 0 hours = no rest reminder. */
+    fun restReminderHours(context: Context): Int =
+        prefs(context).getString("rest_reminder_hours", "4")?.toIntOrNull() ?: 4
+    fun phoneHealthAlerts(context: Context): Boolean = prefs(context).getBoolean("phone_health_alerts", true)
+    fun bmkgAlerts(context: Context): Boolean = prefs(context).getBoolean("bmkg_alerts", true)
+    fun tripVoice(context: Context): Boolean = prefs(context).getBoolean("trip_voice", true)
+    /** Debug: an hour of the rest reminder is a minute. */
+    fun tripFastClock(context: Context): Boolean = prefs(context).getBoolean("trip_fast_clock", false)
 
     /** The parking note and the hotspot reminder once the car is left (car/CarLeft.kt). */
     fun parkingSpotEnabled(context: Context): Boolean = prefs(context).getBoolean("parking_spot_enabled", true)

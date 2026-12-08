@@ -64,6 +64,31 @@
             android:defaultValue="true" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="Perjalanan jauh">
+        <ListPreference
+            android:key="rest_reminder_hours"
+            android:title="Pengingat istirahat"
+            android:summary="%s. Diucapkan di speaker mobil. Berhenti 15 menit dihitung istirahat (anjuran Kemenhub: istirahat 30 menit setiap 4 jam)."
+            android:entries="@array/rest_hours_entries"
+            android:entryValues="@array/rest_hours_values"
+            android:defaultValue="4" />
+        <SwitchPreferenceCompat
+            android:key="phone_health_alerts"
+            android:title="Peringatan HP panas dan baterai"
+            android:summary="Saat HP di atas 42°C, atau baterai di bawah 20% dan tidak dicas."
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="bmkg_alerts"
+            android:title="Peringatan cuaca BMKG"
+            android:summary="Peringatan dini hujan lebat atau angin kencang dari BMKG di sekitar posisi mobil. Sumber: BMKG."
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="trip_voice"
+            android:title="Ucapkan di speaker mobil"
+            android:summary="Mati: pengingat hanya muncul sebagai notifikasi di HP."
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="Saat mobil ditinggalkan">
         <SwitchPreferenceCompat
             android:key="parking_spot_enabled"
@@ -93,6 +118,18 @@
             android:key="steering_test"
             android:title="@string/steering_test_title"
             android:summary="@string/steering_test_summary" />
+        <ListPreference
+            android:key="festive_preview"
+            android:title="Pratinjau tema hari raya (tes)"
+            android:summary="%s"
+            android:entries="@array/festive_preview_entries"
+            android:entryValues="@array/festive_preview_values"
+            android:defaultValue="auto" />
+        <SwitchPreferenceCompat
+            android:key="trip_fast_clock"
+            android:title="Jam perjalanan cepat (tes)"
+            android:summary="1 jam pengingat istirahat = 1 menit, untuk mencoba pengingatnya tanpa menyetir berjam-jam. Berlaku saat sambungan berikutnya."
+            android:defaultValue="false" />
         <SwitchPreferenceCompat
             android:key="debug_verbose_logging"
             android:title="Log protokol lengkap"

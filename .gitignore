@@ -38,3 +38,9 @@ AABridge-logs-*.zip
 # donation Worker (wrangler)
 node_modules/
 .wrangler/
+
+# Manual donation unlock notes (admin how-to, not shipped)
+DONASI-MANUAL.md
+
+# iOS app (BridgeDrive), still in development
+ios/

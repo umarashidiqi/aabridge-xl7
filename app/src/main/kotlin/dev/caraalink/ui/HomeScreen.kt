@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -178,10 +179,18 @@ fun HomeScreen(
     }
     // Landscape gives the controls their own column; stacked, they left the status a sliver.
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    Column(Modifier.fillMaxSize().dashGlow(tone.glow).systemBarsPadding()) {
-        HomeHeader(state, onOpenSettings)
+    // Holiday decorations sit behind everything and never change the status colours.
+    val festive = rememberFestiveDay()
+    // On an ordinary day, the sky of the hour instead: a lighter touch than a holiday.
+    val sky = rememberSky(festive)
+    Box(Modifier.fillMaxSize().dashGlow(tone.glow).festiveGlow(festive).skyGlow(sky)) {
+    FestiveDecoration(festive, Modifier.matchParentSize())
+    SkyAmbience(sky, Modifier.matchParentSize())
+    Column(Modifier.fillMaxSize().systemBarsPadding()) {
+        if (festive != null) Spacer(Modifier.height(FestiveBand))
+        HomeHeader(state, festive, sky, onOpenSettings)
         val statusPane: @Composable ColumnScope.() -> Unit = {
-            HomeStatus(state, tone, connection, phoneMode)
+            HomeStatus(state, tone, connection, phoneMode, festive)
         }
         val controlPane: @Composable ColumnScope.() -> Unit = {
             HomeControls(
@@ -220,11 +229,12 @@ fun HomeScreen(
             )
         }
     }
+    }
 }
 
-/** "AA Bridge • Offline", the car and version, and the settings button. */
+/** "AA Bridge • Offline", the car and version, the holiday greeting, and the settings button. */
 @Composable
-private fun HomeHeader(state: HomeState, onOpenSettings: () -> Unit) {
+private fun HomeHeader(state: HomeState, festive: FestiveDay?, sky: dev.caraalink.ui.theme.DayPart?, onOpenSettings: () -> Unit) {
     val (pill, pillColor) = when (state) {
         HomeState.NEEDS_TAP, HomeState.NOT_FOUND -> R.string.home_pill_offline to Dash.Orange
         HomeState.READY -> R.string.home_pill_ready to Dash.Muted
@@ -246,6 +256,8 @@ private fun HomeHeader(state: HomeState, onOpenSettings: () -> Unit) {
                 color = Dash.Muted,
                 style = MaterialTheme.typography.bodySmall,
             )
+            FestiveGreeting(festive)
+            DailyGreetingLine(sky)
         }
         RoundIconButton(rememberVectorPainter(Icons.Rounded.Settings), stringResource(R.string.settings), onOpenSettings)
     }
@@ -253,7 +265,7 @@ private fun HomeHeader(state: HomeState, onOpenSettings: () -> Unit) {
 
 /** The dial, what is going on in one line, and what Android Auto plays or where it navigates. */
 @Composable
-private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: ConnectionSnapshot, phoneMode: Boolean) {
+private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: ConnectionSnapshot, phoneMode: Boolean, festive: FestiveDay?) {
     val context = LocalContext.current
     val carName = AppSettings.carName(context)
     // The dial takes what the words and controls leave, up to 264 dp: on a short screen (or with a large
@@ -333,7 +345,8 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
     // The cable needs no button and no hotspot: plugging in opens AA Bridge and connects.
     if (state == HomeState.READY || state == HomeState.NOT_FOUND) {
         Spacer(Modifier.height(Dash.Space.md))
-        InfoNote(painterResource(R.drawable.ic_usb), stringResource(R.string.home_usb_short))
+        // On a holiday the tribute card takes the tip's place, until the driver closes it.
+        if (!FestiveCard(festive)) InfoNote(painterResource(R.drawable.ic_usb), stringResource(R.string.home_usb_short))
     }
     if (state == HomeState.CONNECTED) {
         val turn = connection.nextTurn

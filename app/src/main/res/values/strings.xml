@@ -151,6 +151,20 @@
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isya</string>
     <string name="panel_nothing_playing">Tidak ada musik</string>
+    <string name="panel_arrive_in">Tiba dalam</string>
+    <string name="panel_drive">Perjalanan</string>
+    <string name="panel_minutes_left">%d menit lagi</string>
+    <string name="turn_left">Belok kiri</string>
+    <string name="turn_right">Belok kanan</string>
+    <string name="turn_slight_left">Serong kiri</string>
+    <string name="turn_slight_right">Serong kanan</string>
+    <string name="turn_keep_left">Tetap di kiri</string>
+    <string name="turn_keep_right">Tetap di kanan</string>
+    <string name="turn_u">Putar balik</string>
+    <string name="turn_roundabout">Bundaran</string>
+    <string name="turn_roundabout_exit">Bundaran, keluar ke-%d</string>
+    <string name="turn_straight">Lurus</string>
+    <string name="turn_destination">Tujuan</string>
     <string name="panel_site_youtube">YouTube</string>
     <string name="panel_site_youtube_music">YT Music</string>
     <string name="panel_site_spotify">Spotify</string>
@@ -211,7 +225,10 @@
     <string name="settings_share_hint">Kirim link ke sesama pemilik mobil dengan head unit CarbitLink</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto dan YouTube di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya). Unduh: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">Yang baru di versi ini</string>
-    <string name="whats_new">• Catatan pembaruan di popup bisa di-scroll dan terbaca utuh\n• Panduan YouTube di mobil: langsung dari panel layar terbagi, atau lewat Fermata</string>
+    <string name="whats_new">• Panel samping baru: speedometer, waktu tiba, arah belokan, sampul lagu dan progresnya
+• Panel samping langsung aktif (Android Auto di kiri); bisa dimatikan di Tampilan Android Auto › Layar terbagi
+• Tema hari raya dan salam harian di Beranda
+• Pengingat istirahat perjalanan jauh, peringatan cuaca BMKG, radio Natal dan lalu lintas</string>
     <string name="whats_new_ok">Oke</string>
     <string name="settings_about_hint">Versi, kode HP, lisensi</string>
     <string name="settings_setup_hint">Ulangi langkah izin dan mode developer</string>
@@ -328,6 +345,8 @@
     <string name="radio_favorites">Favorit</string>
     <string name="radio_popular">Populer</string>
     <string name="radio_categories">Kategori</string>
+    <string name="radio_christmas">Lagu Natal</string>
+    <string name="radio_traffic">Info Lalu Lintas &amp; Berita</string>
     <string name="radio_recent">Terakhir diputar</string>
     <string name="radio_fav_add">Tambah ke favorit</string>
     <string name="radio_fav_remove">Hapus dari favorit</string>
@@ -352,4 +371,56 @@
     <string name="parking_share_text">Mobil diparkir di sini: %1$s</string>
     <string name="hotspot_left_title">Hotspot masih menyala</string>
     <string name="hotspot_left_text">Mobil sudah tidak tersambung. Matikan hotspot untuk menghemat baterai dan kuota. Ketuk untuk membuka pengaturan hotspot.</string>
+
+    <!-- Long-drive reminders (car/TripMonitor.kt); spoken in the car -->
+    <string name="trip_channel">Perjalanan</string>
+    <string name="trip_rest_title">Waktunya istirahat</string>
+    <plurals name="trip_rest">
+        <item quantity="other">Sudah %1$d jam menyetir. Istirahatlah 30 menit di rest area berikutnya.</item>
+    </plurals>
+    <string name="trip_phone_title">Kondisi HP</string>
+    <string name="trip_hot">HP mulai panas. Jauhkan dari sinar matahari langsung, atau arahkan AC ke HP.</string>
+    <string name="trip_low">Baterai HP tinggal %1$d persen. Colok charger supaya navigasi tidak mati.</string>
+    <string name="trip_bmkg_title">Peringatan cuaca</string>
+    <string name="trip_bmkg">Peringatan BMKG: %1$s, berlaku sampai pukul %2$s.</string>
+    <string name="trip_bmkg_source">Sumber: BMKG</string>
+
+    <!-- Holiday theme (ui/theme/Occasions.kt, ui/Festive.kt) -->
+    <string name="fest_christmas">Selamat Natal</string>
+    <string name="fest_christmas_tribute">Damai Natal untuk Anda dan keluarga di perjalanan.</string>
+    <string name="fest_new_year">Selamat Tahun Baru %1$d</string>
+    <string name="fest_new_year_tribute">Terima kasih sudah menemani perjalanan sepanjang %2$d.</string>
+    <string name="fest_new_year_countdown">Menuju %1$d: %2$s</string>
+    <string name="fest_imlek">Gong Xi Fa Cai — Selamat Tahun Baru Imlek</string>
+    <string name="fest_imlek_tribute">Semoga tahun yang baru membawa rezeki dan kesehatan.</string>
+    <string name="fest_ramadan">Marhaban ya Ramadan</string>
+    <string name="fest_ramadan_tribute">Selamat menjalankan ibadah puasa. Tetap waspada saat menyetir menjelang berbuka.</string>
+    <string name="fest_nyepi">Selamat Hari Raya Nyepi</string>
+    <string name="fest_nyepi_tribute">Selamat Tahun Baru Saka %1$d. Hening untuk Bali.</string>
+    <string name="fest_eid_fitr">Selamat Idul Fitri, mohon maaf lahir dan batin</string>
+    <string name="fest_eid_fitr_tribute">Selamat mudik. Utamakan keselamatan dan istirahat setiap 4 jam.</string>
+    <string name="fest_easter">Selamat Paskah</string>
+    <string name="fest_easter_tribute">Damai dan sukacita Paskah untuk Anda dan keluarga.</string>
+    <string name="fest_ascension">Selamat Hari Kenaikan Isa Almasih</string>
+    <string name="fest_ascension_tribute">Semoga damai menyertai perjalanan Anda.</string>
+    <string name="fest_eid_adha">Selamat Idul Adha</string>
+    <string name="fest_eid_adha_tribute">Semoga kurban membawa berkah untuk sesama.</string>
+    <string name="fest_vesak">Selamat Hari Raya Waisak</string>
+    <string name="fest_vesak_tribute">Semoga semua makhluk berbahagia.</string>
+    <string name="fest_independence">Dirgahayu Republik Indonesia ke-%1$d</string>
+    <string name="fest_independence_tribute">Merdeka! Hormat untuk para pahlawan bangsa.</string>
+    <string name="fest_close">Tutup ucapan</string>
+    <string name="settings_festive">Tema hari raya &amp; sapaan</string>
+    <string name="settings_festive_on">Nyala: sapaan dan suasana langit setiap hari, hiasan dan ucapan saat hari raya</string>
+    <string name="settings_festive_off">Mati: Beranda selalu tampil biasa</string>
+    <string name="back">Kembali</string>
+    <!-- Ordinary-day greeting (ui/theme/DailyGreeting.kt) -->
+    <string name="greet_morning">Selamat pagi</string>
+    <string name="greet_noon">Selamat siang</string>
+    <string name="greet_evening">Selamat sore</string>
+    <string name="greet_night">Selamat malam</string>
+    <string name="greet_monday">Semangat Senin!</string>
+    <string name="greet_friday">Akhir pekan tiba, hati-hati di jalan</string>
+    <string name="greet_weekend">Selamat berakhir pekan</string>
+    <string name="greet_sunday_evening">Istirahat cukup untuk besok</string>
 </resources>

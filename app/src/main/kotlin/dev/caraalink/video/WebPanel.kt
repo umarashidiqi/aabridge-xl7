@@ -139,15 +139,15 @@ class WebPanel(
     ).toInt()
 
     /** A site on the panel's home; [iconPackage] is the app whose installed icon stands in for the label. */
-    data class Site(val label: Int, val url: String, val iconPackage: String)
+    data class Site(val label: Int, val url: String, val iconPackage: String, val glyph: Int)
 
     companion object {
         /** The sites on the panel's home, label to address. */
         val SITES = listOf(
-            Site(R.string.panel_site_youtube, "https://m.youtube.com", "com.google.android.youtube"),
-            Site(R.string.panel_site_youtube_music, "https://music.youtube.com", "com.google.android.apps.youtube.music"),
-            Site(R.string.panel_site_spotify, "https://open.spotify.com", "com.spotify.music"),
-            Site(R.string.panel_site_google, "https://www.google.com", "com.google.android.googlequicksearchbox"),
+            Site(R.string.panel_site_youtube, "https://m.youtube.com", "com.google.android.youtube", R.drawable.ic_site_video),
+            Site(R.string.panel_site_youtube_music, "https://music.youtube.com", "com.google.android.apps.youtube.music", R.drawable.ic_site_music),
+            Site(R.string.panel_site_spotify, "https://open.spotify.com", "com.spotify.music", R.drawable.ic_site_listen),
+            Site(R.string.panel_site_google, "https://www.google.com", "com.google.android.googlequicksearchbox", R.drawable.ic_site_search),
         )
 
         /** [text] as a JavaScript string literal, safe to splice into evaluateJavascript. */

@@ -26,6 +26,20 @@ class RadioBrowserClient(appVersion: String) {
     fun byTag(tag: String, limit: Int = 100): List<RadioStation> =
         parseStations(get(searchPath("tag=${enc(tag)}&order=clickcount&reverse=true&limit=$limit")))
 
+    /** Christmas songs from anywhere: hardly any Indonesian station carries the tag. */
+    fun christmas(limit: Int = 100): List<RadioStation> =
+        parseStations(get("/json/stations/search?hidebroken=true&tag=christmas&order=clickcount&reverse=true&limit=$limit"))
+
+    /**
+     * For the road: Elshinta and RRI's news network by name, then Indonesia's news stations, each
+     * station once.
+     */
+    fun trafficAndNews(): List<RadioStation> = mergeDistinct(
+        runCatching { search("elshinta", limit = 20) }.getOrDefault(emptyList()),
+        runCatching { search("RRI", limit = 60).filter(::isNewsStation) }.getOrDefault(emptyList()),
+        byTag("news", limit = 60),
+    )
+
     /** The raw JSON behind [popular], so it can be cached as is. */
     fun popularJson(limit: Int = 100): String = get(searchPath("order=clickcount&reverse=true&limit=$limit"))
 
@@ -70,6 +84,17 @@ class RadioBrowserClient(appVersion: String) {
          * playlist) before `url`, no entries without a stream, and one entry per station name. The
          * list keeps the order the server sent, so the first copy of a duplicate is the most played.
          */
+        fun isNewsStation(s: RadioStation): Boolean =
+            listOf("news", "berita", "traffic").any { s.tags.contains(it, ignoreCase = true) } ||
+                s.name.contains("pro 3", ignoreCase = true) || s.name.contains("pro3", ignoreCase = true)
+
+        /** The lists in order, without a station seen earlier (same id or same name). */
+        fun mergeDistinct(vararg lists: List<RadioStation>): List<RadioStation> {
+            val ids = HashSet<String>()
+            val names = HashSet<String>()
+            return lists.flatMap { it }.filter { ids.add(it.uuid) && names.add(it.name.lowercase()) }
+        }
+
         fun parseStations(json: String): List<RadioStation> {
             val arr = JSONArray(json)
             val seen = HashSet<String>()

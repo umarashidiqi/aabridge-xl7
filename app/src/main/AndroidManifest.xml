@@ -39,6 +39,10 @@
          one-click head-unit-server start. -->
     <queries>
         <package android:name="com.google.android.projection.gearhead" />
+        <!-- Trip reminders speak through the car (car/CarVoice.kt); API 30+ only finds a TTS engine declared here. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <!-- The hotspot reminder opens Settings' hotspot page directly (car/CarLeft.kt). -->
         <package android:name="com.android.settings" />
         <!-- The split panel's site tiles show these apps' own icons when installed (video/SidePanel.kt). -->

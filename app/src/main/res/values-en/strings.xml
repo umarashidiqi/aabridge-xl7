@@ -147,6 +147,20 @@
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isha</string>
     <string name="panel_nothing_playing">Nothing playing</string>
+    <string name="panel_arrive_in">Arrive in</string>
+    <string name="panel_drive">Drive</string>
+    <string name="panel_minutes_left">in %d min</string>
+    <string name="turn_left">Turn left</string>
+    <string name="turn_right">Turn right</string>
+    <string name="turn_slight_left">Slight left</string>
+    <string name="turn_slight_right">Slight right</string>
+    <string name="turn_keep_left">Keep left</string>
+    <string name="turn_keep_right">Keep right</string>
+    <string name="turn_u">Make a U-turn</string>
+    <string name="turn_roundabout">Roundabout</string>
+    <string name="turn_roundabout_exit">Roundabout, exit %d</string>
+    <string name="turn_straight">Continue straight</string>
+    <string name="turn_destination">Destination</string>
     <string name="panel_site_youtube">YouTube</string>
     <string name="panel_site_youtube_music">YT Music</string>
     <string name="panel_site_spotify">Spotify</string>
@@ -206,7 +220,10 @@
     <string name="settings_share_hint">Send the link to other owners of cars with a CarbitLink head unit</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto and YouTube on CarbitLink head units (Suzuki XL7, Ertiga and more). Download: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">What\'s new in this version</string>
-    <string name="whats_new">• Update notes in the popup scroll and show in full\n• YouTube on the car guide: straight from the split-screen panel, or through Fermata</string>
+    <string name="whats_new">• New side panel: speedometer, time to arrive, turn arrows, song cover and progress
+• The side panel is on from the start (Android Auto on the left); turn it off in Android Auto display › Split screen
+• Holiday themes and a daily greeting on Home
+• Long-drive break reminders, BMKG weather warnings, Christmas and traffic radio</string>
     <string name="whats_new_ok">OK</string>
     <string name="settings_about_hint">Version, phone code, licence</string>
     <string name="settings_setup_hint">Redo the permission and developer-mode steps</string>
@@ -323,6 +340,8 @@
     <string name="radio_favorites">Favourites</string>
     <string name="radio_popular">Popular</string>
     <string name="radio_categories">Genres</string>
+    <string name="radio_christmas">Christmas songs</string>
+    <string name="radio_traffic">Traffic &amp; news</string>
     <string name="radio_recent">Recently played</string>
     <string name="radio_fav_add">Add to favourites</string>
     <string name="radio_fav_remove">Remove from favourites</string>
@@ -347,4 +366,57 @@
     <string name="parking_share_text">My car is parked here: %1$s</string>
     <string name="hotspot_left_title">Hotspot is still on</string>
     <string name="hotspot_left_text">The car is no longer connected. Turn the hotspot off to save battery and data. Tap to open the hotspot settings.</string>
+
+    <!-- Long-drive reminders (car/TripMonitor.kt); spoken in the car -->
+    <string name="trip_channel">Trip</string>
+    <string name="trip_rest_title">Time for a break</string>
+    <plurals name="trip_rest">
+        <item quantity="one">You have been driving for %1$d hour. Take a 30-minute break at the next rest area.</item>
+        <item quantity="other">You have been driving for %1$d hours. Take a 30-minute break at the next rest area.</item>
+    </plurals>
+    <string name="trip_phone_title">Phone status</string>
+    <string name="trip_hot">The phone is getting hot. Keep it out of direct sun, or point the air conditioning at it.</string>
+    <string name="trip_low">The phone battery is down to %1$d percent. Plug in a charger so navigation keeps running.</string>
+    <string name="trip_bmkg_title">Weather warning</string>
+    <string name="trip_bmkg">BMKG warning: %1$s, until %2$s.</string>
+    <string name="trip_bmkg_source">Source: BMKG</string>
+
+    <!-- Holiday theme (ui/theme/Occasions.kt, ui/Festive.kt) -->
+    <string name="fest_christmas">Merry Christmas</string>
+    <string name="fest_christmas_tribute">Peace and joy to you and your family on the road.</string>
+    <string name="fest_new_year">Happy New Year %1$d</string>
+    <string name="fest_new_year_tribute">Thank you for driving with us through %2$d.</string>
+    <string name="fest_new_year_countdown">To %1$d: %2$s</string>
+    <string name="fest_imlek">Gong Xi Fa Cai — Happy Lunar New Year</string>
+    <string name="fest_imlek_tribute">May the new year bring good fortune and good health.</string>
+    <string name="fest_ramadan">Ramadan Kareem</string>
+    <string name="fest_ramadan_tribute">A blessed fast to you. Stay alert at the wheel before iftar.</string>
+    <string name="fest_nyepi">Happy Nyepi</string>
+    <string name="fest_nyepi_tribute">Happy Saka New Year %1$d. A day of silence for Bali.</string>
+    <string name="fest_eid_fitr">Eid Mubarak</string>
+    <string name="fest_eid_fitr_tribute">Safe travels home. Put safety first and rest every 4 hours.</string>
+    <string name="fest_easter">Happy Easter</string>
+    <string name="fest_easter_tribute">Easter peace and joy to you and your family.</string>
+    <string name="fest_ascension">Blessed Ascension Day</string>
+    <string name="fest_ascension_tribute">May peace be with you on your journey.</string>
+    <string name="fest_eid_adha">Eid al-Adha Mubarak</string>
+    <string name="fest_eid_adha_tribute">May the sacrifice bring blessings to all.</string>
+    <string name="fest_vesak">Happy Vesak</string>
+    <string name="fest_vesak_tribute">May all beings be happy.</string>
+    <string name="fest_independence">Happy Independence Day, Indonesia — %1$d years</string>
+    <string name="fest_independence_tribute">Merdeka! Honour to the nation\'s heroes.</string>
+    <string name="fest_close">Close greeting</string>
+    <string name="settings_festive">Holiday theme &amp; greetings</string>
+    <string name="settings_festive_on">On: a greeting and the sky every day, decorations and greetings on holidays</string>
+    <string name="settings_festive_off">Off: Home always looks plain</string>
+    <string name="back">Back</string>
+    <!-- Ordinary-day greeting (ui/theme/DailyGreeting.kt) -->
+    <string name="greet_morning">Good morning</string>
+    <string name="greet_noon">Good afternoon</string>
+    <string name="greet_evening">Good evening</string>
+    <string name="greet_night">Good night</string>
+    <string name="greet_monday">Have a great Monday!</string>
+    <string name="greet_friday">Weekend is here, drive safe</string>
+    <string name="greet_weekend">Enjoy the weekend</string>
+    <string name="greet_sunday_evening">Rest well for tomorrow</string>
 </resources>
