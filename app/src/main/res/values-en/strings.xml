@@ -232,10 +232,10 @@
     <string name="settings_share_hint">Send the link to other owners of cars with a CarbitLink head unit</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto and YouTube on CarbitLink head units (Suzuki XL7, Ertiga and more). Download: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">What\'s new in this version</string>
-    <string name="whats_new">• New side panel: speedometer, time to arrive, turn arrows, song cover and progress
-• The side panel is on from the start (Android Auto on the left); turn it off in Android Auto display › Split screen
-• Holiday themes and a daily greeting on Home
-• Long-drive break reminders, BMKG weather warnings, Christmas and traffic radio</string>
+    <string name="whats_new">• YouTube cinema mode: the full screen button opens YouTube\'s computer layout over the whole car screen, with the Mix list beside the video
+• YouTube ads that can be skipped are skipped by themselves
+• The panel keyboard has @ and symbols (?123)
+• Fewer drops: let AA Bridge run in the background from Home, and get told when the phone\'s hotspot turns off</string>
     <string name="whats_new_ok">OK</string>
     <string name="settings_about_hint">Version, phone code, licence</string>
     <string name="settings_setup_hint">Redo the permission and developer-mode steps</string>
