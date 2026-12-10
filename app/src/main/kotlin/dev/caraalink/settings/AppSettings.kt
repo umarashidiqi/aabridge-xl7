@@ -119,6 +119,10 @@ object AppSettings {
     fun panelSites(context: Context): Boolean = prefs(context).getBoolean("panel_sites", true)
     fun setPanelSites(context: Context, on: Boolean) = prefs(context).edit().putBoolean("panel_sites", on).apply()
 
+    /** The driver opened Xiaomi's Autostart page from Home once; whether they switched it on cannot be read back. */
+    fun autostartOpened(context: Context): Boolean = prefs(context).getBoolean("autostart_opened", false)
+    fun setAutostartOpened(context: Context) = prefs(context).edit().putBoolean("autostart_opened", true).apply()
+
     /** Share of the car screen width Android Auto gets in split mode, 0 when the split is off or the panel is hidden. */
     fun splitRatio(context: Context): Float =
         if (splitMode(context) == SplitMode.OFF || splitCollapsed(context)) 0f

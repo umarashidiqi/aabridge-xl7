@@ -47,6 +47,8 @@ class CarAALinkApplication : Application() {
         }.getOrDefault("not installed")
         logger.log("phone=${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} android=${android.os.Build.VERSION.RELEASE} " +
             "sdk=${android.os.Build.VERSION.SDK_INT} androidAuto=$androidAuto")
+        logger.log("battery: unrestricted=${dev.caraalink.service.BackgroundGuard.unrestricted(this)}")
+        dev.caraalink.diagnostics.ExitReasons.logPrevious(this) { line -> logger.log(line) }
     }
 
     /**

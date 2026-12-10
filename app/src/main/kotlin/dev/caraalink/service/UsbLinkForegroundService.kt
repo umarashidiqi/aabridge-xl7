@@ -124,6 +124,7 @@ class UsbLinkForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        cancelHotspotOff()
         tripMonitor.stop()
         stopPhoneScreen("service stopped", restoreForeground = false, askAgain = false)
         cancelWaitTimeout()
@@ -192,6 +193,36 @@ class UsbLinkForegroundService : Service() {
             .build()
         runCatching { manager.notify(PHONE_NOTIFICATION_ID, n) }
     }
+
+    /**
+     * The hotspot went off mid-drive -- in a Xiaomi driver's log, six of seven wireless drops -- and
+     * the car cannot be told: the link to it is what went. So the phone says it, loudly, once.
+     */
+    private fun notifyHotspotOff() {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(HOTSPOT_CHANNEL_ID, getString(R.string.notif_hotspot_channel), NotificationManager.IMPORTANCE_HIGH),
+        )
+        val open = PendingIntent.getActivity(
+            this, 2,
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = NotificationCompat.Builder(this, HOTSPOT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_bridge)
+            .setContentTitle(getString(R.string.notif_hotspot_off_title))
+            .setContentText(getString(R.string.notif_hotspot_off_text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(getString(R.string.notif_hotspot_off_text)))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+        runCatching { manager.notify(HOTSPOT_NOTIFICATION_ID, n) }
+    }
+
+    private fun cancelHotspotOff() =
+        getSystemService(NotificationManager::class.java).cancel(HOTSPOT_NOTIFICATION_ID)
 
     private fun cancelPhoneConsent() =
         getSystemService(NotificationManager::class.java).cancel(PHONE_NOTIFICATION_ID)
@@ -329,6 +360,8 @@ class UsbLinkForegroundService : Service() {
         val generation = discoveryAttempt
         Thread({
             val started = System.currentTimeMillis()
+            // No address of our own at all: the hotspot itself is off, not just the car missing.
+            val hotspotOff = HotspotDiscovery.localNetworks().isEmpty()
             val target = HotspotDiscovery.findAndGreet(
                 log = { line -> wirelessLog.log(line) },
                 mdnsLookup = { timeout -> HotspotDiscovery.mdnsLookup(this, timeout) { line -> wirelessLog.log(line) } },
@@ -357,8 +390,9 @@ class UsbLinkForegroundService : Service() {
                 }
                 ConnectionStateHolder.update {
                     it.copy(hotspotAddress = HotspotDiscovery.hotspotAddress() ?: it.hotspotAddress,
-                        hotspotStatus = HotspotStatus.NOT_FOUND)
+                        hotspotStatus = if (hotspotOff) HotspotStatus.HOTSPOT_OFF else HotspotStatus.NOT_FOUND)
                 }
+                if (hotspotOff) notifyHotspotOff() else cancelHotspotOff()
                 if (attempt < MAX_HOTSPOT_DISCOVERY_ATTEMPTS) {
                     val delay = HOTSPOT_DISCOVERY_RETRY_MS * attempt
                     wirelessLog.log("hotspot: retrying in ${delay}ms (attempt ${attempt + 1}/$MAX_HOTSPOT_DISCOVERY_ATTEMPTS)")
@@ -456,6 +490,7 @@ class UsbLinkForegroundService : Service() {
         // Stops any discovery run still in flight: the car is here.
         discoveryAttempt++
         wirelessLog.log("hotspot: streaming to '${ConnectionStateHolder.snapshot.carName ?: "the car"}'")
+        cancelHotspotOff()
         ConnectionStateHolder.update { it.copy(wireless = WirelessPhase.IDLE, hotspotStatus = HotspotStatus.IDLE) }
     }
 
@@ -684,6 +719,8 @@ class UsbLinkForegroundService : Service() {
         const val EXTRA_MODE = "mode"
         private const val PHONE_CHANNEL_ID = "phone_screen"
         private const val PHONE_NOTIFICATION_ID = 5
+        private const val HOTSPOT_CHANNEL_ID = "hotspot_off"
+        private const val HOTSPOT_NOTIFICATION_ID = 6
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"
     }

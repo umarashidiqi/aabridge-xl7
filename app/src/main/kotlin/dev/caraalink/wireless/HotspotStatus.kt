@@ -20,4 +20,7 @@ enum class HotspotStatus {
 
     /** Another app holds every port the car dials, so it would reach that app instead of us. */
     PORTS_BUSY,
+
+    /** The phone's hotspot is off (a battery saver or its own timer turned it off), so the car cannot reach us. */
+    HOTSPOT_OFF,
 }

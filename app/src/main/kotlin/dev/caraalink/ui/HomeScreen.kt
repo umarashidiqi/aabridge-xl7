@@ -59,6 +59,7 @@ import dev.caraalink.aa.AndroidAutoServer
 import dev.caraalink.connection.ConnectionSnapshot
 import dev.caraalink.connection.ConnectionStateHolder
 import dev.caraalink.diagnostics.DiagnosticLogger
+import dev.caraalink.service.BackgroundGuard
 import dev.caraalink.service.UsbLinkForegroundService
 import dev.caraalink.donation.Donation
 import dev.caraalink.settings.AppSettings
@@ -324,6 +325,7 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
             HotspotStatus.GREETED -> stringResource(R.string.home_hotspot_greeted)
             HotspotStatus.NOT_FOUND -> stringResource(R.string.home_hotspot_not_found)
             HotspotStatus.PORTS_BUSY -> stringResource(R.string.home_ports_busy_body)
+            HotspotStatus.HOTSPOT_OFF -> stringResource(R.string.home_hotspot_off)
             HotspotStatus.IDLE -> stringResource(R.string.home_step_of, 3, stringResource(R.string.home_step_waiting))
         }
         HomeState.CONNECTED -> when {
@@ -345,8 +347,20 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
     // The cable needs no button and no hotspot: plugging in opens AA Bridge and connects.
     if (state == HomeState.READY || state == HomeState.NOT_FOUND) {
         Spacer(Modifier.height(Dash.Space.md))
-        // On a holiday the tribute card takes the tip's place, until the driver closes it.
-        if (!FestiveCard(festive)) InfoNote(painterResource(R.drawable.ic_usb), stringResource(R.string.home_usb_short))
+        // What keeps the drive alive with the screen off comes first, before the holiday card and the tip.
+        when (rememberBackgroundFix()) {
+            BackgroundFix.BATTERY -> InfoNote(
+                painterResource(R.drawable.ic_power), stringResource(R.string.home_background_battery), Dash.Amber,
+            ) { BackgroundGuard.askUnrestricted(context) }
+            BackgroundFix.AUTOSTART -> InfoNote(
+                painterResource(R.drawable.ic_power), stringResource(R.string.home_background_autostart), Dash.Amber,
+            ) {
+                AppSettings.setAutostartOpened(context)
+                BackgroundGuard.openAutostart(context)
+            }
+            // On a holiday the tribute card takes the tip's place, until the driver closes it.
+            null -> if (!FestiveCard(festive)) InfoNote(painterResource(R.drawable.ic_usb), stringResource(R.string.home_usb_short))
+        }
     }
     if (state == HomeState.CONNECTED) {
         val turn = connection.nextTurn
@@ -363,6 +377,27 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
         }
     }
     Spacer(Modifier.height(Dash.Space.md))
+}
+
+/** What the phone still needs so its battery saver does not end a drive with the screen off. */
+private enum class BackgroundFix { BATTERY, AUTOSTART }
+
+/** Read again each time Home comes back, so the note goes away once the driver has fixed it in Settings. */
+@Composable
+private fun rememberBackgroundFix(): BackgroundFix? {
+    val context = LocalContext.current
+    var fix by remember { mutableStateOf(backgroundFix(context)) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { fix = backgroundFix(context) }
+    }
+    return fix
+}
+
+private fun backgroundFix(context: Context): BackgroundFix? = when {
+    !BackgroundGuard.unrestricted(context) -> BackgroundFix.BATTERY
+    BackgroundGuard.hasAutostartPage() && !AppSettings.autostartOpened(context) -> BackgroundFix.AUTOSTART
+    else -> null
 }
 
 /** Server → Hotspot → Car as the driver sees them; the first one not done is the one to act on. */

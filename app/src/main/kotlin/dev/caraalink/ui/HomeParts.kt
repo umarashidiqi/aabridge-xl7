@@ -441,22 +441,26 @@ private fun EqualizerBars(playing: Boolean) {
     }
 }
 
-/** A quiet glass note with an icon, for a hint the driver may need (e.g. that a cable works too). */
+/**
+ * A quiet glass note with an icon, for a hint the driver may need (e.g. that a cable works too).
+ * With [onClick] it is a tappable warning in [tint], for something the driver should fix.
+ */
 @Composable
-fun InfoNote(icon: Painter, text: String) {
+fun InfoNote(icon: Painter, text: String, tint: Color = Dash.Muted, onClick: (() -> Unit)? = null) {
     Row(
         Modifier
             .widthIn(max = 360.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(Dash.Glass)
-            .border(1.dp, Dash.Hairline, RoundedCornerShape(14.dp))
+            .border(1.dp, if (onClick != null) tint.copy(alpha = 0.5f) else Dash.Hairline, RoundedCornerShape(14.dp))
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = 12.dp, vertical = Dash.Space.sm)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = Dash.Muted, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(Dash.Space.sm))
-        Text(text, color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
+        Text(text, color = if (onClick != null) Dash.Text else Dash.Muted, style = MaterialTheme.typography.bodySmall)
     }
 }
 

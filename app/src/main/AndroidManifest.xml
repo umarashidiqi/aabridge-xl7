@@ -21,6 +21,8 @@
     <!-- Reads where the car was parked while the phone is locked (car/ParkingLocator.kt). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The battery saver ended drives with the screen off; Home asks the driver to exempt the app. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
@@ -39,6 +41,8 @@
          one-click head-unit-server start. -->
     <queries>
         <package android:name="com.google.android.projection.gearhead" />
+        <!-- Home opens MIUI's Autostart page on Xiaomi phones (service/BackgroundGuard.kt). -->
+        <package android:name="com.miui.securitycenter" />
         <!-- Trip reminders speak through the car (car/CarVoice.kt); API 30+ only finds a TTS engine declared here. -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
