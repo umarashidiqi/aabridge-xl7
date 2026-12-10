@@ -36,7 +36,9 @@
         <item>AA Bridge → Pengaturan → Tampilan Android Auto → Layar terbagi: pilih AA di kiri atau AA di kanan.</item>
         <item>Di halaman yang sama, pastikan Shortcut di panel: Tampilkan.</item>
         <item>Sambungkan ke mobil. Di panel samping, ketuk YouTube (atau YouTube Music, Spotify, Google).</item>
-        <item>Sentuh kolom pencarian, keyboard muncul di panel. Ketuk video untuk memutar; video bisa dibuat layar penuh.</item>
+        <item>Sentuh kolom pencarian, keyboard muncul di panel. Ketuk video untuk memutar.</item>
+        <item>Tombol layar penuh YouTube membuka mode cinema: tampilan YouTube versi komputer (video besar, daftar Mix atau playlist di kanan) di seluruh layar, lanjut dari detik yang sama. ⛶ untuk video saja; ✕ di atas untuk kembali ke Android Auto.</item>
+        <item>Iklan yang bisa dilewati otomatis dilewati begitu tombol Lewati muncul.</item>
         <item>Dipakai tanpa login akun Google. Kalau gambar di mobil jadi patah-patah (HP lama), tutup halamannya atau sembunyikan shortcut-nya.</item>
     </string-array>
 

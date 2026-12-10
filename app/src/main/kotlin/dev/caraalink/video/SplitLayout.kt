@@ -14,7 +14,7 @@ import android.view.ViewGroup
  * Adapted from AA-Bridge-Plus (github.com/IsmanCode/AA-Bridge-Plus, `video/SplitLayout.kt`, GPL-3.0).
  * Child 0 is the left panel, child 1 the right one; [leftRatio] is the left panel's share of the
  * width. The ratio follows the finger live, and [onRatioChanged] fires once on release so the caller
- * saves it only then.
+ * saves it only then. [panelMaximized] lets the panel cover the whole screen (YouTube's cinema mode).
  */
 @SuppressLint("ViewConstructor")
 class SplitLayout(
@@ -36,6 +36,20 @@ class SplitLayout(
     /** Where the finger actually is, past the min/max the panels stop at. */
     private var rawRatio = 0f
 
+    /**
+     * The panel covers the whole screen and the other child moves off screen at its usual size, so
+     * Android Auto's video surface stays alive and comes back as it was.
+     */
+    var panelMaximized = false
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+            invalidate()
+        }
+
+    private val panelIndex get() = if (panelOnRight) 1 else 0
+
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1F2A30") }
     private val gripPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#5EEAD4") }
 
@@ -46,23 +60,26 @@ class SplitLayout(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val h = MeasureSpec.getSize(heightMeasureSpec)
-        val left = leftWidth(w, dividerPx, leftRatio)
         val exactH = MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY)
-        getChildAt(0)?.measure(MeasureSpec.makeMeasureSpec(left, MeasureSpec.EXACTLY), exactH)
-        getChildAt(1)?.measure(MeasureSpec.makeMeasureSpec((w - dividerPx - left).coerceAtLeast(0), MeasureSpec.EXACTLY), exactH)
+        for (i in 0..1) {
+            val (l, r) = childBounds(i, w, dividerPx, leftRatio, panelIndex, panelMaximized)
+            getChildAt(i)?.measure(MeasureSpec.makeMeasureSpec(r - l, MeasureSpec.EXACTLY), exactH)
+        }
         setMeasuredDimension(w, h)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val w = r - l
         val h = b - t
-        val left = leftWidth(w, dividerPx, leftRatio)
-        getChildAt(0)?.layout(0, 0, left, h)
-        getChildAt(1)?.layout(left + dividerPx, 0, w, h)
+        for (i in 0..1) {
+            val (cl, cr) = childBounds(i, w, dividerPx, leftRatio, panelIndex, panelMaximized)
+            getChildAt(i)?.layout(cl, 0, cr, h)
+        }
     }
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
+        if (panelMaximized) return
         val left = leftWidth(width, dividerPx, leftRatio).toFloat()
         canvas.drawRect(left, 0f, left + dividerPx, height.toFloat(), barPaint)
         // A short bright grip in the middle says "drag me" without a label.
@@ -73,6 +90,7 @@ class SplitLayout(
 
     /** Takes the gesture only when it starts on the divider (widened so a finger finds it). */
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        if (panelMaximized) return false
         if (ev.actionMasked != MotionEvent.ACTION_DOWN) return dragging
         val left = leftWidth(width, dividerPx, leftRatio)
         dragging = ev.x >= left - TOUCH_SLOP_PX && ev.x <= left + dividerPx + TOUCH_SLOP_PX
@@ -119,6 +137,21 @@ class SplitLayout(
         /** Pixel width of the left panel. Pure, so it is tested without a device. */
         fun leftWidth(totalWidth: Int, dividerPx: Int, ratio: Float): Int =
             ((totalWidth - dividerPx).coerceAtLeast(0) * ratio.coerceIn(0f, 1f)).toInt()
+
+        /**
+         * Left and right edges of child [index]. Split, the children sit either side of the divider;
+         * with the panel ([panelIndex]) maximized it takes the whole width and the other child keeps
+         * its usual width just past the right edge.
+         */
+        fun childBounds(index: Int, totalWidth: Int, dividerPx: Int, ratio: Float, panelIndex: Int, maximized: Boolean): Pair<Int, Int> {
+            val left = leftWidth(totalWidth, dividerPx, ratio)
+            val (l, r) = if (index == 0) 0 to left else left + dividerPx to totalWidth.coerceAtLeast(left + dividerPx)
+            return when {
+                !maximized -> l to r
+                index == panelIndex -> 0 to totalWidth
+                else -> totalWidth to totalWidth + (r - l)
+            }
+        }
 
         /** The left share after a drag of [deltaPx] that started at [startRatio]. */
         fun applyDrag(startRatio: Float, deltaPx: Float, totalWidth: Int, dividerPx: Int): Float =

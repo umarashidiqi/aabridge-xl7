@@ -211,7 +211,8 @@ class AaCarPresentation(
             onRatioChanged = { left -> onSplitRatioChanged(if (aaOnRight) 1f - left else left) },
             onCollapse = onSplitCollapse,
         ).apply {
-            val panel = SidePanel(context, ::showFullscreen)
+            val split = this
+            val panel = SidePanel(context, onCinema = { split.panelMaximized = it }, onFullscreen = ::showFullscreen)
             addView(if (aaOnRight) panel else aaPanel)
             addView(if (aaOnRight) aaPanel else panel)
         }

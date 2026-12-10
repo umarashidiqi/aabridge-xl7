@@ -36,7 +36,9 @@
         <item>AA Bridge → Settings → Android Auto display → Split screen: pick AA left or AA right.</item>
         <item>On the same page, make sure Shortcuts on the panel is set to Show.</item>
         <item>Connect to the car. On the side panel, tap YouTube (or YouTube Music, Spotify, Google).</item>
-        <item>Touch the search box and a keyboard appears on the panel. Tap a video to play it; it can go full screen.</item>
+        <item>Touch the search box and a keyboard appears on the panel. Tap a video to play it.</item>
+        <item>YouTube\'s full screen button opens cinema mode: YouTube\'s computer layout (a big video, the Mix or playlist on the right) over the whole screen, carrying on from the same second. ⛶ shows the video alone; ✕ at the top goes back to Android Auto.</item>
+        <item>Ads that can be skipped are skipped by themselves as soon as the Skip button shows.</item>
         <item>It runs without a Google sign-in. If the car picture stutters (older phones), close the page or hide the shortcuts.</item>
     </string-array>
 

@@ -32,6 +32,8 @@ import dev.caraalink.link.CarKeys
 @SuppressLint("ViewConstructor")
 class SidePanel(
     context: Context,
+    /** Passed through from [WebPanel]: YouTube's cinema mode wants the whole car screen, or gives it back. */
+    private val onCinema: (Boolean) -> Unit = {},
     /** Passed through from [WebPanel]: a video going full screen over the whole car screen. */
     private val onFullscreen: (view: View?, exit: () -> Unit) -> Unit,
 ) : FrameLayout(context) {
@@ -256,7 +258,7 @@ class SidePanel(
 
     private fun openWeb(url: String) {
         closeWeb()
-        val panel = WebPanel(context, url, onClose = { closeWeb() }, onFullscreen = onFullscreen)
+        val panel = WebPanel(context, url, onClose = { closeWeb() }, onFullscreen = onFullscreen, onCinema = onCinema)
         webPanel = panel
         home.visibility = View.GONE
         addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -265,6 +267,7 @@ class SidePanel(
     private fun closeWeb() {
         webPanel?.let { removeView(it) }
         webPanel = null
+        onCinema(false)
         home.visibility = View.VISIBLE
     }
 

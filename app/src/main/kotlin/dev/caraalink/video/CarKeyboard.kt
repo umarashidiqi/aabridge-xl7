@@ -15,7 +15,8 @@ import android.widget.TextView
  * virtual display, so web pages in [WebPanel] get their text from this one instead.
  *
  * It keeps the field's whole text in [buffer] and hands all of it to [onText] on every key, so the
- * page only ever needs "set the value" rather than per-key events.
+ * page only ever needs "set the value" rather than per-key events. ?123 swaps the letters for a page
+ * of symbols; @ stays on the letters page because email addresses need it most.
  */
 @SuppressLint("ViewConstructor")
 class CarKeyboard(
@@ -27,20 +28,37 @@ class CarKeyboard(
 
     private val buffer = StringBuilder()
     private var shift = false
+    private var symbols = false
     private val letterKeys = mutableListOf<TextView>()
+    private val charRows = LinearLayout(context).apply { orientation = VERTICAL }
+    private val shiftKey = key("⇧", 1.5f) { if (!symbols) { shift = !shift; relabel() } }
+    private val pageKey = key("?123", 1.5f) { symbols = !symbols; buildRows() }
 
     init {
         orientation = VERTICAL
         setBackgroundColor(BACKGROUND)
         setPadding(dp(4), dp(4), dp(4), dp(4))
-        ROWS.forEach { row -> addView(row(row.map { ch -> charKey(ch) })) }
+        addView(charRows, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        buildRows()
         addView(row(listOf(
-            key("⇧", 1.5f) { shift = !shift; relabel() },
+            shiftKey,
+            pageKey,
+            charKey('@'),
+            key("␣", 3f) { type(' ') },
             key("⌫", 1.5f) { if (buffer.isNotEmpty()) { buffer.setLength(buffer.length - 1); onText(buffer.toString()) } },
-            key("␣", 4f) { type(' ') },
             key("⏎", 1.5f, ACCENT) { onEnter() },
             key("✕", 1.5f) { onClose() },
         )))
+    }
+
+    /** Fills the character rows with the letters or the symbols page. */
+    private fun buildRows() {
+        charRows.removeAllViews()
+        letterKeys.clear()
+        shift = false
+        (if (symbols) SYMBOL_ROWS else ROWS).forEach { row -> charRows.addView(row(row.map { ch -> charKey(ch) })) }
+        pageKey.text = if (symbols) "ABC" else "?123"
+        shiftKey.alpha = if (symbols) 0.4f else 1f
     }
 
     /** Starts editing a field that already holds [text]. */
@@ -86,6 +104,7 @@ class CarKeyboard(
 
     private companion object {
         val ROWS = listOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm.-")
+        val SYMBOL_ROWS = listOf("1234567890", "#\$_&-+()/", "*\"':;!?,.=", "%~|\\<>[]{}")
         val BACKGROUND = Color.parseColor("#0A0E12")
         val SURFACE = Color.parseColor("#1C2B34")
         val ACCENT = Color.parseColor("#0D9488")

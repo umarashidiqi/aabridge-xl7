@@ -62,6 +62,12 @@
     <string name="home_hotspot_greeted">Mobil ditemukan, memintanya menyambung…</string>
     <string name="home_hotspot_not_found">Mobil ada di hotspot tapi belum menjawab. Pastikan halaman sambungan ponsel terbuka, lalu coba lagi.</string>
     <string name="home_ports_busy_title">Port dipakai aplikasi lain</string>
+    <string name="home_hotspot_off">Hotspot HP mati, jadi mobil tidak bisa tersambung. Nyalakan lagi hotspot-nya; AA Bridge akan menyambung sendiri.</string>
+    <string name="home_background_battery">Supaya Android Auto tidak putus saat layar HP mati, izinkan AA Bridge berjalan di latar belakang. Ketuk di sini.</string>
+    <string name="home_background_autostart">HP Xiaomi: aktifkan Mulai otomatis untuk AA Bridge supaya tidak dimatikan sistem saat layar mati. Ketuk di sini.</string>
+    <string name="notif_hotspot_channel">Hotspot mati</string>
+    <string name="notif_hotspot_off_title">Hotspot HP mati</string>
+    <string name="notif_hotspot_off_text">Android Auto terputus karena hotspot HP mati. Nyalakan lagi hotspot-nya; AA Bridge akan menyambung sendiri.</string>
     <string name="home_ports_busy_body">Aplikasi sambungan mobil lain di HP ini (misalnya aplikasi bawaan head unit) sedang memakai port yang dibutuhkan AA Bridge. Paksa berhenti atau hapus aplikasi itu, lalu coba lagi.</string>
     <string name="open_aa">Buka Android Auto</string>
     <string name="ring_ready">Siap</string>
@@ -169,6 +175,12 @@
     <string name="panel_site_youtube_music">YT Music</string>
     <string name="panel_site_spotify">Spotify</string>
     <string name="panel_site_google">Google</string>
+    <string name="panel_web_back">Kembali</string>
+    <string name="panel_web_reload">Muat ulang</string>
+    <string name="panel_web_close">Tutup halaman</string>
+    <string name="panel_web_exit_cinema">Keluar dari mode cinema</string>
+    <string name="panel_web_video_only">Video saja, layar penuh</string>
+    <string name="panel_web_exit_video_only">Tampilkan daftar video lagi</string>
     <string name="look_color">Warna layar</string>
     <string name="look_color_hint">Koreksi layar head unit yang pucat atau warnanya terlalu dingin/hangat. Langsung terlihat di mobil saat digeser. Tidak berlaku di mode Layar HP.</string>
     <string name="look_color_brightness">Kecerahan</string>

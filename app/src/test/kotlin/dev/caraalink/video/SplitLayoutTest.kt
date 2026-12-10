@@ -34,4 +34,19 @@ class SplitLayoutTest {
         assertEquals(true, SplitLayout.collapses(0.05f, panelOnRight = false))
         assertEquals(false, SplitLayout.collapses(0.95f, panelOnRight = false))
     }
+
+    @Test
+    fun splitTheChildrenSitEitherSideOfTheDivider() {
+        assertEquals(0 to 1248, SplitLayout.childBounds(0, 1936, 16, 0.65f, panelIndex = 1, maximized = false))
+        assertEquals(1264 to 1936, SplitLayout.childBounds(1, 1936, 16, 0.65f, panelIndex = 1, maximized = false))
+    }
+
+    @Test
+    fun aMaximizedPanelCoversTheScreenAndTheOtherSideWaitsOffScreenAtItsSize() {
+        assertEquals(0 to 1936, SplitLayout.childBounds(1, 1936, 16, 0.65f, panelIndex = 1, maximized = true))
+        assertEquals(1936 to 1936 + 1248, SplitLayout.childBounds(0, 1936, 16, 0.65f, panelIndex = 1, maximized = true))
+        // Panel on the left: Android Auto (child 1) keeps its 672 px off screen.
+        assertEquals(0 to 1936, SplitLayout.childBounds(0, 1936, 16, 0.35f, panelIndex = 0, maximized = true))
+        assertEquals(1936 to 1936 + 1936 - 16 - 672, SplitLayout.childBounds(1, 1936, 16, 0.35f, panelIndex = 0, maximized = true))
+    }
 }

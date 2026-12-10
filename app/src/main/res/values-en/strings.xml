@@ -57,6 +57,12 @@
     <string name="home_hotspot_greeted">Car found, asking it to connect…</string>
     <string name="home_hotspot_not_found">The car is on the hotspot but has not answered yet. Make sure the phone-link page is open, then try again.</string>
     <string name="home_ports_busy_title">Port used by another app</string>
+    <string name="home_hotspot_off">The phone\'s hotspot is off, so the car cannot connect. Turn the hotspot back on; AA Bridge reconnects by itself.</string>
+    <string name="home_background_battery">So Android Auto does not drop when the phone\'s screen is off, let AA Bridge run in the background. Tap here.</string>
+    <string name="home_background_autostart">Xiaomi phone: turn on Autostart for AA Bridge so the system does not stop it when the screen is off. Tap here.</string>
+    <string name="notif_hotspot_channel">Hotspot off</string>
+    <string name="notif_hotspot_off_title">Phone hotspot is off</string>
+    <string name="notif_hotspot_off_text">Android Auto disconnected because the phone\'s hotspot turned off. Turn it back on; AA Bridge reconnects by itself.</string>
     <string name="home_ports_busy_body">Another car-link app on this phone (the head unit\'s own app, for example) is using the ports AA Bridge needs. Force stop or uninstall that app, then try again.</string>
     <string name="open_aa">Open Android Auto</string>
     <string name="ring_ready">Ready</string>
@@ -165,6 +171,12 @@
     <string name="panel_site_youtube_music">YT Music</string>
     <string name="panel_site_spotify">Spotify</string>
     <string name="panel_site_google">Google</string>
+    <string name="panel_web_back">Back</string>
+    <string name="panel_web_reload">Reload</string>
+    <string name="panel_web_close">Close the page</string>
+    <string name="panel_web_exit_cinema">Leave cinema mode</string>
+    <string name="panel_web_video_only">Video only, full screen</string>
+    <string name="panel_web_exit_video_only">Show the video list again</string>
     <string name="look_color">Screen colour</string>
     <string name="look_color_hint">Corrects a head unit screen that looks washed out or too cool/warm. Takes effect live in the car as you slide. Does not apply in Phone Screen mode.</string>
     <string name="look_color_brightness">Brightness</string>
