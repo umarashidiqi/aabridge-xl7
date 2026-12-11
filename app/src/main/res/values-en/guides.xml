@@ -79,6 +79,7 @@
         <item>Phone gets hot on the hotspot</item>
         <item>Cannot sign in to YouTube in the split panel</item>
         <item>@string/faq_calls_question</item>
+        <item>Crackling sound while music or YouTube plays</item>
     </string-array>
     <string-array name="faq_answers">
         <item>Make sure the phone hotspot is on, the car\'s head unit has joined it, and the phone-link page is open on the car screen. Then tap Connect again. If it still fails, turn the hotspot off and on, or restart the head unit by switching the engine off briefly.</item>
@@ -98,6 +99,7 @@
         <item>Over the hotspot the phone\'s Wi-Fi sends video to the car nonstop, while the phone also processes Android Auto\'s video, uses mobile data, and is often charging. AA Bridge lowers the video quality by itself when the phone starts to heat up. To keep it cooler: choose Smooth quality on Home, use a 5 GHz hotspot if the head unit supports it, avoid wireless chargers and direct sunlight, or use a USB cable.</item>
         <item>Google does not allow signing in inside an app\'s browser, so YouTube, YT Music and Google in the panel run signed out (with ads, no subscriptions). Spotify web can sign in with a Spotify email and password. A keyboard appears on the panel when a search field is tapped. Video is for passengers or while parked only.</item>
         <item>Calls reach the head unit over Bluetooth, not through AA Bridge. Open Bluetooth settings, tap ⚙ next to the head unit, turn off Phone calls and leave Media audio on. Calls then ring and are answered on the phone, while music still plays in the car. The car\'s microphone and speakers are no longer used for calls. The setting is kept, so this is needed only once.</item>
+        <item>Over the hotspot, the picture goes to the car over Wi-Fi and the sound over Bluetooth. On a 2.4 GHz hotspot both share the same radio in the phone and the sound can crackle. AA Bridge already lowers the picture quality while music plays. For cleaner sound: set the hotspot to 5 GHz (Settings → Hotspot → AP band) if the head unit supports it, pick Smooth quality on Home, or use a USB cable. Also turn off "Turn off hotspot automatically" so the hotspot does not switch itself off.</item>
     </string-array>
 
     <string-array name="guide_radio_allow_steps">

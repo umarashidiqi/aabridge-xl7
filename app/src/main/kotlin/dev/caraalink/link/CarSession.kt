@@ -65,7 +65,10 @@ class CarSession(
         override fun onPlaybackConfigChanged(configs: MutableList<android.media.AudioPlaybackConfiguration>) {
             val playing = configs.any { it.audioAttributes.usage == android.media.AudioAttributes.USAGE_MEDIA }
             if (playing && !mediaPlaying) acquireBluetoothAudio(true)
+            val changed = playing != mediaPlaying
             mediaPlaying = playing
+            // Bluetooth audio and the hotspot share a radio: the video gives way while music plays.
+            if (changed) applyLiveBitRate()
         }
     }
     @Volatile private var mediaPlaying = false
@@ -140,12 +143,32 @@ class CarSession(
      * whole trip, so waiting for one let the phone keep heating at full bitrate. Only the bitrate moves
      * here: rebuilding the encoder mid-AA tears the surface AA is streaming into.
      */
-    private fun onThermalStatus(osStatus: Int) {
+    private fun onThermalStatus(osStatus: Int) = applyLiveBitRate(osStatus)
+
+    /** The thermal listener, the playback callback and a new encoder each set the bitrate. */
+    private val bitRateLock = Any()
+
+    /**
+     * Sets the running encoder to what the phone's heat ([ThermalPolicy]) and Bluetooth audio over the
+     * hotspot ([BluetoothAudioPolicy]) allow, whichever is lower. Called on a thermal change, when
+     * music starts or stops, and after the encoder is rebuilt.
+     */
+    private fun applyLiveBitRate(osStatus: Int = thermalStatus()) {
+        synchronized(bitRateLock) { applyLiveBitRateLocked(osStatus) }
+    }
+
+    private fun applyLiveBitRateLocked(osStatus: Int) {
         val enc = encoder ?: return
         val status = effectiveThermal(osStatus)
-        val target = ThermalPolicy.liveBitRate(lastBitRate, status, wireless)
+        val thermal = ThermalPolicy.liveBitRate(lastBitRate, status, wireless)
+        val target = BluetoothAudioPolicy.liveBitRate(
+            thermal, BluetoothAudioPolicy.maxBitRate(wireless, mediaPlaying),
+        )
         if (target == liveBitRate || target <= 0) return
-        logger.log("thermal status $status (os $osStatus, battery ${batteryTempC() ?: "?"}C) -- bitrate ${liveBitRate}bps -> ${target}bps")
+        logger.log(
+            "thermal status $status (os $osStatus, battery ${batteryTempC() ?: "?"}C), " +
+                "music ${if (mediaPlaying) "playing" else "stopped"} -- bitrate ${liveBitRate}bps -> ${target}bps",
+        )
         enc.setBitRate(target)
         liveBitRate = target
     }
@@ -538,6 +561,8 @@ class CarSession(
         }
         encoder = enc
         liveBitRate = bitRate
+        // A new encoder starts at the car's bitrate; bring it under any cap that already applies.
+        applyLiveBitRate()
         display.attach(enc.inputSurface, config.encodeWidth, config.encodeHeight)
         // First point the car display exists; once per session, since every CONFIG_CAPTURE lands here.
         if (!autoLaunchedAa) {
@@ -629,6 +654,7 @@ class CarSession(
         // buttons come to the phone too.
         mediaPlaying = context.getSystemService(android.media.AudioManager::class.java).isMusicActive
         acquireBluetoothAudio(mediaPlaying)
+        applyLiveBitRate()
         encoder?.requestKeyFrame()
         display.redraw()
     }

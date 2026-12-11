@@ -148,6 +148,23 @@ object ThermalPolicy {
     }
 }
 
+/**
+ * Music and YouTube reach the head unit over Bluetooth while the video goes over the phone's
+ * hotspot, and a 2.4 GHz hotspot shares one radio with Bluetooth. Two drives crackled: a Mi 8
+ * whose encoder has no constant bitrate burst to 6-14 Mbps against a 4 Mbps target, and a
+ * MediaTek Xiaomi crackled at a steady 2-2.5 Mbps with its own audio playing cleanly. While media
+ * plays over a wireless link the video gives way.
+ */
+object BluetoothAudioPolicy {
+    const val CAP = 1_500_000
+
+    /** The cap while [mediaPlaying], or null when there is none: a cable carries no Wi-Fi. */
+    fun maxBitRate(wireless: Boolean, mediaPlaying: Boolean): Int? = if (wireless && mediaPlaying) CAP else null
+
+    /** [target] (already thermal-capped) under [cap] too; a non-positive target means "encoder default". */
+    fun liveBitRate(target: Int, cap: Int?): Int = if (cap == null || target <= 0) target else minOf(target, cap)
+}
+
 /** Receives one car connection's bytes; each port's channel (PXC, mirror control, mirror data) is one. */
 interface StreamHandler {
     fun onOpen(stream: MirrorStream) {}
