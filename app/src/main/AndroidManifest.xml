@@ -183,6 +183,11 @@
             </intent-filter>
         </receiver>
 
+        <!-- The daily upkeep reminder (service, STNK, insurance, licence), fired by an inexact alarm. -->
+        <receiver
+            android:name=".service.UpkeepReminderReceiver"
+            android:exported="false" />
+
 
         <provider
             android:name="androidx.core.content.FileProvider"

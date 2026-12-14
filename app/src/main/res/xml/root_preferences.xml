@@ -85,7 +85,12 @@
         <SwitchPreferenceCompat
             android:key="service_reminders"
             android:title="Pengingat servis dan STNK"
-            android:summary="Ganti oli, servis berkala dan pajak STNK, sekali sehari saat mulai menyetir. Atur di Buku perjalanan."
+            android:summary="Servis, ganti oli, ban, aki dan surat-surat yang mendekati waktunya, sekali sehari saat mulai menyetir. Atur di tab Status."
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="upkeep_notify"
+            android:title="Notifikasi servis dan surat"
+            android:summary="Notifikasi di HP saat servis, pajak STNK, asuransi atau SIM mendekati waktunya, juga saat tidak menyetir."
             android:defaultValue="true" />
         <SwitchPreferenceCompat
             android:key="trip_voice"

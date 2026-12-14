@@ -31,6 +31,16 @@ object Donation {
     private const val DAY_MS = 86_400_000L
     const val SAWERIA_URL = "https://saweria.co/umardev"
 
+    /** The Saweria page, for a first donation or, from a donor, another one. */
+    fun openSaweria(context: Context) {
+        runCatching {
+            context.startActivity(
+                android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SAWERIA_URL))
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+    }
+
     private const val KEY_TOKEN = "donation_token"
     private const val KEY_TRIAL_START = "trial_start_ms"
     private const val KEY_SERVER_NOW = "trial_server_now_ms"

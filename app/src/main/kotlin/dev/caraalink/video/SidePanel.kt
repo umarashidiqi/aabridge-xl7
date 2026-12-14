@@ -689,9 +689,8 @@ class SidePanel(
         } else null
         if (now - serviceReadAt > 60_000) {
             serviceReadAt = now
-            serviceItem = dev.caraalink.car.ServiceBook.Kind.entries
-                .map { dev.caraalink.car.ServiceBook.status(context, it, now) }
-                .firstOrNull { it.due }
+            serviceItem = dev.caraalink.car.ServiceBook.urgent(context, now)
+                .firstOrNull()
                 ?.let { dev.caraalink.car.PanelInfo.Item(dev.caraalink.car.PanelInfo.Kind.SERVICE, serviceText(it)) }
         }
         val item = info.pick(alert, oddEven, serviceItem, null)
@@ -712,11 +711,7 @@ class SidePanel(
 
     /** "Ganti oli · 200 km", "STNK · 5 hari", "Servis · sekarang". */
     private fun serviceText(s: dev.caraalink.car.ServiceBook.Status): String {
-        val name = context.getString(when (s.kind) {
-            dev.caraalink.car.ServiceBook.Kind.OIL -> R.string.service_oil
-            dev.caraalink.car.ServiceBook.Kind.SERVICE -> R.string.service_service
-            dev.caraalink.car.ServiceBook.Kind.STNK -> R.string.panel_info_stnk
-        })
+        val name = context.getString(dev.caraalink.car.ServiceBook.shortNameRes(s.kind))
         val km = s.kmLeft
         val days = s.daysLeft
         val left = when {

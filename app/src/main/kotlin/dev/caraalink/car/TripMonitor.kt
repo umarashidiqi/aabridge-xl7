@@ -145,19 +145,27 @@ class TripMonitor(context: Context) {
         }
     }
 
-    /** Oil, service or STNK close to due: said once a day, at the start of a drive. */
+    /** A part or paper close to due: each said once a day, at the start of a drive. */
     private fun announceService() {
         if (!running || !AppSettings.serviceReminders(ctx)) return
         val title = voice.string(R.string.service_title)
         ServiceBook.toAnnounce(ctx, System.currentTimeMillis()).forEach { s ->
             val days = s.daysLeft
             val km = s.kmLeft
+            val oldKind = s.kind == ServiceBook.Kind.OIL || s.kind == ServiceBook.Kind.SERVICE
+            val name = voice.string(ServiceBook.nameRes(s.kind))
             val text = when {
                 s.kind == ServiceBook.Kind.STNK && days != null && days < 0 -> voice.string(R.string.service_stnk_late)
                 s.kind == ServiceBook.Kind.STNK && days != null -> voice.quantity(R.plurals.service_stnk_in, days, days)
-                (km != null && km <= 0) || (days != null && days <= 0) -> voice.string(if (s.kind == ServiceBook.Kind.OIL) R.string.service_oil_now else R.string.service_service_now)
-                km != null && km <= ServiceBook.REMIND_KM -> voice.string(if (s.kind == ServiceBook.Kind.OIL) R.string.service_oil_km else R.string.service_service_km, km)
-                else -> voice.quantity(if (s.kind == ServiceBook.Kind.OIL) R.plurals.service_oil_days else R.plurals.service_service_days, days ?: 0, days ?: 0)
+                s.kind.dated && days != null && days < 0 -> voice.string(R.string.service_generic_late, name)
+                (km != null && km <= 0) || (days != null && days <= 0) ->
+                    if (oldKind) voice.string(if (s.kind == ServiceBook.Kind.OIL) R.string.service_oil_now else R.string.service_service_now)
+                    else voice.string(R.string.service_generic_now, name)
+                km != null && km <= ServiceBook.REMIND_KM ->
+                    if (oldKind) voice.string(if (s.kind == ServiceBook.Kind.OIL) R.string.service_oil_km else R.string.service_service_km, km)
+                    else voice.string(R.string.service_generic_km, name, km)
+                oldKind -> voice.quantity(if (s.kind == ServiceBook.Kind.OIL) R.plurals.service_oil_days else R.plurals.service_service_days, days ?: 0, days ?: 0)
+                else -> voice.quantity(R.plurals.service_generic_days, days ?: 0, name, days ?: 0)
             }
             voice.say(text, title)
         }

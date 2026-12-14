@@ -1,6 +1,5 @@
 package dev.caraalink.ui
 
-import android.app.DatePickerDialog
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -38,16 +37,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.preference.PreferenceManager
 import dev.caraalink.R
-import dev.caraalink.car.ServiceBook
 import dev.caraalink.car.Trip
 import dev.caraalink.car.TripBook
 import dev.caraalink.car.TripLog
 import dev.caraalink.donation.Donation
 import dev.caraalink.ui.theme.Dash
-import java.text.DateFormat
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -59,7 +55,7 @@ private const val SHOWN_TRIPS = 30
  * cards, and the latest drives. Counting is free for everyone; the CSV export thanks a donor.
  */
 @Composable
-fun TripBookScreen(onBack: () -> Unit, onDonate: () -> Unit) {
+fun TripBookScreen(onBack: () -> Unit, onDonate: () -> Unit, onStatus: () -> Unit) {
     val context = LocalContext.current
     // Bumped after a card changes, so every figure on the page is read again.
     var version by remember { mutableIntStateOf(0) }
@@ -79,9 +75,8 @@ fun TripBookScreen(onBack: () -> Unit, onDonate: () -> Unit) {
             Text(stringResource(R.string.tripbook_counted_hint), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
         }
         FuelCard(monthKm)
-        ServiceCard(ServiceBook.Kind.OIL, now) { version++ }
-        ServiceCard(ServiceBook.Kind.SERVICE, now) { version++ }
-        StnkCard(now) { version++ }
+        // Oil, service and the papers moved to the Status tab.
+        DashLink(stringResource(R.string.status_open_tripbook), Modifier.fillMaxWidth(), onStatus)
         BookCard {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.tripbook_recent), color = Dash.Text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
@@ -189,94 +184,6 @@ private fun NumberField(value: String, label: Int, modifier: Modifier, onChange:
         ),
         modifier = modifier,
     )
-}
-
-/** Oil or service: how far off it is, how often it comes, and the button to say it was just done. */
-@Composable
-private fun ServiceCard(kind: ServiceBook.Kind, now: Long, onChanged: () -> Unit) {
-    val context = LocalContext.current
-    val status = ServiceBook.status(context, kind, now)
-    val oil = kind == ServiceBook.Kind.OIL
-    val choices = if (oil) listOf(2_500, 5_000, 7_500, 10_000) else listOf(5_000, 10_000, 20_000)
-    var everyKm by remember { mutableIntStateOf(ServiceBook.everyKm(context, kind)) }
-    BookCard {
-        Text(stringResource(if (oil) R.string.service_oil else R.string.service_service), color = Dash.Text, style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(4.dp))
-        Text(statusLine(status), color = if (status.due) Dash.Amber else Dash.Muted, style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.service_every, ServiceBook.everyMonths(context, kind)), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
-        Spacer(Modifier.height(6.dp))
-        ChoiceRow(
-            choices.map { String.format(Locale.getDefault(), "%,d", it) },
-            selected = choices.indexOf(everyKm),
-            onSelect = { i ->
-                everyKm = choices[i]
-                ServiceBook.setEvery(context, kind, everyKm, ServiceBook.everyMonths(context, kind))
-                onChanged()
-            },
-        )
-        Spacer(Modifier.height(12.dp))
-        GlowButton(stringResource(if (oil) R.string.service_oil_done else R.string.service_service_done), {
-            ServiceBook.markDone(context, kind, System.currentTimeMillis())
-            Toast.makeText(context, R.string.service_saved, Toast.LENGTH_SHORT).show()
-            onChanged()
-        }, Modifier.fillMaxWidth())
-    }
-}
-
-/** The yearly STNK tax: its date, picked once, and "paid" moves it on a year. */
-@Composable
-private fun StnkCard(now: Long, onChanged: () -> Unit) {
-    val context = LocalContext.current
-    val status = ServiceBook.status(context, ServiceBook.Kind.STNK, now)
-    val due = ServiceBook.stnkDueMs(context)
-    BookCard {
-        Text(stringResource(R.string.service_stnk), color = Dash.Text, style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(4.dp))
-        Text(statusLine(status), color = if (status.due) Dash.Amber else Dash.Muted, style = MaterialTheme.typography.bodyMedium)
-        if (due != null) {
-            Text(
-                stringResource(R.string.service_stnk_date, DateFormat.getDateInstance(DateFormat.LONG).format(Date(due))),
-                color = Dash.Muted,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        if (due != null) {
-            GlowButton(stringResource(R.string.service_stnk_paid), {
-                ServiceBook.markDone(context, ServiceBook.Kind.STNK, System.currentTimeMillis())
-                Toast.makeText(context, R.string.service_saved, Toast.LENGTH_SHORT).show()
-                onChanged()
-            }, Modifier.fillMaxWidth())
-            Spacer(Modifier.height(4.dp))
-        }
-        DashLink(stringResource(R.string.service_stnk_set)) {
-            val c = Calendar.getInstance().apply { timeInMillis = due ?: System.currentTimeMillis() }
-            DatePickerDialog(context, { _, y, m, d ->
-                val picked = Calendar.getInstance().apply { set(y, m, d, 9, 0, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
-                ServiceBook.setStnkDue(context, picked)
-                onChanged()
-            }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
-        }
-    }
-}
-
-/** "Not set yet", "1,200 km or 45 days to go", "Due now" and the like. */
-@Composable
-private fun statusLine(status: ServiceBook.Status): String {
-    if (!status.set) {
-        return stringResource(if (status.kind == ServiceBook.Kind.STNK) R.string.service_stnk_unset else R.string.service_unset)
-    }
-    val km = status.kmLeft
-    val days = status.daysLeft
-    return when {
-        status.kind == ServiceBook.Kind.STNK && days != null && days < 0 -> stringResource(R.string.service_stnk_overdue)
-        status.kind == ServiceBook.Kind.STNK && days != null -> pluralStringResource(R.plurals.service_days_left, days, days)
-        (km != null && km <= 0) || (days != null && days <= 0) -> stringResource(R.string.service_now)
-        km != null && days != null -> stringResource(R.string.service_left_both, String.format(Locale.getDefault(), "%,d", km), days)
-        km != null -> stringResource(R.string.service_left_km, String.format(Locale.getDefault(), "%,d", km))
-        else -> pluralStringResource(R.plurals.service_days_left, days ?: 0, days ?: 0)
-    }
 }
 
 @Composable

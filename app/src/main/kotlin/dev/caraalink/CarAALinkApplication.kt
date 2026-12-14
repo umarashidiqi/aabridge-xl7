@@ -29,6 +29,8 @@ class CarAALinkApplication : Application() {
         // The XL7-only build named every car "Suzuki XL7"; keep that name for its users.
         dev.caraalink.settings.AppSettings.migrateCarName(this)
         dev.caraalink.ui.theme.AccentPalette.apply(this)
+        // Re-armed each start: alarms are lost on reboot, and the boot broadcast starts this process.
+        dev.caraalink.service.UpkeepReminderReceiver.schedule(this)
         // Carry a previous crash's full trace into THIS launch's own log
         // file (a new file per launch -- see DiagnosticLogger.currentFile())
         // rather than leaving it stuck in whatever old file was open when it

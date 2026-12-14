@@ -297,8 +297,8 @@ private fun StepNode(step: Step, activeTone: Tone) {
     }
 }
 
-/** One choice of a segmented picker: an optional icon and a label. */
-data class Segment(val icon: Painter?, val label: String)
+/** One choice of a segmented picker: an optional icon, a label, and the full name when the label is short. */
+data class Segment(val icon: Painter?, val label: String, val description: String? = null)
 
 /** The glass segmented control of the mockups (Android Auto | Phone Screen). */
 @Composable
@@ -325,15 +325,18 @@ fun SegmentedPicker(options: List<Segment>, selected: Int, onSelect: (Int) -> Un
                     .clip(inner)
                     .background(fill)
                     .then(if (on) Modifier.border(1.dp, Color.White.copy(alpha = 0.10f), inner) else Modifier)
-                    .semantics { this.selected = on }
+                    .semantics(mergeDescendants = true) {
+                        this.selected = on
+                        option.description?.let { contentDescription = it }
+                    }
                     .clickable(role = Role.Tab) { if (!on) onSelect(i) }
-                    .padding(horizontal = Dash.Space.sm),
+                    .padding(horizontal = Dash.Space.xs),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 option.icon?.let {
                     Icon(it, contentDescription = null, tint = if (on) accent else Dash.Muted, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(Dash.Space.sm))
+                    Spacer(Modifier.width(6.dp))
                 }
                 Text(
                     option.label,
@@ -349,11 +352,10 @@ fun SegmentedPicker(options: List<Segment>, selected: Int, onSelect: (Int) -> Un
 
 /** The main action as a gradient slab: orange to act on something, green to connect. */
 @Composable
-fun GradientButton(text: String, tone: Tone, ink: Color, trailingIcon: Painter? = null, onClick: () -> Unit) {
+fun GradientButton(text: String, tone: Tone, ink: Color, trailingIcon: Painter? = null, modifier: Modifier = Modifier.fillMaxWidth(), onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Row(
-        Modifier
-            .fillMaxWidth()
+        modifier
             .heightIn(min = 56.dp)
             .clip(shape)
             .background(Brush.horizontalGradient(listOf(tone.start, tone.end)))
@@ -372,11 +374,10 @@ fun GradientButton(text: String, tone: Tone, ink: Color, trailingIcon: Painter? 
 
 /** A quiet glass button whose text carries the colour, e.g. Disconnect. */
 @Composable
-fun GlassButton(text: String, color: Color, leadingIcon: Painter? = null, onClick: () -> Unit) {
+fun GlassButton(text: String, color: Color, leadingIcon: Painter? = null, modifier: Modifier = Modifier.fillMaxWidth(), onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Row(
-        Modifier
-            .fillMaxWidth()
+        modifier
             .heightIn(min = 56.dp)
             .clip(shape)
             .background(Dash.Glass)
@@ -391,6 +392,24 @@ fun GlassButton(text: String, color: Color, leadingIcon: Painter? = null, onClic
             Spacer(Modifier.width(Dash.Space.sm))
         }
         Text(text, color = color, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+    }
+}
+
+/** A square glass button with only an icon, beside the main action (Hotspot settings, Send log). */
+@Composable
+fun GlassIconButton(icon: Painter, contentDescription: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        Modifier
+            .size(56.dp)
+            .clip(shape)
+            .background(Dash.Glass)
+            .border(BorderStroke(1.dp, Dash.Hairline), shape)
+            .semantics { this.contentDescription = contentDescription }
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = Dash.Muted, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -477,20 +496,4 @@ fun InfoNote(icon: Painter, text: String, tint: Color = Dash.Muted, onClick: (()
     }
 }
 
-/** A small icon + text link for the footer (Send log, Hotspot settings). */
-@Composable
-fun FooterLink(icon: Painter, text: String, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = Dash.Space.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, contentDescription = null, tint = Dash.Muted, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(Dash.Space.sm))
-        Text(text, color = Dash.Muted, style = MaterialTheme.typography.labelMedium)
-    }
-}
 

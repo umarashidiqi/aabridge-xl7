@@ -27,12 +27,14 @@ import dev.caraalink.ui.Guide
 import dev.caraalink.ui.GuideScreen
 import dev.caraalink.ui.HomeScreen
 import dev.caraalink.ui.LogScreen
+import dev.caraalink.ui.MainTabs
 import dev.caraalink.ui.SettingsScreen
 import dev.caraalink.ui.SetupScreen
+import dev.caraalink.ui.StatusScreen
 import dev.caraalink.ui.startHotspot
 import dev.caraalink.ui.theme.AaBridgeTheme
 
-enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_FERMATA, GUIDE_RADIO, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE, LOGS, TRIP_BOOK }
+enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_FERMATA, GUIDE_RADIO, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE, LOGS, TRIP_BOOK, STATUS, CHANGELOG }
 
 /** The phone app: one Compose activity. */
 class MainActivity : ComponentActivity() {
@@ -46,6 +48,8 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_ASK_PHONE_SCREEN = "ask_phone_screen"
         /** From the home-screen shortcut: connect over the hotspot as soon as the app opens. */
         const val ACTION_CONNECT = "dev.caraalink.action.CONNECT"
+        /** From the upkeep reminder: open the Status tab. */
+        const val EXTRA_OPEN_STATUS = "open_status"
     }
 
     /** Long-press-the-icon shortcut. Dynamic, so its intent targets this build's own package. */
@@ -69,6 +73,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private val askPhoneScreen = mutableStateOf(false)
+    private val openStatus = mutableStateOf(false)
 
     /**
      * Plugging the phone into the car opens AA Bridge with the accessory (manifest filter, the
@@ -99,6 +104,7 @@ class MainActivity : ComponentActivity() {
         startUsbIfAttached(intent)
         connectFromShortcut(intent)
         if (intent.getBooleanExtra(EXTRA_ASK_PHONE_SCREEN, false)) askPhoneScreen.value = true
+        if (intent.getBooleanExtra(EXTRA_OPEN_STATUS, false)) openStatus.value = true
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -132,6 +138,7 @@ class MainActivity : ComponentActivity() {
             else -> Screen.HOME
         }
         if (intent?.getBooleanExtra(EXTRA_ASK_PHONE_SCREEN, false) == true) askPhoneScreen.value = true
+        if (savedInstanceState == null && intent?.getBooleanExtra(EXTRA_OPEN_STATUS, false) == true) openStatus.value = true
         // Show "what's new" once after an update, then remember this version so it does not repeat.
         val showWhatsNew = savedInstanceState == null &&
             AppSettings.shouldShowWhatsNew(AppSettings.lastSeenVersionCode(this), BuildConfig.VERSION_CODE)
@@ -139,12 +146,33 @@ class MainActivity : ComponentActivity() {
         setContent {
             AaBridgeTheme {
                 var whatsNew by rememberSaveable { mutableStateOf(showWhatsNew) }
+                var screen by rememberSaveable { mutableStateOf(firstScreen) }
+                var fromSettings by rememberSaveable { mutableStateOf(false) }
                 if (whatsNew) {
                     androidx.compose.material3.AlertDialog(
                         onDismissRequest = { whatsNew = false },
                         confirmButton = {
                             androidx.compose.material3.TextButton(onClick = { whatsNew = false }) {
                                 androidx.compose.material3.Text(stringResource(R.string.whats_new_ok))
+                            }
+                        },
+                        // After an update that mattered, a quiet way to give (again): Saweria for a donor,
+                        // the donation page (with its back arrow) for everyone else.
+                        dismissButton = if (!Donation.enabled) null else {
+                            {
+                                val donor = Donation.isUnlocked(this@MainActivity)
+                                androidx.compose.material3.TextButton(onClick = {
+                                    whatsNew = false
+                                    if (donor) {
+                                        Toast.makeText(this@MainActivity, R.string.donate_again_thanks, Toast.LENGTH_SHORT).show()
+                                        Donation.openSaweria(this@MainActivity)
+                                    } else if (screen != Screen.SETUP) {
+                                        fromSettings = false
+                                        screen = Screen.DONATE
+                                    }
+                                }) {
+                                    androidx.compose.material3.Text(stringResource(if (donor) R.string.whats_new_support_again else R.string.settings_support))
+                                }
                             }
                         },
                         title = { androidx.compose.material3.Text(stringResource(R.string.whats_new_title)) },
@@ -156,56 +184,71 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
-                var screen by rememberSaveable { mutableStateOf(firstScreen) }
-                var fromSettings by rememberSaveable { mutableStateOf(false) }
                 val back = {
-                    screen = if (fromSettings && screen != Screen.HOME && screen != Screen.SETTINGS && screen != Screen.SETUP && screen != Screen.DONATE) Screen.SETTINGS else Screen.HOME
+                    screen = if (fromSettings && screen != Screen.HOME && screen != Screen.SETTINGS && screen != Screen.SETUP) Screen.SETTINGS else Screen.HOME
                     if (screen == Screen.HOME) fromSettings = false
                 }
                 // The notification lands on Home whatever screen was open.
                 if (askPhoneScreen.value && screen != Screen.SETUP && screen != Screen.DONATE) screen = Screen.HOME
+                // The upkeep reminder lands on the Status tab, unless setup or a donation comes first.
+                if (openStatus.value) {
+                    if (screen != Screen.SETUP && screen != Screen.DONATE) { screen = Screen.STATUS; fromSettings = false }
+                    openStatus.value = false
+                }
                 // Back on the donation screen leaves the app, as on Home.
                 // Back leaves a donation page that was opened by choice (Settings → Dukung), not the gate.
                 val gated = screen == Screen.DONATE && Donation.mustDonate(this@MainActivity, carConnected())
                 BackHandler(enabled = screen != Screen.HOME && screen != Screen.SETUP && !gated) { back() }
                 when (screen) {
                     Screen.SETUP -> SetupScreen(onDone = { screen = Screen.HOME })
-                    Screen.DONATE -> DonateScreen(onUnlocked = {
+                    // A back arrow when the page was opened by choice; none at the gate.
+                    Screen.DONATE -> DonateScreen(onBack = if (gated) null else back, onUnlocked = {
                         dev.caraalink.ui.theme.AccentPalette.apply(this@MainActivity)
                         screen = Screen.HOME
                     })
-                    Screen.HOME -> HomeScreen(
-                        onOpenSettings = { screen = Screen.SETTINGS },
-                        onNeedDonation = { screen = Screen.DONATE },
-                        askPhoneScreen = askPhoneScreen.value,
-                        onPhoneScreenAsked = { askPhoneScreen.value = false },
-                    )
-                    Screen.SETTINGS -> SettingsScreen(
-                        onBack = back,
-                        onGuide = { guide ->
-                            fromSettings = true
-                            screen = when (guide) {
-                                Guide.CONNECT -> Screen.GUIDE_CONNECT
-                                Guide.FERMATA -> Screen.GUIDE_FERMATA
-                                Guide.RADIO -> Screen.GUIDE_RADIO
-                                Guide.FAQ -> Screen.GUIDE_FAQ
-                            }
-                        },
-                        onAbout = { fromSettings = true; screen = Screen.ABOUT },
-                        onCustomize = { fromSettings = true; screen = Screen.CUSTOMIZE },
-                        onTripBook = { fromSettings = true; screen = Screen.TRIP_BOOK },
-                        onLogs = { fromSettings = true; screen = Screen.LOGS },
-                        onRunSetup = { fromSettings = false; screen = Screen.SETUP },
-                        onDonate = { fromSettings = false; screen = Screen.DONATE },
-                    )
+                    Screen.HOME, Screen.STATUS, Screen.SETTINGS -> MainTabs(screen, onTab = { screen = it; fromSettings = false }) {
+                        when (screen) {
+                            Screen.HOME -> HomeScreen(
+                                onNeedDonation = { screen = Screen.DONATE },
+                                askPhoneScreen = askPhoneScreen.value,
+                                onPhoneScreenAsked = { askPhoneScreen.value = false },
+                            )
+                            Screen.STATUS -> StatusScreen()
+                            // A tab of the bottom bar: no back arrow; Back still goes Home.
+                            else -> SettingsScreen(
+                                onBack = null,
+                                onGuide = { guide ->
+                                    fromSettings = true
+                                    screen = when (guide) {
+                                        Guide.CONNECT -> Screen.GUIDE_CONNECT
+                                        Guide.FERMATA -> Screen.GUIDE_FERMATA
+                                        Guide.RADIO -> Screen.GUIDE_RADIO
+                                        Guide.FAQ -> Screen.GUIDE_FAQ
+                                    }
+                                },
+                                onAbout = { fromSettings = true; screen = Screen.ABOUT },
+                                onCustomize = { fromSettings = true; screen = Screen.CUSTOMIZE },
+                                onTripBook = { fromSettings = true; screen = Screen.TRIP_BOOK },
+                                onLogs = { fromSettings = true; screen = Screen.LOGS },
+                                onChangelog = { fromSettings = true; screen = Screen.CHANGELOG },
+                                onRunSetup = { fromSettings = false; screen = Screen.SETUP },
+                                onDonate = { fromSettings = true; screen = Screen.DONATE },
+                            )
+                        }
+                    }
                     Screen.GUIDE_CONNECT -> GuideScreen(Guide.CONNECT, onBack = back)
                     Screen.GUIDE_FERMATA -> GuideScreen(Guide.FERMATA, onBack = back)
                     Screen.GUIDE_RADIO -> GuideScreen(Guide.RADIO, onBack = back)
                     Screen.GUIDE_FAQ -> GuideScreen(Guide.FAQ, onBack = back)
-                    Screen.CUSTOMIZE -> CustomizeScreen(onBack = back, onDonate = { fromSettings = false; screen = Screen.DONATE })
-                    Screen.TRIP_BOOK -> dev.caraalink.ui.TripBookScreen(onBack = back, onDonate = { fromSettings = false; screen = Screen.DONATE })
+                    Screen.CUSTOMIZE -> CustomizeScreen(onBack = back, onDonate = { fromSettings = true; screen = Screen.DONATE })
+                    Screen.TRIP_BOOK -> dev.caraalink.ui.TripBookScreen(
+                        onBack = back,
+                        onDonate = { fromSettings = true; screen = Screen.DONATE },
+                        onStatus = { fromSettings = false; screen = Screen.STATUS },
+                    )
                     Screen.ABOUT -> AboutScreen(onBack = back)
                     Screen.LOGS -> LogScreen(onBack = back)
+                    Screen.CHANGELOG -> dev.caraalink.ui.ChangelogScreen(onBack = back)
                 }
             }
         }

@@ -80,13 +80,14 @@
     <string name="tile_car">Mobil</string>
     <!-- Donasi -->
     <string name="donate_title">Dukung AA Bridge CarbitLink</string>
-    <string name="donate_body">Masa coba gratis %1$d hari sudah selesai. Terima kasih sudah memakai AA Bridge CarbitLink! Aplikasi ini dibuat dan dirawat sendiri. Untuk lanjut memakainya, dukung dengan donasi lewat Saweria. Cukup sekali, berlaku selamanya di HP ini.</string>
+    <string name="donate_body">Masa coba %1$d hari sudah selesai. Dukung sekali lewat Saweria, berlaku selamanya di HP ini.</string>
     <string name="donate_code_label">Kode HP ini</string>
     <string name="donate_copy">Salin kode</string>
+    <string name="donate_copy_short">Salin</string>
     <string name="donate_code_copied">Kode HP disalin</string>
-    <string name="donate_step1">1. Ketuk Donasi di Saweria (kode HP otomatis tersalin).</string>
-    <string name="donate_step2">2. Tempel kode HP di kolom pesan donasi, minimal Rp 5.000.</string>
-    <string name="donate_step3">3. Kembali ke sini. Aplikasi terbuka sendiri dalam beberapa detik setelah donasi diterima.</string>
+    <string name="donate_step1">Ketuk Donasi di Saweria, kode HP tersalin otomatis.</string>
+    <string name="donate_step2">Tempel kode di pesan donasi, minimal Rp\u00A05.000.</string>
+    <string name="donate_step3">Kembali ke sini, aplikasi terbuka sendiri.</string>
     <string name="donate_open_saweria">Donasi di Saweria</string>
     <string name="donate_check">Cek donasi saya</string>
     <string name="donate_checking">Mengecek donasi…</string>
@@ -94,10 +95,11 @@
     <string name="donate_failed">Gagal mengecek: %1$s. Pastikan HP terhubung ke internet.</string>
     <string name="donate_thanks">Terima kasih atas dukungannya! Aplikasi sudah terbuka.</string>
     <string name="donate_claim_open">Sudah donasi tapi lupa menulis kode HP?</string>
+    <string name="donate_claim_short">Lupa tulis kode?</string>
     <string name="donate_claim_hint">Isi email yang dipakai di Saweria dan jumlah donasi persis. Satu donasi hanya bisa membuka satu HP.</string>
     <string name="donate_claim_email">Email di Saweria</string>
     <string name="donate_claim_amount">Jumlah donasi (Rp)</string>
-    <string name="donate_claim_send">Buka dengan donasi saya</string>
+    <string name="donate_claim_send">Buka kunci</string>
     <string name="about_donor">Donatur ✓ · %1$s</string>
     <string name="about_device">Kode HP: %1$s</string>
 
@@ -197,6 +199,8 @@
     <string name="look_open_aa">Buka pengaturan Android Auto</string>
     <string name="mode_aa">Android Auto</string>
     <string name="mode_phone">Layar HP</string>
+    <string name="mode_aa_short">AA</string>
+    <string name="mode_phone_short">HP</string>
     <string name="phone_screen_on_body">Layar HP tampil di mobil. Miringkan HP untuk video layar penuh.</string>
     <string name="phone_screen_waiting_body">Ketuk Mulai di HP untuk menampilkan layar HP di mobil.</string>
     <string name="phone_screen_ask">Tampilkan layar HP</string>
@@ -238,9 +242,13 @@
     <string name="settings_share_hint">Kirim link ke sesama pemilik mobil dengan head unit CarbitLink</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto dan YouTube di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya). Unduh: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">Yang baru di versi ini</string>
-    <string name="whats_new">• Suara musik dan YouTube lebih bersih lewat hotspot: kualitas gambar diturunkan sedikit selama musik diputar supaya Bluetooth tidak terganggu
-• Masih kresek? Lihat Panduan › FAQ: pakai hotspot 5 GHz, kualitas Lancar, atau kabel USB
-• Mode cinema YouTube, lewati iklan otomatis, dan keyboard dengan @ dari 1.19.0</string>
+    <string name="whats_new">• Suara musik dan YouTube lebih bersih lewat hotspot: kualitas gambar diturunkan sedikit selama musik diputar supaya Bluetooth tidak terganggu\n• Masih kresek? Lihat Panduan › FAQ: pakai hotspot 5 GHz, kualitas Lancar, atau kabel USB\n• Mode cinema YouTube, lewati iklan otomatis, dan keyboard dengan @ dari 1.19.0</string>
+    <string name="settings_donate_again">Donasi lagi</string>
+    <string name="whats_new_support_again">Dukung lagi ♥</string>
+    <string name="donate_again_thanks">Terima kasih sudah mendukung lagi!</string>
+    <string name="changelog_title">Riwayat perubahan</string>
+    <string name="changelog_hint">Yang baru dan yang diperbaiki di setiap versi</string>
+    <string name="changelog_installed">Terpasang</string>
     <string name="whats_new_ok">Oke</string>
     <string name="settings_about_hint">Versi, kode HP, lisensi</string>
     <string name="settings_setup_hint">Ulangi langkah izin dan mode developer</string>
@@ -452,7 +460,7 @@
         <item quantity="other">Servis berkala %1$d hari lagi.</item>
     </plurals>
     <string name="tripbook_title">Buku perjalanan</string>
-    <string name="tripbook_row_hint">Kilometer, perjalanan, ganti oli, servis dan pajak STNK</string>
+    <string name="tripbook_row_hint">Kilometer, perjalanan dan bensin</string>
     <string name="tripbook_total">Total</string>
     <string name="tripbook_month">Bulan ini</string>
     <string name="tripbook_trips">Perjalanan</string>
@@ -489,6 +497,53 @@
     <string name="service_stnk_date">Jatuh tempo %1$s</string>
     <string name="service_stnk_paid">Sudah bayar</string>
     <string name="service_stnk_set">Atur tanggal jatuh tempo</string>
+    <string name="service_tires">Ganti ban</string>
+    <string name="service_battery">Ganti aki</string>
+    <string name="service_plate">STNK 5 tahunan (ganti plat)</string>
+    <string name="service_insurance">Asuransi mobil</string>
+    <string name="service_sim">SIM pengemudi</string>
+    <string name="service_done_today">Baru diganti hari ini</string>
+    <string name="service_done_on">Pilih tanggal terakhir diganti</string>
+    <string name="service_last_done">Terakhir %1$s</string>
+    <string name="service_renewed">Sudah diperpanjang</string>
+    <string name="service_part_unset">Belum diisi. Ketuk untuk mencatat.</string>
+    <string name="service_dated_unset">Belum diisi. Ketuk untuk memilih tanggal di suratnya.</string>
+    <string name="service_valid_until">Berlaku sampai %1$s</string>
+    <string name="service_set_date">Atur tanggal</string>
+    <string name="service_today">Hari ini</string>
+    <string name="service_late_days">Lewat %1$d hari</string>
+    <string name="service_every_km">Tiap berapa km</string>
+    <string name="service_every_months">Tiap berapa bulan</string>
+    <string name="service_months">%1$d bln</string>
+    <string name="service_km_off">Tidak</string>
+    <string name="service_generic_now">%1$s: sudah waktunya.</string>
+    <string name="service_generic_km">%1$s tinggal %2$d kilometer lagi.</string>
+    <plurals name="service_generic_days">
+        <item quantity="other">%1$s %2$d hari lagi.</item>
+    </plurals>
+    <string name="service_generic_late">%1$s sudah lewat tanggalnya. Segera diurus.</string>
+    <string name="tab_home">Beranda</string>
+    <string name="tab_status">Status</string>
+    <string name="status_title">Status mobil</string>
+    <string name="status_odo">%1$s km tercatat AA Bridge</string>
+    <string name="status_all_good">Semua aman</string>
+    <string name="status_all_good_hint">Tidak ada servis atau surat yang perlu diurus dalam waktu dekat.</string>
+    <plurals name="status_attention">
+        <item quantity="other">%1$d perlu perhatian</item>
+    </plurals>
+    <string name="status_late_n">%1$d terlambat</string>
+    <string name="status_soon_n">%1$d segera</string>
+    <string name="status_show_more">Lihat %1$d lainnya</string>
+    <string name="status_show_less">Ringkas</string>
+    <string name="status_empty">Belum ada yang diisi</string>
+    <string name="status_empty_hint">Isi tanggal servis dan surat-surat sekali saja. AA Bridge mengingatkan lewat notifikasi dan di layar mobil saat mendekati waktunya.</string>
+    <string name="status_group_parts">Perawatan</string>
+    <string name="status_group_papers">Surat-surat</string>
+    <string name="status_open_tripbook">Lihat status servis dan surat</string>
+    <string name="upkeep_notify_title">Perawatan mobil perlu diurus</string>
+    <plurals name="upkeep_notify_more">
+        <item quantity="other">%1$s, dan %2$d lainnya</item>
+    </plurals>
     <string name="accent_title">Warna aksen</string>
     <string name="accent_hint">Warna tombol di aplikasi dan panel samping di mobil. Hijau untuk semua; warna lain ucapan terima kasih untuk pendukung.</string>
     <string name="accent_green">Hijau</string>
@@ -510,6 +565,7 @@
     <string name="panel_info_odd_even_now">🚫 Ganjil-genap · %1$s</string>
     <string name="panel_info_odd_even_soon">Ganjil-genap segera · %1$s</string>
     <string name="panel_info_stnk">STNK</string>
+    <string name="panel_info_plate">STNK 5 thn</string>
     <string name="panel_info_now">sekarang</string>
     <plurals name="panel_info_days">
         <item quantity="other">%1$d hari</item>

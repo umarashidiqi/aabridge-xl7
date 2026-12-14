@@ -190,7 +190,6 @@ private fun setCarMode(context: Context, mode: AppSettings.CarMode) {
 
 @Composable
 fun HomeScreen(
-    onOpenSettings: () -> Unit,
     onNeedDonation: () -> Unit = {},
     askPhoneScreen: Boolean = false,
     onPhoneScreenAsked: () -> Unit = {},
@@ -224,7 +223,7 @@ fun HomeScreen(
     SkyAmbience(sky, Modifier.matchParentSize())
     Column(Modifier.fillMaxSize().systemBarsPadding()) {
         if (festive != null) Spacer(Modifier.height(FestiveBand))
-        HomeHeader(state, festive, sky, onOpenSettings)
+        HomeHeader(state, festive, sky)
         val statusPane: @Composable ColumnScope.() -> Unit = {
             HomeStatus(state, tone, connection, phoneMode, festive)
         }
@@ -268,9 +267,9 @@ fun HomeScreen(
     }
 }
 
-/** "AA Bridge • Offline", the car and version, the holiday greeting, and the settings button. */
+/** "AA Bridge • Offline", the car and version, and the holiday greeting; Settings is in the bottom bar. */
 @Composable
-private fun HomeHeader(state: HomeState, festive: FestiveDay?, sky: dev.caraalink.ui.theme.DayPart?, onOpenSettings: () -> Unit) {
+private fun HomeHeader(state: HomeState, festive: FestiveDay?, sky: dev.caraalink.ui.theme.DayPart?) {
     val (status, statusColor) = when (state) {
         HomeState.NEEDS_TAP, HomeState.NOT_FOUND -> R.string.home_pill_offline to Dash.Orange
         // Ready and Live stay green whatever the accent, like a dashboard lamp.
@@ -311,7 +310,6 @@ private fun HomeHeader(state: HomeState, festive: FestiveDay?, sky: dev.caraalin
                     )
                 }
             }
-            RoundIconButton(rememberVectorPainter(Icons.Rounded.Settings), stringResource(R.string.settings), onOpenSettings)
         }
         Spacer(Modifier.height(Dash.Space.sm))
         GreetingCard(festive, sky)
@@ -516,29 +514,36 @@ private fun HomeControls(
     val scope = rememberCoroutineScope()
     val idle = state == HomeState.READY || state == HomeState.NOT_FOUND
     StepTrack(steps, tone, Modifier.padding(horizontal = Dash.Space.sm))
-    Spacer(Modifier.height(Dash.Space.lg))
-    SegmentedPicker(
-        listOf(
-            Segment(painterResource(R.drawable.ic_car), stringResource(R.string.mode_aa)),
-            Segment(painterResource(R.drawable.ic_phone_android), stringResource(R.string.mode_phone)),
-        ),
-        selected = if (phoneMode) 1 else 0,
-        onSelect = onMode,
-        accent = tone.start,
-    )
-    if (idle) {
-        // Picture choice before connecting; it writes the Advanced video keys, read at the next connect.
-        var quality by remember { mutableStateOf(AppSettings.quality(context)) }
-        Spacer(Modifier.height(Dash.Space.sm))
+    Spacer(Modifier.height(Dash.Space.md))
+    // Mode and picture share one row before connecting, so the dial above keeps its room.
+    val aa = stringResource(R.string.mode_aa)
+    val phone = stringResource(R.string.mode_phone)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dash.Space.sm)) {
         SegmentedPicker(
-            listOf(Segment(null, stringResource(R.string.quality_smooth)), Segment(null, stringResource(R.string.quality_clear))),
-            selected = if (quality == AppSettings.Quality.SMOOTH) 0 else 1,
-            onSelect = { i ->
-                quality = if (i == 0) AppSettings.Quality.SMOOTH else AppSettings.Quality.CLEAR
-                AppSettings.setQuality(context, quality)
-            },
+            listOf(
+                Segment(painterResource(R.drawable.ic_car), if (idle) stringResource(R.string.mode_aa_short) else aa, aa),
+                Segment(painterResource(R.drawable.ic_phone_android), if (idle) stringResource(R.string.mode_phone_short) else phone, phone),
+            ),
+            selected = if (phoneMode) 1 else 0,
+            onSelect = onMode,
+            modifier = Modifier.weight(1.25f),
             height = 48.dp,
+            accent = tone.start,
         )
+        if (idle) {
+            // Picture choice before connecting; it writes the Advanced video keys, read at the next connect.
+            var quality by remember { mutableStateOf(AppSettings.quality(context)) }
+            SegmentedPicker(
+                listOf(Segment(null, stringResource(R.string.quality_smooth)), Segment(null, stringResource(R.string.quality_clear))),
+                selected = if (quality == AppSettings.Quality.SMOOTH) 0 else 1,
+                onSelect = { i ->
+                    quality = if (i == 0) AppSettings.Quality.SMOOTH else AppSettings.Quality.CLEAR
+                    AppSettings.setQuality(context, quality)
+                },
+                modifier = Modifier.weight(1f),
+                height = 48.dp,
+            )
+        }
     }
     Spacer(Modifier.height(Dash.Space.md))
     // Cancelled the prompt: one tap asks again.
@@ -546,23 +551,25 @@ private fun HomeControls(
         GradientButton(stringResource(R.string.phone_screen_ask), Tone.Live, Dash.OnAccent, onClick = onAskPhone)
         Spacer(Modifier.height(Dash.Space.sm))
     }
-    when (state) {
-        HomeState.NEEDS_TAP -> GradientButton(stringResource(R.string.open_aa), Tone.Alert, Dash.OnAmber, painterResource(R.drawable.ic_open_in_new)) {
-            AndroidAutoServer.openSettings(context)
-        }
-        // The only gate: before a new connection, never during one.
-        HomeState.READY, HomeState.NOT_FOUND -> GradientButton(stringResource(R.string.home_connect_car), Tone.Live, Dash.OnAccent) {
-            if (Donation.mustDonate(context, carConnected = false)) onNeedDonation() else startHotspot(context)
-        }
-        HomeState.WAITING_HOTSPOT, HomeState.CONNECTED -> GlassButton(stringResource(R.string.home_disconnect), Dash.Orange, painterResource(R.drawable.ic_link_off)) {
-            stopLink(context)
-        }
-    }
-    Row(Modifier.padding(top = Dash.Space.xs), horizontalArrangement = Arrangement.Center) {
+    // The main action, with Hotspot settings and Send log as icon buttons on either side.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dash.Space.sm), verticalAlignment = Alignment.CenterVertically) {
         if (idle || state == HomeState.WAITING_HOTSPOT) {
-            FooterLink(painterResource(R.drawable.ic_wifi), stringResource(R.string.home_hotspot_settings)) { openHotspotSettings(context) }
+            GlassIconButton(painterResource(R.drawable.ic_wifi), stringResource(R.string.home_hotspot_settings)) { openHotspotSettings(context) }
         }
-        FooterLink(rememberVectorPainter(Icons.AutoMirrored.Rounded.Send), stringResource(R.string.home_send_logs)) { shareLogs(context, scope) }
+        val main = Modifier.weight(1f)
+        when (state) {
+            HomeState.NEEDS_TAP -> GradientButton(stringResource(R.string.open_aa), Tone.Alert, Dash.OnAmber, painterResource(R.drawable.ic_open_in_new), main) {
+                AndroidAutoServer.openSettings(context)
+            }
+            // The only gate: before a new connection, never during one.
+            HomeState.READY, HomeState.NOT_FOUND -> GradientButton(stringResource(R.string.home_connect_car), Tone.Live, Dash.OnAccent, modifier = main) {
+                if (Donation.mustDonate(context, carConnected = false)) onNeedDonation() else startHotspot(context)
+            }
+            HomeState.WAITING_HOTSPOT, HomeState.CONNECTED -> GlassButton(stringResource(R.string.home_disconnect), Dash.Orange, painterResource(R.drawable.ic_link_off), main) {
+                stopLink(context)
+            }
+        }
+        GlassIconButton(rememberVectorPainter(Icons.AutoMirrored.Rounded.Send), stringResource(R.string.home_send_logs)) { shareLogs(context, scope) }
     }
 }
 

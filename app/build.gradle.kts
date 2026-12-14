@@ -158,6 +158,18 @@ tasks.register("printVersion") {
     doLast { println("$appVersionName $appVersionCode") }
 }
 
+/**
+ * The release notes in docs/ go into the APK as assets/changelog/, so Settings › Riwayat perubahan
+ * reads the same text the GitHub release shows, offline.
+ */
+val changelogAssets = layout.buildDirectory.dir("generated/changelogAssets")
+val copyChangelog = tasks.register<Copy>("copyChangelog") {
+    from(rootProject.layout.projectDirectory.dir("docs")) { include("release-notes-*.md") }
+    into(changelogAssets.map { it.dir("changelog") })
+}
+android.sourceSets.getByName("main").assets.srcDir(changelogAssets)
+tasks.named("preBuild") { dependsOn(copyChangelog) }
+
 dependencies {
     implementation(project(":protocol"))
     implementation("androidx.core:core-ktx:1.13.1")

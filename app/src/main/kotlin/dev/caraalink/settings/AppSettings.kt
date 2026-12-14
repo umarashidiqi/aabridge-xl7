@@ -278,6 +278,8 @@ object AppSettings {
     fun phoneHealthAlerts(context: Context): Boolean = prefs(context).getBoolean("phone_health_alerts", true)
     fun bmkgAlerts(context: Context): Boolean = prefs(context).getBoolean("bmkg_alerts", true)
     fun serviceReminders(context: Context): Boolean = prefs(context).getBoolean("service_reminders", true)
+    /** The daily phone notification for upkeep coming due (car/UpkeepReminder.kt). */
+    fun upkeepNotify(context: Context): Boolean = prefs(context).getBoolean("upkeep_notify", true)
     /** The weather in the panel's info pill (Open-Meteo, where the car is). */
     fun panelWeather(context: Context): Boolean = prefs(context).getBoolean("panel_weather", true)
     /** The plate the odd-even reminder checks; blank turns it off. */

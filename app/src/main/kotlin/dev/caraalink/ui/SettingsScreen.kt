@@ -72,14 +72,21 @@ import dev.caraalink.R
 import dev.caraalink.settings.SettingsActivity
 import dev.caraalink.update.UpdateChecker
 
-/** The back arrow and the title every sub-page starts with, Advanced settings (a View screen) included. */
+/**
+ * The back arrow and the title every sub-page starts with, Advanced settings (a View screen) included.
+ * A page that is a tab of the bottom bar passes [onBack] null: just the title, in line with the cards.
+ */
 @Composable
-fun SubScreenHeader(title: String, onBack: () -> Unit) {
-    Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = Dash.Accent)
+fun SubScreenHeader(title: String, onBack: (() -> Unit)?) {
+    Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (onBack != null) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = Dash.Accent)
+            }
+            Spacer(Modifier.width(4.dp))
+        } else {
+            Spacer(Modifier.width(20.dp))
         }
-        Spacer(Modifier.width(4.dp))
         Text(title.uppercase(), color = Dash.Accent, style = MaterialTheme.typography.labelMedium)
     }
 }
@@ -89,7 +96,7 @@ fun SubScreenHeader(title: String, onBack: () -> Unit) {
  * lazy list passes [scroll] false, since a lazy list cannot sit inside a scrolling column.
  */
 @Composable
-fun SubScreen(title: String, onBack: () -> Unit, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun SubScreen(title: String, onBack: (() -> Unit)?, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     Surface(Modifier.fillMaxSize().dashGlow(Dash.GlowIdle), color = Color.Transparent, contentColor = Dash.Text) {
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
             SubScreenHeader(title, onBack)
@@ -105,12 +112,13 @@ fun SubScreen(title: String, onBack: () -> Unit, scroll: Boolean = true, content
 
 @Composable
 fun SettingsScreen(
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onGuide: (Guide) -> Unit,
     onAbout: () -> Unit,
     onCustomize: () -> Unit,
     onTripBook: () -> Unit,
     onLogs: () -> Unit,
+    onChangelog: () -> Unit,
     onRunSetup: () -> Unit,
     onDonate: () -> Unit,
 ) {
@@ -181,6 +189,7 @@ fun SettingsScreen(
             SettingsRow(rememberVectorPainter(Icons.Rounded.Refresh), stringResource(R.string.settings_updates), stringResource(R.string.settings_updates_hint)) {
                 UpdateChecker.checkNow(context, manual = true)
             }
+            SettingsRow(painterResource(R.drawable.ic_star), stringResource(R.string.changelog_title), stringResource(R.string.changelog_hint), onClick = onChangelog)
             SettingsRow(rememberVectorPainter(Icons.Rounded.Build), stringResource(R.string.help_setup_again), stringResource(R.string.settings_setup_hint)) {
                 AppSettings.setSetupComplete(context, false)
                 AppSettings.setDevModeConfirmed(context, false)
@@ -238,6 +247,21 @@ private fun StatusCard(onDonate: () -> Unit) {
                     .background(Dash.Amber)
                     .clickable(onClick = onDonate)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        } else if (donor && Donation.enabled) {
+            // For a donor who wants to give again, say after an update that mattered: an offer, not a debt.
+            Text(
+                stringResource(R.string.settings_donate_again),
+                color = Dash.Accent,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .border(1.dp, Dash.Accent.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                    .clickable {
+                        android.widget.Toast.makeText(context, R.string.donate_again_thanks, android.widget.Toast.LENGTH_SHORT).show()
+                        Donation.openSaweria(context)
+                    }
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
     }

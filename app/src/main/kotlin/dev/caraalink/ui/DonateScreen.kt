@@ -2,13 +2,26 @@ package dev.caraalink.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,7 +70,7 @@ private const val AUTO_CHECK_MS = 10_000L
  * opens Saweria, and checks every few seconds so the app opens by itself after the donation lands.
  */
 @Composable
-fun DonateScreen(onUnlocked: () -> Unit) {
+fun DonateScreen(onBack: (() -> Unit)?, onUnlocked: () -> Unit) {
     val context = LocalContext.current
     val code = remember { Donation.deviceCode(context) }
     var status by remember { mutableStateOf<String?>(null) }
@@ -100,88 +113,124 @@ fun DonateScreen(onUnlocked: () -> Unit) {
         }
     }
 
-    Column(
-        Modifier.fillMaxSize().dashGlow(Dash.GlowAccent).systemBarsPadding().verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        BrandBar(Modifier.fillMaxWidth())
-        Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.donate_title), style = MaterialTheme.typography.headlineMedium, color = Dash.Text, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.donate_body, Donation.TRIAL_DAYS),
-                style = MaterialTheme.typography.bodyLarge,
-                color = Dash.Muted,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(24.dp))
-            Text(stringResource(R.string.donate_code_label), color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                code,
-                color = Dash.Accent,
-                style = MaterialTheme.typography.headlineMedium,
-                fontFamily = FontFamily.Monospace,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Dash.Accent.copy(alpha = 0.08f))
-                    .border(1.dp, Dash.Accent.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
-                    .clickable { copyCode() }
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-            )
-            Spacer(Modifier.height(4.dp))
-            DashLink(stringResource(R.string.donate_copy)) { copyCode() }
-            Spacer(Modifier.height(16.dp))
-            StepText(R.string.donate_step1)
-            StepText(R.string.donate_step2)
-            StepText(R.string.donate_step3)
-            Spacer(Modifier.height(24.dp))
-            GlowButton(stringResource(R.string.donate_open_saweria), {
-                copyCode()
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Donation.SAWERIA_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            })
-            Spacer(Modifier.height(8.dp))
-            DashLink(stringResource(R.string.donate_check)) { scope.launch { check(quiet = false) } }
-            DashLink(stringResource(R.string.donate_claim_open)) { claimOpen = !claimOpen }
-            if (claimOpen) {
+    // One screen: the parts spread over the height on an ordinary phone, and only a very short one
+    // (or a large font) scrolls.
+    BoxWithConstraints(Modifier.fillMaxSize().dashGlow(Dash.GlowAccent).systemBarsPadding()) {
+        Column(
+            Modifier.fillMaxWidth().heightIn(min = maxHeight).verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            // The back arrow as on the Settings pages, beside the wordmark; none at the gate.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (onBack != null) {
+                    IconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = Dash.Accent)
+                    }
+                }
+                BrandBar(Modifier.weight(1f).offset(x = if (onBack != null) (-12).dp else 0.dp))
+            }
+            Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.donate_title), style = MaterialTheme.typography.headlineSmall, color = Dash.Text, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    stringResource(R.string.donate_claim_hint),
-                    color = Dash.Muted,
+                    stringResource(R.string.donate_body, Donation.TRIAL_DAYS),
                     style = MaterialTheme.typography.bodyMedium,
+                    color = Dash.Muted,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(8.dp))
-                ClaimField(claimEmail, { claimEmail = it }, R.string.donate_claim_email, KeyboardType.Email)
-                Spacer(Modifier.height(8.dp))
-                ClaimField(claimAmount, { claimAmount = it.filter(Char::isDigit) }, R.string.donate_claim_amount, KeyboardType.Number)
-                Spacer(Modifier.height(12.dp))
-                GlowButton(stringResource(R.string.donate_claim_send), {
-                    if (claimEmail.isNotBlank() && claimAmount.isNotBlank()) {
-                        scope.launch { check(quiet = false) { Donation.claim(context, claimEmail, claimAmount) } }
-                    }
+                Spacer(Modifier.height(20.dp))
+                Text(stringResource(R.string.donate_code_label), color = Dash.Muted, style = MaterialTheme.typography.labelMedium)
+                Spacer(Modifier.height(6.dp))
+                // The code and its copy button in one chip: a tap anywhere copies it.
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Dash.Accent.copy(alpha = 0.08f))
+                        .border(1.dp, Dash.Accent.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                        .clickable(onClickLabel = stringResource(R.string.donate_copy)) { copyCode() }
+                        .padding(start = 20.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(code, color = Dash.Accent, style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace)
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        stringResource(R.string.donate_copy_short).uppercase(),
+                        color = Dash.OnAccent,
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Dash.Accent).padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            Column(Modifier.padding(horizontal = 24.dp)) {
+                StepText(1, R.string.donate_step1)
+                StepText(2, R.string.donate_step2)
+                StepText(3, R.string.donate_step3)
+            }
+            Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                GlowButton(stringResource(R.string.donate_open_saweria), {
+                    copyCode()
+                    Donation.openSaweria(context)
                 })
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    DashLink(stringResource(R.string.donate_check)) { scope.launch { check(quiet = false) } }
+                    DashLink(stringResource(R.string.donate_claim_short)) { status = null; claimOpen = true }
+                }
+                if (!claimOpen) status?.let {
+                    Text(it, color = Dash.Amber, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                }
             }
-            status?.let {
-                Spacer(Modifier.height(8.dp))
-                Text(it, color = Dash.Amber, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-            }
-            Spacer(Modifier.height(16.dp))
+            SupportCard(Modifier.padding(bottom = 8.dp))
         }
-        SupportCard()
-        Spacer(Modifier.height(24.dp))
+    }
+
+    if (claimOpen) {
+        AlertDialog(
+            onDismissRequest = { claimOpen = false },
+            containerColor = Dash.Tile,
+            titleContentColor = Dash.Text,
+            textContentColor = Dash.Muted,
+            title = { Text(stringResource(R.string.donate_claim_open), style = MaterialTheme.typography.titleMedium) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.donate_claim_hint), style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(12.dp))
+                    ClaimField(claimEmail, { claimEmail = it }, R.string.donate_claim_email, KeyboardType.Email)
+                    Spacer(Modifier.height(8.dp))
+                    ClaimField(claimAmount, { claimAmount = it.filter(Char::isDigit) }, R.string.donate_claim_amount, KeyboardType.Number)
+                    status?.let {
+                        Spacer(Modifier.height(8.dp))
+                        Text(it, color = Dash.Amber, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (claimEmail.isNotBlank() && claimAmount.isNotBlank()) {
+                            scope.launch { check(quiet = false) { Donation.claim(context, claimEmail, claimAmount) } }
+                        }
+                    },
+                    enabled = !checking,
+                ) { Text(stringResource(R.string.donate_claim_send), color = Dash.Accent) }
+            },
+            dismissButton = {
+                TextButton(onClick = { claimOpen = false }) { Text(stringResource(android.R.string.cancel), color = Dash.Muted) }
+            },
+        )
     }
 }
 
+/** One step, its number in a small accent circle. */
 @Composable
-private fun StepText(res: Int) {
-    Text(
-        stringResource(res),
-        color = Dash.Text,
-        style = MaterialTheme.typography.bodyLarge,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-    )
+private fun StepText(n: Int, res: Int) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(24.dp).background(Dash.Accent.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
+            Text(n.toString(), color = Dash.Accent, style = MaterialTheme.typography.labelMedium)
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(stringResource(res), color = Dash.Text, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 @Composable
