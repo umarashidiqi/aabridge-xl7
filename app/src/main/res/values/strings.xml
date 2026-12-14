@@ -242,7 +242,7 @@
     <string name="settings_share_hint">Kirim link ke sesama pemilik mobil dengan head unit CarbitLink</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto dan YouTube di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya). Unduh: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">Yang baru di versi ini</string>
-    <string name="whats_new">• Suara musik dan YouTube lebih bersih lewat hotspot: kualitas gambar diturunkan sedikit selama musik diputar supaya Bluetooth tidak terganggu\n• Masih kresek? Lihat Panduan › FAQ: pakai hotspot 5 GHz, kualitas Lancar, atau kabel USB\n• Mode cinema YouTube, lewati iklan otomatis, dan keyboard dengan @ dari 1.19.0</string>
+    <string name="whats_new">• Tab Status: servis, ganti oli, ban, aki, pajak STNK, asuransi dan SIM, dengan pengingat di HP dan di mobil\n• Bar bawah Beranda, Status, Pengaturan, dan Beranda lebih ringkas\n• Panel samping baru, Terdekat dan Podcast di Android Auto\n• Lupa tulis kode saat donasi? Sekarang bisa klaim dengan email\n• Selengkapnya di Pengaturan › Riwayat perubahan</string>
     <string name="settings_donate_again">Donasi lagi</string>
     <string name="whats_new_support_again">Dukung lagi ♥</string>
     <string name="donate_again_thanks">Terima kasih sudah mendukung lagi!</string>
