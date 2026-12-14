@@ -1,5 +1,6 @@
 package dev.caraalink.ui
 
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -447,20 +448,32 @@ private fun EqualizerBars(playing: Boolean) {
  */
 @Composable
 fun InfoNote(icon: Painter, text: String, tint: Color = Dash.Muted, onClick: (() -> Unit)? = null) {
+    val shape = RoundedCornerShape(16.dp)
     Row(
         Modifier
-            .widthIn(max = 360.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .fillMaxWidth()
+            .clip(shape)
             .background(Dash.Glass)
-            .border(1.dp, if (onClick != null) tint.copy(alpha = 0.5f) else Dash.Hairline, RoundedCornerShape(14.dp))
+            .border(1.dp, if (onClick != null) tint.copy(alpha = 0.5f) else Dash.Hairline, shape)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = 12.dp, vertical = Dash.Space.sm)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(Dash.Space.sm))
-        Text(text, color = if (onClick != null) Dash.Text else Dash.Muted, style = MaterialTheme.typography.bodySmall)
+        if (onClick != null) {
+            // Something to do: the icon in a tinted circle and a chevron, like a row that opens a page.
+            Box(Modifier.size(36.dp).background(tint.copy(alpha = 0.15f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(text, color = Dash.Text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(Dash.Space.sm))
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        } else {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(Dash.Space.sm))
+            Text(text, color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 

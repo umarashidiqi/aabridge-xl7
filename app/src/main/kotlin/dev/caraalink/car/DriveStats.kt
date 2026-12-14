@@ -23,6 +23,8 @@ object DriveStats {
         private set
     /** The last point counted toward [meters]; null until the first precise fix of the drive. */
     private var anchor: Fix? = null
+    /** How much of [meters] [TripLog] already holds. */
+    private var flushed = 0.0
 
     /** A new drive: the car just connected. The last known position is kept for the prayer times. */
     @Synchronized
@@ -32,6 +34,15 @@ object DriveStats {
         speedMps = 0f
         meters = 0.0
         anchor = null
+        flushed = 0.0
+    }
+
+    /** Metres driven since the last call (or the last [reset]), for [TripLog]; each metre is handed over once. */
+    @Synchronized
+    fun takeUnflushed(): Double {
+        val delta = (meters - flushed).coerceAtLeast(0.0)
+        flushed = meters
+        return delta
     }
 
     /**

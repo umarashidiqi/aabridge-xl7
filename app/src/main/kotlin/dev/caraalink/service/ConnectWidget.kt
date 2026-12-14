@@ -45,10 +45,10 @@ class ConnectWidget : AppWidgetProvider() {
         }
 
         /** The widget's three faces, matching Home's Ready / Connecting / Live. */
-        private enum class Look(val bg: Int, val ring: Int, val pill: Int, val pillText: Int, val pillColor: Int, val iconColor: Int) {
-            READY(R.drawable.widget_bg_idle, R.drawable.widget_ring_idle, R.drawable.widget_pill_idle, R.string.widget_pill_ready, R.color.caraalink_text_secondary, R.color.caraalink_primary),
-            CONNECTING(R.drawable.widget_bg_connecting, R.drawable.widget_ring_connecting, R.drawable.widget_pill_connecting, R.string.widget_pill_connecting, R.color.caraalink_teal, R.color.caraalink_teal),
-            LIVE(R.drawable.widget_bg_live, R.drawable.widget_ring_live, R.drawable.widget_pill_live, R.string.widget_pill_live, R.color.caraalink_primary, R.color.caraalink_teal),
+        private enum class Look(val art: WidgetArt.State, val pillText: Int) {
+            READY(WidgetArt.State.READY, R.string.widget_pill_ready),
+            CONNECTING(WidgetArt.State.CONNECTING, R.string.widget_pill_connecting),
+            LIVE(WidgetArt.State.LIVE, R.string.widget_pill_live),
         }
 
         private fun render(base: Context, manager: AppWidgetManager, ids: IntArray, onlyIfChanged: Boolean = false) {
@@ -71,7 +71,9 @@ class ConnectWidget : AppWidgetProvider() {
             val needsApp = ConnectToggle.needsApp(base)
             // While driving the next turn or the song says more than "connected".
             val line = snapshot.driveLine() ?: context.getString(status)
-            val shown = "$look|$line|$needsApp"
+            val palette = dev.caraalink.ui.theme.AccentPalette.current
+            val carName = dev.caraalink.settings.AppSettings.carName(base)
+            val shown = "$look|$line|$needsApp|$palette|$carName"
             if (onlyIfChanged && shown == lastShown) return
             lastShown = shown
             // A donation that is due opens the app, as the tile does; a receiver may not start an activity.
@@ -85,22 +87,34 @@ class ConnectWidget : AppWidgetProvider() {
                 )
             }
             val open = PendingIntent.getActivity(base, 1, Intent(base, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+            // The accent the driver chose: drawn as bitmaps, since a widget cannot tint the app's own drawables.
+            val main = palette.mainArgb
+            val end = palette.endArgb
+            val light = palette.lightArgb
+            val grey = context.getColor(R.color.caraalink_text_secondary)
+            val pillColor = when (look) {
+                Look.READY -> grey
+                Look.CONNECTING -> end
+                Look.LIVE -> light
+            }
+            val pillText = context.getString(look.pillText)
             val views = RemoteViews(base.packageName, R.layout.widget_connect).apply {
-                setInt(R.id.widget_root, "setBackgroundResource", look.bg)
-                setImageViewResource(R.id.widget_ring, look.ring)
-                setInt(R.id.widget_icon, "setColorFilter", context.getColor(look.iconColor))
-                setTextViewText(R.id.widget_pill, context.getString(look.pillText))
-                setInt(R.id.widget_pill, "setBackgroundResource", look.pill)
-                setTextColor(R.id.widget_pill, context.getColor(look.pillColor))
+                setTextViewText(R.id.widget_title, carName)
+                setImageViewBitmap(R.id.widget_glow, WidgetArt.glow(context, main, if (look == Look.READY) 0x14 else 0x33))
+                setImageViewBitmap(R.id.widget_ring, WidgetArt.ring(context, look.art, main, end, light))
+                setInt(R.id.widget_icon, "setColorFilter", if (look == Look.READY) main else end)
+                setTextViewText(R.id.widget_pill, pillText)
+                setTextColor(R.id.widget_pill, pillColor)
+                setImageViewBitmap(R.id.widget_pill_bg, WidgetArt.pill(context, pillText, 11f, pillColor))
                 setTextViewText(R.id.widget_status, line)
                 // A holiday greeting under the status; refreshed every 3 hours, so it turns over near midnight.
                 val greeting = festiveGreeting(base)
                 setViewVisibility(R.id.widget_greeting, if (greeting == null) android.view.View.GONE else android.view.View.VISIBLE)
                 setTextViewText(R.id.widget_greeting, greeting.orEmpty())
-                // One round button: unlink on glass to disconnect, power on the green gradient to connect.
+                // One round button: unlink on glass to disconnect, power on the accent gradient to connect.
                 val action = context.getString(if (active) R.string.home_disconnect else R.string.shortcut_connect_short)
-                setInt(R.id.widget_button, "setBackgroundResource", if (active) R.drawable.widget_button_off else R.drawable.widget_button_on)
-                setImageViewResource(R.id.widget_button, if (active) R.drawable.widget_ic_link_off else R.drawable.widget_ic_power)
+                setImageViewBitmap(R.id.widget_button_bg, WidgetArt.button(context, active, main, end))
+                setImageViewResource(R.id.widget_button_icon, if (active) R.drawable.widget_ic_link_off else R.drawable.widget_ic_power)
                 setContentDescription(R.id.widget_button, action)
                 setOnClickPendingIntent(R.id.widget_button, tap)
                 setOnClickPendingIntent(R.id.widget_root, open)

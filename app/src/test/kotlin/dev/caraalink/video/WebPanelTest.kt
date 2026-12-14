@@ -67,4 +67,15 @@ class WebPanelTest {
         assertEquals(null, WebPanel.skipTapPoint(10f, 10f, 0f, 855))
         assertEquals(null, WebPanel.skipTapPoint(10f, 10f, 311f, 0))
     }
+
+    @Test
+    fun onlyNetflixGetsTheDesktopPageAndTheDrm() {
+        assertEquals(true, WebPanel.isNetflix("https://www.netflix.com/browse"))
+        assertEquals(true, WebPanel.isNetflix("https://netflix.com"))
+        assertEquals(false, WebPanel.isNetflix("https://notnetflix.com"))
+        assertEquals(false, WebPanel.isNetflix("https://m.youtube.com"))
+        assertEquals(false, WebPanel.isNetflix(null))
+        assertEquals(true, WebPanel.wantsDesktop("https://www.netflix.com/watch/123"))
+        assertEquals(false, WebPanel.wantsDesktop("https://www.google.com"))
+    }
 }

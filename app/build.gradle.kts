@@ -180,4 +180,6 @@ dependencies {
     testImplementation("org.mockito:mockito-core:5.11.0")
     // android.jar's org.json is a stub that throws; the radio parser is tested on the real one.
     testImplementation("org.json:json:20240303")
+    // XmlPullParser for the podcast RSS parser off-device (Android ships its own).
+    testImplementation("net.sf.kxml:kxml2:2.3.0")
 }

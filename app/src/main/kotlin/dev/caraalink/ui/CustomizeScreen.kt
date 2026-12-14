@@ -43,10 +43,19 @@ import dev.caraalink.aa.AaReconnectBus
 import dev.caraalink.aa.AndroidAutoServer
 import dev.caraalink.settings.AppSettings
 import dev.caraalink.ui.theme.Dash
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Brush
+import dev.caraalink.ui.theme.AccentPalette
 
 /** What the driver can change about Android Auto on the car: size, theme, name, apps and wallpaper. */
 @Composable
-fun CustomizeScreen(onBack: () -> Unit) {
+fun CustomizeScreen(onBack: () -> Unit, onDonate: () -> Unit) {
     val context = LocalContext.current
     // Size and name are part of the session's opening handshake, so a running one reconnects.
     val reconnect = {
@@ -118,6 +127,37 @@ fun CustomizeScreen(onBack: () -> Unit) {
                 },
             )
         }
+        Section(R.string.look_weather, R.string.look_weather_hint) {
+            var weather by remember { mutableStateOf(AppSettings.panelWeather(context)) }
+            ChoiceRow(
+                listOf(stringResource(R.string.look_prayer_off), stringResource(R.string.look_prayer_on)),
+                selected = if (weather) 1 else 0,
+                onSelect = { i ->
+                    weather = i == 1
+                    AppSettings.setPanelWeather(context, weather)
+                },
+            )
+        }
+        Section(R.string.look_odd_even, R.string.look_odd_even_hint) {
+            var plate by remember { mutableStateOf(AppSettings.oddEvenPlate(context).orEmpty()) }
+            val focus = LocalFocusManager.current
+            OutlinedTextField(
+                value = plate,
+                onValueChange = { plate = it.uppercase().take(12); AppSettings.setOddEvenPlate(context, plate) },
+                singleLine = true,
+                placeholder = { Text("B 1234 XYZ", color = Dash.Muted) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Dash.Accent,
+                    unfocusedBorderColor = Dash.Accent.copy(alpha = 0.35f),
+                    focusedTextColor = Dash.Text,
+                    unfocusedTextColor = Dash.Text,
+                    cursorColor = Dash.Accent,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         Section(R.string.look_theme, R.string.look_theme_hint) {
             var theme by remember { mutableStateOf(AppSettings.aaTheme(context)) }
             val themes = AaLook.Theme.entries
@@ -130,6 +170,9 @@ fun CustomizeScreen(onBack: () -> Unit) {
                     AppSettings.setAaTheme(context, theme)
                 },
             )
+        }
+        Section(R.string.accent_title, R.string.accent_hint) {
+            AccentPicker(onDonate)
         }
         Section(R.string.look_color, R.string.look_color_hint) {
             var color by remember { mutableStateOf(AppSettings.carColor(context)) }
@@ -242,5 +285,58 @@ private fun PathHint(steps: List<String>) {
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             )
         }
+    }
+}
+
+/** The accent swatches: green for everyone, the rest with a lock until this phone has donated. */
+@Composable
+private fun AccentPicker(onDonate: () -> Unit) {
+    val context = LocalContext.current
+    val names = mapOf(
+        AccentPalette.GREEN to R.string.accent_green,
+        AccentPalette.OCEAN to R.string.accent_ocean,
+        AccentPalette.VIOLET to R.string.accent_violet,
+        AccentPalette.GOLD to R.string.accent_gold,
+        AccentPalette.MERAH_PUTIH to R.string.accent_merah_putih,
+    )
+    var chosen by remember { mutableStateOf(AccentPalette.chosen(context)) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        AccentPalette.entries.forEach { palette ->
+            val usable = AccentPalette.canUse(context, palette)
+            val selected = palette == AccentPalette.current
+            Column(
+                Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable {
+                        if (usable) {
+                            chosen = palette
+                            AccentPalette.choose(context, palette)
+                            Toast.makeText(context, R.string.accent_next_drive, Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(context, R.string.accent_locked, Toast.LENGTH_LONG).show()
+                            onDonate()
+                        }
+                    }
+                    .padding(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(palette.main, palette.end)))
+                        .border(if (selected) 3.dp else 1.dp, if (selected) Dash.Text else Dash.TileBorder, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (!usable) Icon(Icons.Rounded.Lock, null, tint = Dash.OnAccent, modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(names.getValue(palette)), color = if (selected) Dash.Text else Dash.Muted, style = MaterialTheme.typography.labelSmall)
+            }
+        }
+    }
+    if (chosen != AccentPalette.current && !AccentPalette.canUse(context, chosen)) {
+        Spacer(Modifier.height(4.dp))
+        Text(stringResource(R.string.accent_locked), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
     }
 }

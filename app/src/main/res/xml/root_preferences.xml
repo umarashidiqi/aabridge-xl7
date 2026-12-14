@@ -83,6 +83,11 @@
             android:summary="Peringatan dini hujan lebat atau angin kencang dari BMKG di sekitar posisi mobil. Sumber: BMKG."
             android:defaultValue="true" />
         <SwitchPreferenceCompat
+            android:key="service_reminders"
+            android:title="Pengingat servis dan STNK"
+            android:summary="Ganti oli, servis berkala dan pajak STNK, sekali sehari saat mulai menyetir. Atur di Buku perjalanan."
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
             android:key="trip_voice"
             android:title="Ucapkan di speaker mobil"
             android:summary="Mati: pengingat hanya muncul sebagai notifikasi di HP."

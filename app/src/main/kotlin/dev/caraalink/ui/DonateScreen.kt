@@ -18,7 +18,10 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -65,11 +69,15 @@ fun DonateScreen(onUnlocked: () -> Unit) {
             .setPrimaryClip(ClipData.newPlainText(context.getString(R.string.donate_code_label), code))
         Toast.makeText(context, R.string.donate_code_copied, Toast.LENGTH_SHORT).show()
     }
-    suspend fun check(quiet: Boolean) {
+    var claimOpen by remember { mutableStateOf(false) }
+    var claimEmail by remember { mutableStateOf("") }
+    var claimAmount by remember { mutableStateOf("") }
+
+    suspend fun check(quiet: Boolean, ask: () -> Donation.Check = { Donation.checkWithServer(context) }) {
         if (checking) return
         checking = true
         if (!quiet) status = context.getString(R.string.donate_checking)
-        val result = withContext(Dispatchers.IO) { Donation.checkWithServer(context) }
+        val result = withContext(Dispatchers.IO) { ask() }
         checking = false
         when (result) {
             Donation.Check.Unlocked -> {
@@ -135,6 +143,26 @@ fun DonateScreen(onUnlocked: () -> Unit) {
             })
             Spacer(Modifier.height(8.dp))
             DashLink(stringResource(R.string.donate_check)) { scope.launch { check(quiet = false) } }
+            DashLink(stringResource(R.string.donate_claim_open)) { claimOpen = !claimOpen }
+            if (claimOpen) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.donate_claim_hint),
+                    color = Dash.Muted,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(8.dp))
+                ClaimField(claimEmail, { claimEmail = it }, R.string.donate_claim_email, KeyboardType.Email)
+                Spacer(Modifier.height(8.dp))
+                ClaimField(claimAmount, { claimAmount = it.filter(Char::isDigit) }, R.string.donate_claim_amount, KeyboardType.Number)
+                Spacer(Modifier.height(12.dp))
+                GlowButton(stringResource(R.string.donate_claim_send), {
+                    if (claimEmail.isNotBlank() && claimAmount.isNotBlank()) {
+                        scope.launch { check(quiet = false) { Donation.claim(context, claimEmail, claimAmount) } }
+                    }
+                })
+            }
             status?.let {
                 Spacer(Modifier.height(8.dp))
                 Text(it, color = Dash.Amber, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
@@ -153,5 +181,26 @@ private fun StepText(res: Int) {
         color = Dash.Text,
         style = MaterialTheme.typography.bodyLarge,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+    )
+}
+
+@Composable
+private fun ClaimField(value: String, onChange: (String) -> Unit, label: Int, type: KeyboardType) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(stringResource(label)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = type),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Dash.Accent,
+            unfocusedBorderColor = Dash.Accent.copy(alpha = 0.35f),
+            focusedTextColor = Dash.Text,
+            unfocusedTextColor = Dash.Text,
+            focusedLabelColor = Dash.Accent,
+            unfocusedLabelColor = Dash.Muted,
+            cursorColor = Dash.Accent,
+        ),
+        modifier = Modifier.fillMaxWidth(),
     )
 }

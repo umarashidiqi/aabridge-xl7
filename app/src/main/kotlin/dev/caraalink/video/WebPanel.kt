@@ -111,7 +111,8 @@ class WebPanel(
             useWideViewPort = true
             loadWithOverviewMode = true
             // The mobile sites serve WebView a reduced page; a plain Chrome on Android gets the full one.
-            userAgentString = MOBILE_UA
+            // Netflix plays only on its desktop site, so it is told it runs on a computer.
+            userAgentString = if (wantsDesktop(url)) DESKTOP_UA else MOBILE_UA
         }
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
@@ -125,14 +126,14 @@ class WebPanel(
             // Desktop YouTube asks for the device width, which on a car screen is too narrow for its two
             // columns; set it as early as the new page shows and again once it has loaded.
             override fun onPageCommitVisible(view: WebView, url: String) {
-                if (cinema) view.evaluateJavascript(DESKTOP_WIDTH, null)
+                if (cinema || wantsDesktop(url)) view.evaluateJavascript(DESKTOP_WIDTH, null)
             }
 
             override fun onPageFinished(view: WebView, url: String) {
                 // The panel reopens on the mobile page after Android Auto restarts, not in cinema mode.
                 AppSettings.setLastWebUrl(context, if (cinema) mobileUrl(url, 0) else url)
                 view.evaluateJavascript(INPUT_HELPERS, null)
-                if (cinema) view.evaluateJavascript(DESKTOP_WIDTH, null)
+                if (cinema || wantsDesktop(url)) view.evaluateJavascript(DESKTOP_WIDTH, null)
                 if (unmuteOnLoad) {
                     unmuteOnLoad = false
                     view.evaluateJavascript(UNMUTE, null)
@@ -170,8 +171,17 @@ class WebPanel(
 
             override fun onHideCustomView() = onFullscreen(null) {}
 
-            // No voice search or camera from a page on the car screen.
-            override fun onPermissionRequest(request: PermissionRequest) = request.deny()
+            // No voice search or camera from a page on the car screen. Netflix alone may use the phone's
+            // Widevine DRM, without which its videos do not play.
+            override fun onPermissionRequest(request: PermissionRequest) {
+                val drm = PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID
+                if (isNetflix(request.origin?.toString()) && request.resources.contains(drm)) {
+                    Log.i(TAG, "protected media allowed for ${request.origin}")
+                    request.grant(arrayOf(drm))
+                } else {
+                    request.deny()
+                }
+            }
         }
         web.loadUrl(url)
     }
@@ -314,8 +324,8 @@ class WebPanel(
         /** The sites on the panel's home, label to address. */
         val SITES = listOf(
             Site(R.string.panel_site_youtube, "https://m.youtube.com", "com.google.android.youtube", R.drawable.ic_site_video),
-            Site(R.string.panel_site_youtube_music, "https://music.youtube.com", "com.google.android.apps.youtube.music", R.drawable.ic_site_music),
-            Site(R.string.panel_site_spotify, "https://open.spotify.com", "com.spotify.music", R.drawable.ic_site_listen),
+            // Experimental: Netflix's desktop site with the phone's DRM; it may still refuse a WebView.
+            Site(R.string.panel_site_netflix, "https://www.netflix.com", "com.netflix.mediaclient", R.drawable.ic_site_video),
             Site(R.string.panel_site_google, "https://www.google.com", "com.google.android.googlequicksearchbox", R.drawable.ic_site_search),
         )
 
@@ -408,6 +418,15 @@ class WebPanel(
         }
 
         /** Whether [url] is a YouTube page, where cinema mode is offered. Pure, for tests. */
+        /** Netflix's own pages, the only ones allowed the phone's DRM. */
+        fun isNetflix(url: String?): Boolean {
+            val host = runCatching { java.net.URI(url ?: return false).host }.getOrNull()?.lowercase() ?: return false
+            return host == "netflix.com" || host.endsWith(".netflix.com")
+        }
+
+        /** Sites that only work as their desktop page (Netflix), laid out like YouTube's cinema mode. */
+        fun wantsDesktop(url: String?): Boolean = isNetflix(url)
+
         fun isYouTube(url: String?): Boolean {
             val host = runCatching { java.net.URI(url ?: return false).host }.getOrNull()?.lowercase() ?: return false
             return host == "youtube.com" || host.endsWith(".youtube.com") && host != "music.youtube.com"

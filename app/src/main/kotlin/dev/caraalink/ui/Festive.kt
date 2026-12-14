@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -121,18 +122,48 @@ fun rememberSky(festive: FestiveDay?): DayPart? {
     return DailyGreeting.part(now.toLocalTime())
 }
 
-/** "Good evening · Enjoy the weekend": the ordinary-day line under the car name, quieter than a holiday's gold. */
+/**
+ * Home's greeting card under the header: a holiday's greeting in gold, or on an ordinary day the
+ * sky's word in bold ("Good night") with the day's line beside it. Nothing with the theme off.
+ */
 @Composable
-fun DailyGreetingLine(sky: DayPart?) {
-    if (sky == null) return
-    val message = DailyGreeting.message(rememberNow())
-    Text(
-        "${sky.emoji} " + stringResource(sky.greeting) + (message?.let { " · " + stringResource(it) } ?: ""),
-        color = Dash.Muted,
-        style = MaterialTheme.typography.bodySmall,
-        maxLines = 1,
-        modifier = Modifier.greetingMarquee(),
-    )
+fun GreetingCard(festive: FestiveDay?, sky: DayPart?) {
+    if (festive == null && sky == null) return
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Dash.Tile.copy(alpha = 0.6f))
+            .border(1.dp, Dash.TileBorder, shape)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (festive != null) {
+            FestiveGreeting(festive)
+            return@Row
+        }
+        sky ?: return@Row
+        val message = DailyGreeting.message(rememberNow())
+        Text(sky.emoji, style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.width(10.dp))
+        Text(
+            stringResource(sky.greeting),
+            color = Dash.Text,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+            maxLines = 1,
+        )
+        if (message != null) {
+            Spacer(Modifier.width(10.dp))
+            Text(
+                stringResource(message),
+                color = Dash.Muted,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                modifier = Modifier.weight(1f).greetingMarquee(),
+            )
+        }
+    }
 }
 
 /**
@@ -168,8 +199,8 @@ fun SkyAmbience(sky: DayPart?, modifier: Modifier = Modifier) {
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Canvas(modifier) {
         translate(top = topInset.toPx()) {
-            // Left of the settings button (16 dp margin + 48 dp button), level with the header's first line.
-            val c = Offset(size.width - 100.dp.toPx(), 34.dp.toPx())
+            // Right of the dial, under the greeting card, where the header's name and badge leave the sky free.
+            val c = Offset(size.width - 56.dp.toPx(), 170.dp.toPx())
             when (sky) {
                 DayPart.MORNING -> sunAtHorizon(c, 12.dp.toPx(), Color(0xFFFDBA74), phase, rays = true)
                 DayPart.NOON -> noonSun(c, phase)

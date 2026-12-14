@@ -11,7 +11,17 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Box
@@ -112,6 +122,31 @@ fun BrandBar(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.labelSmall,
         )
         Byline()
+    }
+}
+
+/** A small "Supporter" pill in the accent, styled like [StatusPill], once this phone has donated. */
+@Composable
+fun SupporterBadge(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    if (!Donation.enabled || !remember { Donation.isUnlocked(context) }) return
+    val color = Dash.Accent
+    Row(
+        modifier
+            .clip(CircleShape)
+            .background(color.copy(alpha = 0.12f))
+            .border(1.dp, color.copy(alpha = 0.45f), CircleShape)
+            .padding(start = 7.dp, end = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Favorite, contentDescription = null, tint = color, modifier = Modifier.size(10.dp))
+        Spacer(Modifier.width(4.dp))
+        // The version line's own size, so the pill sits in the line instead of pushing it apart.
+        Text(
+            stringResource(R.string.supporter_badge),
+            color = color,
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        )
     }
 }
 
@@ -236,31 +271,68 @@ fun HomeScreen(
 /** "AA Bridge • Offline", the car and version, the holiday greeting, and the settings button. */
 @Composable
 private fun HomeHeader(state: HomeState, festive: FestiveDay?, sky: dev.caraalink.ui.theme.DayPart?, onOpenSettings: () -> Unit) {
-    val (pill, pillColor) = when (state) {
+    val (status, statusColor) = when (state) {
         HomeState.NEEDS_TAP, HomeState.NOT_FOUND -> R.string.home_pill_offline to Dash.Orange
-        HomeState.READY -> R.string.home_pill_ready to Dash.Muted
+        // Ready and Live stay green whatever the accent, like a dashboard lamp.
+        HomeState.READY -> R.string.home_pill_ready to StatusGreen
         HomeState.WAITING_HOTSPOT -> R.string.home_pill_connecting to Dash.Teal
-        HomeState.CONNECTED -> R.string.home_pill_live to Dash.AccentAlt
+        HomeState.CONNECTED -> R.string.home_pill_live to StatusGreen
     }
-    Row(
-        Modifier.fillMaxWidth().padding(start = Dash.Space.lg, end = Dash.Space.md, top = Dash.Space.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.home_brand), color = Dash.Text, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.width(10.dp))
-                StatusPill(stringResource(pill), pillColor)
+    Column(Modifier.fillMaxWidth().padding(start = Dash.Space.lg, end = Dash.Space.lg, top = Dash.Space.md)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AppTile()
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.home_brand),
+                        color = Dash.Text,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
+                        maxLines = 1,
+                    )
+                    SupporterBadge(Modifier.padding(start = 8.dp))
+                }
+                // "● Ready · Suzuki XL7 · v1.19.1": the state in its colour, then the car and the version.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(7.dp).background(statusColor, CircleShape))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        stringResource(status).removePrefix("● ").removePrefix("• "),
+                        color = statusColor,
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                        maxLines = 1,
+                    )
+                    Text(
+                        "  •  ${AppSettings.carName(LocalContext.current)}  •  v${dev.caraalink.BuildConfig.VERSION_NAME}",
+                        color = Dash.Muted,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }
             }
-            Text(
-                "${AppSettings.carName(LocalContext.current)} · v${dev.caraalink.BuildConfig.VERSION_NAME}",
-                color = Dash.Muted,
-                style = MaterialTheme.typography.bodySmall,
-            )
-            FestiveGreeting(festive)
-            DailyGreetingLine(sky)
+            RoundIconButton(rememberVectorPainter(Icons.Rounded.Settings), stringResource(R.string.settings), onOpenSettings)
         }
-        RoundIconButton(rememberVectorPainter(Icons.Rounded.Settings), stringResource(R.string.settings), onOpenSettings)
+        Spacer(Modifier.height(Dash.Space.sm))
+        GreetingCard(festive, sky)
+    }
+}
+
+private val StatusGreen = androidx.compose.ui.graphics.Color(0xFF4ADE80)
+
+/** The app's mark: the car on a rounded tile in the accent gradient, with a soft glow. */
+@Composable
+private fun AppTile() {
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        Modifier
+            .size(48.dp)
+            .shadow(12.dp, shape, ambientColor = Dash.Accent, spotColor = Dash.Accent)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(Dash.Accent, Dash.Teal))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(R.drawable.ic_car), contentDescription = null, tint = Dash.OnAccent, modifier = Modifier.size(24.dp))
     }
 }
 

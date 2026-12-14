@@ -109,6 +109,7 @@ fun SettingsScreen(
     onGuide: (Guide) -> Unit,
     onAbout: () -> Unit,
     onCustomize: () -> Unit,
+    onTripBook: () -> Unit,
     onLogs: () -> Unit,
     onRunSetup: () -> Unit,
     onDonate: () -> Unit,
@@ -135,6 +136,7 @@ fun SettingsScreen(
         GroupLabel(R.string.settings_group_custom)
         DashGroup {
             SettingsRow(painterResource(R.drawable.ic_car), stringResource(R.string.look_title), stringResource(R.string.look_row_hint), onClick = onCustomize)
+            SettingsRow(painterResource(R.drawable.ic_route), stringResource(R.string.tripbook_title), stringResource(R.string.tripbook_row_hint), onClick = onTripBook)
             var festiveOn by remember { mutableStateOf(AppSettings.festiveTheme(context)) }
             SettingsRow(
                 rememberVectorPainter(Icons.Rounded.Star),

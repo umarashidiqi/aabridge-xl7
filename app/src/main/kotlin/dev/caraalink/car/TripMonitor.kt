@@ -47,6 +47,23 @@ class TripMonitor(context: Context) {
         override fun onReceive(context: Context, intent: Intent) = onBattery(intent)
     }
 
+    /** Keeps the trip book current while driving, so a killed app loses a minute at most. */
+    private val tripFlush = object : Runnable {
+        override fun run() {
+            TripLog.flush(ctx)
+            main.postDelayed(this, FLUSH_EVERY_MS)
+        }
+    }
+
+    private val serviceCheck = Runnable { announceService() }
+
+    private val weatherNow = object : Runnable {
+        override fun run() {
+            fetchWeather()
+            main.postDelayed(this, WEATHER_NOW_EVERY_MS)
+        }
+    }
+
     private val weatherCheck = object : Runnable {
         override fun run() {
             checkWeather()
@@ -70,6 +87,9 @@ class TripMonitor(context: Context) {
         bmkg = BmkgAlerts(english = voice.english)
         net = HandlerThread("TripWeather").also { it.start() }
         main.postDelayed(weatherCheck, FIRST_WEATHER_MS)
+        main.postDelayed(tripFlush, FLUSH_EVERY_MS)
+        main.postDelayed(serviceCheck, SERVICE_CHECK_MS)
+        main.postDelayed(weatherNow, FIRST_WEATHER_NOW_MS)
     }
 
     fun stop() {
@@ -78,6 +98,10 @@ class TripMonitor(context: Context) {
         runCatching { lm?.removeUpdates(gps) }
         runCatching { ctx.unregisterReceiver(battery) }
         main.removeCallbacks(weatherCheck)
+        main.removeCallbacks(tripFlush)
+        main.removeCallbacks(serviceCheck)
+        main.removeCallbacks(weatherNow)
+        TripLog.flush(ctx)
         net?.quitSafely()
         net = null
         voice.stop()
@@ -107,6 +131,38 @@ class TripMonitor(context: Context) {
         }
     }
 
+    /** The weather where the car is, for the panel's info pill. */
+    private fun fetchWeather() {
+        if (!AppSettings.panelWeather(ctx)) return
+        val lat = lastFix?.latitude ?: DriveStats.lastLat ?: return
+        val lon = lastFix?.longitude ?: DriveStats.lastLon ?: return
+        val thread = net ?: return
+        Handler(thread.looper).post {
+            val now = Weather.fetch(lat, lon, System.currentTimeMillis())
+            if (now != null) PanelInfo.weather = now
+            dev.caraalink.diagnostics.DiagnosticLogger(ctx, "weather")
+                .log(now?.let { "weather: ${Math.round(it.tempC)}° ${it.sky}" } ?: "weather: fetch failed")
+        }
+    }
+
+    /** Oil, service or STNK close to due: said once a day, at the start of a drive. */
+    private fun announceService() {
+        if (!running || !AppSettings.serviceReminders(ctx)) return
+        val title = voice.string(R.string.service_title)
+        ServiceBook.toAnnounce(ctx, System.currentTimeMillis()).forEach { s ->
+            val days = s.daysLeft
+            val km = s.kmLeft
+            val text = when {
+                s.kind == ServiceBook.Kind.STNK && days != null && days < 0 -> voice.string(R.string.service_stnk_late)
+                s.kind == ServiceBook.Kind.STNK && days != null -> voice.quantity(R.plurals.service_stnk_in, days, days)
+                (km != null && km <= 0) || (days != null && days <= 0) -> voice.string(if (s.kind == ServiceBook.Kind.OIL) R.string.service_oil_now else R.string.service_service_now)
+                km != null && km <= ServiceBook.REMIND_KM -> voice.string(if (s.kind == ServiceBook.Kind.OIL) R.string.service_oil_km else R.string.service_service_km, km)
+                else -> voice.quantity(if (s.kind == ServiceBook.Kind.OIL) R.plurals.service_oil_days else R.plurals.service_service_days, days ?: 0, days ?: 0)
+            }
+            voice.say(text, title)
+        }
+    }
+
     private fun checkWeather() {
         if (!AppSettings.bmkgAlerts(ctx)) return
         val fix = lastFix ?: return
@@ -117,6 +173,8 @@ class TripMonitor(context: Context) {
         Handler(thread.looper).post {
             val alerts = source.newAlertsNear(fix.latitude, fix.longitude, System.currentTimeMillis())
             if (alerts.isEmpty()) return@post
+            // The panel shows the one in force longest while it lasts.
+            PanelInfo.alert = alerts.maxBy { it.expiresMs }
             main.post {
                 if (!running) return@post
                 val time = DateFormat.getTimeInstance(DateFormat.SHORT)
@@ -137,5 +195,11 @@ class TripMonitor(context: Context) {
         /** Give GPS a minute to find the car before the first look at the weather. */
         const val FIRST_WEATHER_MS = 60_000L
         const val FIX_MAX_AGE_MS = 10 * 60_000L
+        const val FLUSH_EVERY_MS = 60_000L
+        const val WEATHER_NOW_EVERY_MS = 15 * 60_000L
+        /** A first fix is usually there within half a minute. */
+        const val FIRST_WEATHER_NOW_MS = 30_000L
+        /** After the first minute, when the driver has settled and speech is ready. */
+        const val SERVICE_CHECK_MS = 90_000L
     }
 }

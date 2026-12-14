@@ -51,8 +51,7 @@
         <package android:name="com.android.settings" />
         <!-- The split panel's site tiles show these apps' own icons when installed (video/SidePanel.kt). -->
         <package android:name="com.google.android.youtube" />
-        <package android:name="com.google.android.apps.youtube.music" />
-        <package android:name="com.spotify.music" />
+        <package android:name="com.netflix.mediaclient" />
         <package android:name="com.google.android.googlequicksearchbox" />
     </queries>
 
@@ -116,6 +115,19 @@
             android:foregroundServiceType="mediaPlayback"
             android:icon="@drawable/ic_radio"
             android:label="@string/radio_label">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <!-- Podcast: a second media app in Android Auto's launcher (podcast/PodcastService.kt). -->
+        <service
+            android:name=".podcast.PodcastService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            android:icon="@drawable/ic_podcast"
+            android:label="@string/podcast_label">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaLibraryService" />
                 <action android:name="android.media.browse.MediaBrowserService" />

@@ -62,6 +62,8 @@ object CarLeft {
             hotspotReminderEnabled = AppSettings.hotspotReminderEnabled(app),
         )
         DiagnosticLogger(app, "car-left").log("streamed=$streamed left=$carLeft link=$link fix=${spot != null} -> $d")
+        // The link service is done with this drive, whether the car was left or the driver stopped it.
+        if (streamed) TripLog.finish(app, System.currentTimeMillis(), spot?.lat, spot?.lng)
         if (d.parking && spot != null) {
             AppSettings.setLastParking(app, spot.lat, spot.lng, System.currentTimeMillis())
             notifyParking(app, spot)

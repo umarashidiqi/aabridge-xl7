@@ -172,7 +172,11 @@ object AppSettings {
 
     fun aaDisplayName(context: Context): String =
         AaLook.cleanName(prefs(context).getString("aa_display_name", null), context.getString(dev.caraalink.R.string.car_default))
-    fun setAaDisplayName(context: Context, name: String) = prefs(context).edit().putString("aa_display_name", name).apply()
+    fun setAaDisplayName(context: Context, name: String) {
+        prefs(context).edit().putString("aa_display_name", name).apply()
+        // The widget shows the car's name.
+        dev.caraalink.service.ConnectWidget.refresh(context)
+    }
 
     /** Inert: the AA audio channel negotiates 48 kHz stereo AAC itself; kept for old bug reports. */
     fun audioSampleRateHz(context: Context): Int =
@@ -273,6 +277,13 @@ object AppSettings {
         prefs(context).getString("rest_reminder_hours", "4")?.toIntOrNull() ?: 4
     fun phoneHealthAlerts(context: Context): Boolean = prefs(context).getBoolean("phone_health_alerts", true)
     fun bmkgAlerts(context: Context): Boolean = prefs(context).getBoolean("bmkg_alerts", true)
+    fun serviceReminders(context: Context): Boolean = prefs(context).getBoolean("service_reminders", true)
+    /** The weather in the panel's info pill (Open-Meteo, where the car is). */
+    fun panelWeather(context: Context): Boolean = prefs(context).getBoolean("panel_weather", true)
+    /** The plate the odd-even reminder checks; blank turns it off. */
+    fun oddEvenPlate(context: Context): String? = prefs(context).getString("odd_even_plate", null)?.takeIf { it.isNotBlank() }
+    fun setPanelWeather(context: Context, on: Boolean) = prefs(context).edit().putBoolean("panel_weather", on).apply()
+    fun setOddEvenPlate(context: Context, plate: String) = prefs(context).edit().putString("odd_even_plate", plate.trim()).apply()
     fun tripVoice(context: Context): Boolean = prefs(context).getBoolean("trip_voice", true)
     /** Debug: an hour of the rest reminder is a minute. */
     fun tripFastClock(context: Context): Boolean = prefs(context).getBoolean("trip_fast_clock", false)

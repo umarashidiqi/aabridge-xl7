@@ -32,7 +32,7 @@ import dev.caraalink.ui.SetupScreen
 import dev.caraalink.ui.startHotspot
 import dev.caraalink.ui.theme.AaBridgeTheme
 
-enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_FERMATA, GUIDE_RADIO, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE, LOGS }
+enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_FERMATA, GUIDE_RADIO, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE, LOGS, TRIP_BOOK }
 
 /** The phone app: one Compose activity. */
 class MainActivity : ComponentActivity() {
@@ -170,7 +170,10 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = screen != Screen.HOME && screen != Screen.SETUP && !gated) { back() }
                 when (screen) {
                     Screen.SETUP -> SetupScreen(onDone = { screen = Screen.HOME })
-                    Screen.DONATE -> DonateScreen(onUnlocked = { screen = Screen.HOME })
+                    Screen.DONATE -> DonateScreen(onUnlocked = {
+                        dev.caraalink.ui.theme.AccentPalette.apply(this@MainActivity)
+                        screen = Screen.HOME
+                    })
                     Screen.HOME -> HomeScreen(
                         onOpenSettings = { screen = Screen.SETTINGS },
                         onNeedDonation = { screen = Screen.DONATE },
@@ -190,6 +193,7 @@ class MainActivity : ComponentActivity() {
                         },
                         onAbout = { fromSettings = true; screen = Screen.ABOUT },
                         onCustomize = { fromSettings = true; screen = Screen.CUSTOMIZE },
+                        onTripBook = { fromSettings = true; screen = Screen.TRIP_BOOK },
                         onLogs = { fromSettings = true; screen = Screen.LOGS },
                         onRunSetup = { fromSettings = false; screen = Screen.SETUP },
                         onDonate = { fromSettings = false; screen = Screen.DONATE },
@@ -198,7 +202,8 @@ class MainActivity : ComponentActivity() {
                     Screen.GUIDE_FERMATA -> GuideScreen(Guide.FERMATA, onBack = back)
                     Screen.GUIDE_RADIO -> GuideScreen(Guide.RADIO, onBack = back)
                     Screen.GUIDE_FAQ -> GuideScreen(Guide.FAQ, onBack = back)
-                    Screen.CUSTOMIZE -> CustomizeScreen(onBack = back)
+                    Screen.CUSTOMIZE -> CustomizeScreen(onBack = back, onDonate = { fromSettings = false; screen = Screen.DONATE })
+                    Screen.TRIP_BOOK -> dev.caraalink.ui.TripBookScreen(onBack = back, onDonate = { fromSettings = false; screen = Screen.DONATE })
                     Screen.ABOUT -> AboutScreen(onBack = back)
                     Screen.LOGS -> LogScreen(onBack = back)
                 }

@@ -161,6 +161,37 @@ object Donation {
         }
     }
 
+    /**
+     * A donor who forgot to write the code: the email used on Saweria and the exact amount let the
+     * Worker match that donation to this phone, once. Then fetches the token as [checkWithServer]. Blocking.
+     */
+    fun claim(context: Context, email: String, amount: String): Check {
+        val conn = (URL("${BuildConfig.DONATION_API.trimEnd('/')}/claim").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            doOutput = true
+            connectTimeout = 5000
+            readTimeout = 5000
+            setRequestProperty("content-type", "application/json")
+        }
+        return try {
+            val payload = JSONObject().put("device", deviceCode(context)).put("email", email.trim()).put("amount", amount.trim())
+            conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+            val status = conn.responseCode
+            val body = (if (status in 200..299) conn.inputStream else conn.errorStream)
+                ?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
+            val error = runCatching { JSONObject(body).optString("error") }.getOrNull().orEmpty()
+            when (status) {
+                200 -> checkWithServer(context)
+                400, 404, 429 -> Check.NotYet(error)
+                else -> Check.Failed("HTTP $status")
+            }
+        } catch (e: Exception) {
+            Check.Failed(e.message ?: e.toString())
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     /** The token is the Worker's ECDSA P-256 signature, raw r||s, over `aabridge-xl7:unlock:v1:<code>`. */
     internal fun verifyToken(publicKeyB64: String, code: String, tokenB64: String): Boolean = runCatching {
         val raw = Base64.getDecoder().decode(tokenB64)

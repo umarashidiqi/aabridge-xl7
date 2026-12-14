@@ -263,3 +263,11 @@ Facts read from the phone app, for interoperability:
   steering wheel either. With head unit CarbitLink `HYTY47[9947].6.8`, the steering-wheel media buttons do
   not reach the phone while CarbitLink is in use, whichever phone app is on the other end. Treat this as a
   head unit limitation, not something a phone-side message unlocks.
+- Observed on the XL7 (2026-12-13, AA Bridge `features-1.20` debug build, Uji tombol setir open): with the
+  mirror on screen, no steering-wheel button reached the phone, neither as `0x00010350` nor over AVRCP.
+  With the head unit switched to its BT Music app, NEXT, PREVIOUS, PLAY and PAUSE all arrived over AVRCP.
+  The switch itself made the head unit send one PLAY_PAUSE over AVRCP, so a lone pause right after
+  pressing Home is the head unit, not a button.
+- `0x00010460` C2P `{"runStatus": 4177}` arrives when the head unit puts CarbitLink in the background
+  (Home, BT Music) and `{"runStatus": 4176}` when CarbitLink is in front again; the mirror data stream
+  closes and reopens with it. AA Bridge only logs these.

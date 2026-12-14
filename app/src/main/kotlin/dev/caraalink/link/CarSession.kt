@@ -86,7 +86,10 @@ class CarSession(
         // Android Auto's own word that music started, beside the phone's playback callback.
         dev.caraalink.aa.AaReconnectBus.onAaMediaPlaying = { acquireBluetoothAudio(true) }
         dev.caraalink.diagnostics.PerfStats.beginSession()
+        // A reconnect mid-drive: what the last session counted goes into the trip book before the reset.
+        dev.caraalink.car.TripLog.flush(context)
         dev.caraalink.car.DriveStats.reset(System.currentTimeMillis())
+        dev.caraalink.car.TripLog.begin(context, System.currentTimeMillis())
         runCatching { context.getSystemService(android.os.PowerManager::class.java)?.addThermalStatusListener(thermalListener) }
         features.start()
         val usb = accessory

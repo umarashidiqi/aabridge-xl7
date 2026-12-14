@@ -25,15 +25,19 @@ import kotlin.math.sin
  * than [GlassBackdrop.FRAME_MS], so the Android Auto video beside it keeps the GPU.
  */
 object Glass {
-    val TEXT = Color.parseColor("#F5F5F7")
-    val MUTED = Color.parseColor("#A1A1AA")
-    val FAINT = Color.parseColor("#71717A")
-    val GREEN = Color.parseColor("#22C55E")
-    val TEAL = Color.parseColor("#2DD4BF")
-    val GREEN_TEXT = Color.parseColor("#4ADE80")
+    val TEXT = Color.parseColor("#F7F5FC")
+    val MUTED = Color.parseColor("#A9A3C2")
+    val FAINT = Color.parseColor("#A9A3C2")
+    /** Secondary lines a step brighter than [MUTED]: the weather, app names. */
+    val SOFT = Color.parseColor("#C9C4DC")
+    /** The accent ([dev.caraalink.ui.theme.AccentPalette]); green unless a donor picked another. */
+    val GREEN: Int get() = dev.caraalink.ui.theme.AccentPalette.current.mainArgb
+    val TEAL: Int get() = dev.caraalink.ui.theme.AccentPalette.current.endArgb
+    val GREEN_TEXT: Int get() = dev.caraalink.ui.theme.AccentPalette.current.lightArgb
     val AMBER = Color.parseColor("#FDBA74")
-    val CARD = Color.argb(220, 22, 22, 28)
-    val EDGE = Color.argb(22, 255, 255, 255)
+    /** Cards: white 5% over the backdrop, with a white 9% hairline. */
+    val CARD = Color.argb(13, 255, 255, 255)
+    val EDGE = Color.argb(23, 255, 255, 255)
 
     private val fonts = HashMap<Int, Typeface>()
 
@@ -54,6 +58,9 @@ object Glass {
             Typeface.Builder(file).setFontVariationSettings("'wght' $weight").build()
         }.getOrNull() ?: Typeface.create(Typeface.DEFAULT, weight, false)
     }
+
+    /** [color] with its alpha replaced by [alpha] (0-255). */
+    fun alpha(color: Int, alpha: Int): Int = (color and 0x00FFFFFF) or (alpha shl 24)
 
     /** Green to teal, left to right, across [width]. */
     fun greenShader(width: Float) = LinearGradient(0f, 0f, width, 0f, GREEN, TEAL, Shader.TileMode.CLAMP)
@@ -105,7 +112,7 @@ class GreenDrawable(private val radius: Float, private val glow: Float = 0f) : D
         rect.set(bounds)
         rect.inset(glow, glow)
         paint.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom, Glass.TEAL, Glass.GREEN, Shader.TileMode.CLAMP)
-        if (glow > 0f) paint.setShadowLayer(glow, 0f, glow / 4, Color.argb(150, 34, 197, 94))
+        if (glow > 0f) paint.setShadowLayer(glow, 0f, glow / 4, Glass.alpha(Glass.GREEN, 150))
     }
 
     override fun draw(canvas: Canvas) {
@@ -121,8 +128,8 @@ class GreenDrawable(private val radius: Float, private val glow: Float = 0f) : D
 
 /** A thin rounded line filled green: how far the song has played, or how much of the route is done. */
 @SuppressLint("ViewConstructor")
-class GlassProgress(context: Context, private val thickness: Float) : View(context) {
-    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(36, 255, 255, 255) }
+class GlassProgress(context: Context, var thickness: Float) : View(context) {
+    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(26, 255, 255, 255) }
     private val done = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
 
@@ -155,9 +162,9 @@ class GlassProgress(context: Context, private val thickness: Float) : View(conte
  * The speedometer: a 240° arc, grey track and a green-to-teal fill up to [kmh] of [MAX_KMH]. The number
  * itself is a TextView laid over it, so this only redraws when the speed changes.
  */
-class SpeedArc(context: Context, private val stroke: Float) : View(context) {
+class SpeedArc(context: Context, private val stroke: Float, private val ring: Boolean = false) : View(context) {
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = stroke; color = Color.argb(30, 255, 255, 255)
+        style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = stroke; color = Color.argb(23, 255, 255, 255)
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = stroke }
     private val oval = RectF()
@@ -168,6 +175,17 @@ class SpeedArc(context: Context, private val stroke: Float) : View(context) {
         }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        if (ring) {
+            // A full circle in the middle; the fill starts at the top and runs clockwise.
+            val d = minOf(w, h) - stroke
+            val cx = w / 2f
+            val cy = h / 2f
+            oval.set(cx - d / 2, cy - d / 2, cx + d / 2, cy + d / 2)
+            fill.shader = SweepGradient(cx, cy, intArrayOf(Glass.GREEN, Glass.TEAL, Glass.GREEN), floatArrayOf(0f, 0.5f, 1f)).apply {
+                setLocalMatrix(android.graphics.Matrix().apply { setRotate(-90f, cx, cy) })
+            }
+            return
+        }
         // The arc is a circle's top 240°, sized by the height so its open ends sit at the bottom.
         val d = minOf(w.toFloat(), h * 1.5f) - stroke
         val cx = w / 2f
@@ -179,9 +197,11 @@ class SpeedArc(context: Context, private val stroke: Float) : View(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawArc(oval, START, SWEEP, false, track)
+        val start = if (ring) -90f else START
+        val sweep = if (ring) 360f else SWEEP
+        canvas.drawArc(oval, start, sweep, false, track)
         val part = (kmh.toFloat() / MAX_KMH).coerceIn(0f, 1f)
-        if (part > 0f) canvas.drawArc(oval, START, SWEEP * part, false, fill)
+        if (part > 0f) canvas.drawArc(oval, start, sweep * part, false, fill)
     }
 
     private companion object {
@@ -252,9 +272,9 @@ class GlassBackdrop(context: Context) : View(context) {
     private companion object {
         const val FRAME_MS = 100L
         const val CYCLE_MS = 30_000f
-        val TOP = Color.parseColor("#241A3A")
-        val MIDDLE = Color.parseColor("#120F1C")
-        val BOTTOM = Color.parseColor("#09090B")
+        val TOP = Color.parseColor("#2B1D4E")
+        val MIDDLE = Color.parseColor("#17122B")
+        val BOTTOM = Color.parseColor("#0B0A13")
         val DEFAULT_ART = Color.parseColor("#7C3AED")
 
         /** A dark cover would glow as nothing; keep its hue and raise it to a visible brightness. */

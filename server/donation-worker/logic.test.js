@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findCode, hmacData, hmacHex, judgeDonation, normalizeCode, signUnlock, trialStart, unlockMessage } from "./logic.js";
+import {
+  emailHash, findCode, hmacData, hmacHex, judgeDonation, normalizeCode, normalizeEmail, orphanRecord, parseAmount, pickClaim, signUnlock,
+  trialStart, unlockMessage,
+} from "./logic.js";
 
 test("device codes are read however the donor typed them", () => {
   assert.equal(normalizeCode("XL7-4F2A-91C3"), "XL7-4F2A-91C3");
@@ -43,4 +46,39 @@ test("the unlock token verifies with the public key", async () => {
   assert.equal(sig.length, 64);
   const ok = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, pair.publicKey, sig, new TextEncoder().encode(unlockMessage("XL7-4F2A-91C3")));
   assert.equal(ok, true);
+});
+
+test("emails read the same however they were typed, and only their hash is kept", async () => {
+  assert.equal(normalizeEmail("  Budi@Example.COM "), "budi@example.com");
+  assert.equal(normalizeEmail("bukan email"), null);
+  assert.equal(normalizeEmail(null), null);
+  assert.equal(await emailHash("Budi@Example.com"), await emailHash("budi@example.com "));
+  assert.match(await emailHash("budi@example.com"), /^[0-9a-f]{64}$/);
+  assert.equal(await emailHash(""), null);
+});
+
+test("amounts read the way a donor types them", () => {
+  assert.equal(parseAmount("Rp 25.000"), 25000);
+  assert.equal(parseAmount(25000), 25000);
+  assert.equal(parseAmount("abc"), null);
+  assert.equal(parseAmount("0"), null);
+});
+
+test("a donation below the minimum is kept but cannot be claimed", () => {
+  const short = orphanRecord({ donator_name: "Budi", amount_raw: 2000, created_at: "2026-12-01T00:00:00Z" }, 5000, "h");
+  assert.deepEqual(short, { name: "Budi", amount: 2000, at: "2026-12-01T00:00:00Z", emailHash: "h", short: true });
+  assert.equal(orphanRecord({ amount_raw: 5000 }, 5000, "h").short, false);
+});
+
+test("a claim needs the exact amount and an unclaimed, full donation", () => {
+  const records = [
+    { key: "orphan:h:a", value: { amount: 20000, short: false, claimed: "XL7-0000-0000" } },
+    { key: "orphan:h:b", value: { amount: 2000, short: true } },
+    { key: "orphan:h:c", value: { amount: 20000, short: false } },
+    { key: "orphan:h:d", value: null },
+  ];
+  assert.equal(pickClaim(records, 20000).key, "orphan:h:c");
+  assert.equal(pickClaim(records, 2000), null);
+  assert.equal(pickClaim(records, 25000), null);
+  assert.equal(pickClaim([], 20000), null);
 });

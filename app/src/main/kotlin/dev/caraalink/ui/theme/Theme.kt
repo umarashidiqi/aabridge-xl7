@@ -30,10 +30,11 @@ object Dash {
     /** Outline of something you can press (3.3:1 on a card). */
     val ControlBorder = Color(0xFF64748B)
     val Track = Color(0xFF23272D)
-    val Accent = Color(0xFF22C55E)
-    val AccentAlt = Color(0xFF4ADE80)
+    /** The chosen [AccentPalette]; green unless a donor picked another. */
+    val Accent: Color get() = AccentPalette.current.main
+    val AccentAlt: Color get() = AccentPalette.current.light
     /** Far end of the connected gradient (ring, step links). */
-    val Teal = Color(0xFF2DD4BF)
+    val Teal: Color get() = AccentPalette.current.end
     val OnAccent = Color(0xFF0F172A)
     val Amber = Color(0xFFFBBF24)
     val Orange = Color(0xFFF97316)
@@ -45,7 +46,7 @@ object Dash {
     val Muted = Color(0xFF94A3B8)
     /** An indicator that is off: visibly dim, its label stays [Muted] so it can still be read. */
     val LampOff = Color(0xFF475569)
-    val GlowAccent = Color(0xFF0A2A1E)
+    val GlowAccent: Color get() = AccentPalette.current.glow
     val GlowAmber = Color(0xFF2E170A)
     val GlowIdle = Color(0xFF141920)
     /** Thin lines and glass fills on the dark page. */

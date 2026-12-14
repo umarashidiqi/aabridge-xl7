@@ -14,5 +14,5 @@ id = "deb8e4755e4042d694e69c22e95c4a7e"
 # Secrets, never in this file (npx wrangler secret put <NAME>):
 #   WEBHOOK_SECRET      random string, also in the webhook URL Saweria calls
 #   SAWERIA_STREAM_KEY  Saweria's stream key, to check its signature header
-#   ADMIN_SECRET        random string for POST /grant
+#   ADMIN_SECRET        random string for POST /grant and GET /orphans
 #   SIGNING_KEY         contents of ~/.aabridge-xl7-release/donation-signing.jwk

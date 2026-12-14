@@ -66,3 +66,41 @@ export async function signUnlock(privateJwk, code) {
   const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(unlockMessage(code)));
   return btoa(String.fromCharCode(...new Uint8Array(sig)));
 }
+
+/** An email as Saweria's form might hold it, trimmed and lower case; null when it is not one. */
+export function normalizeEmail(raw) {
+  const e = String(raw ?? "").trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+$/.test(e) ? e : null;
+}
+
+/** SHA-256 hex of the normalized email, so KV never holds the address itself; null without one. */
+export async function emailHash(raw) {
+  const e = normalizeEmail(raw);
+  if (!e) return null;
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(e)));
+  return [...digest].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** "Rp 25.000", "25000" and 25000 all read as 25000; null when there is no whole amount. */
+export function parseAmount(raw) {
+  const digits = String(raw ?? "").replace(/[^0-9]/g, "");
+  const n = digits ? Number(digits) : NaN;
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+}
+
+/** What a donation that unlocked nothing keeps, for its donor to claim later. */
+export function orphanRecord(body, minAmount, hash) {
+  const amount = Number(body.amount_raw);
+  return {
+    name: body.donator_name ?? "",
+    amount,
+    at: body.created_at ?? new Date().toISOString(),
+    emailHash: hash,
+    short: !(amount >= minAmount),
+  };
+}
+
+/** The first claimable record ({key, value}) for this amount: not claimed, not short. */
+export function pickClaim(records, amount) {
+  return records.find((r) => r.value && !r.value.claimed && !r.value.short && r.value.amount === amount) ?? null;
+}

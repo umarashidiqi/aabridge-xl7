@@ -13,6 +13,12 @@ Jalan di Cloudflare Workers + KV (gratis).
 | `POST /saweria?secret=WEBHOOK_SECRET` | Webhook Saweria |
 | `GET /unlock?device=XL7-XXXX-XXXX` | Aplikasi: token kalau HP ini sudah donasi |
 | `POST /grant?secret=ADMIN_SECRET&device=XL7-XXXX-XXXX` | Buka kunci manual (donatur lupa menulis kode) |
+| `POST /claim` body `{device, email, amount}` | Aplikasi: donatur yang lupa menulis kode membuka kunci sendiri dengan email Saweria dan jumlah persis |
+| `GET /orphans?secret=ADMIN_SECRET` | Daftar donasi yang tidak membuka HP mana pun (30 hari terakhir) |
+
+Donasi tanpa kode HP (atau di bawah `MIN_AMOUNT`) disimpan 30 hari sebagai `orphan:<hash email>:<id>`.
+Email tidak disimpan, hanya SHA-256-nya. Satu donasi hanya bisa diklaim sekali, donasi di bawah minimum
+tidak bisa diklaim, dan setiap kode HP maksimal 5 kali mencoba klaim per jam.
 
 ## Pasang (sekali)
 
@@ -46,6 +52,7 @@ Kunci privat hilang = semua token baru tidak cocok dengan APK lama; simpan cadan
 ## Sehari-hari
 
 - Log langsung: `npx wrangler tail` (setiap donasi: id, jumlah, kode yang dibuka atau alasannya).
+- Donasi tanpa kode: `curl -s "https://…/orphans?secret=<ADMIN_SECRET>"`.
 - Buka manual: `curl -X POST "https://…/grant?secret=<ADMIN_SECRET>&device=XL7-XXXX-XXXX"`.
 - Ubah minimal donasi: `MIN_AMOUNT` di `wrangler.toml`, lalu `npx wrangler deploy`.
 - Tes logika: `node --test`.

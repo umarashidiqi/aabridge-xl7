@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -17,6 +18,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import dev.caraalink.MainActivity
@@ -203,11 +205,12 @@ class UsbLinkForegroundService : Service() {
         manager.createNotificationChannel(
             NotificationChannel(HOTSPOT_CHANNEL_ID, getString(R.string.notif_hotspot_channel), NotificationManager.IMPORTANCE_HIGH),
         )
-        val open = PendingIntent.getActivity(
-            this, 2,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        // The tap opens the page that turns the hotspot back on, and holds the "turn off automatically" switch.
+        val tether = Intent().setComponent(ComponentName("com.android.settings", "com.android.settings.TetherSettings"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val target = if (tether.resolveActivity(packageManager) != null) tether
+        else Intent(Settings.ACTION_WIRELESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val open = PendingIntent.getActivity(this, 2, target, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(this, HOTSPOT_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_bridge)
             .setContentTitle(getString(R.string.notif_hotspot_off_title))
