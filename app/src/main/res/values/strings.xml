@@ -604,4 +604,10 @@
     <string name="podcast_top">Populer di Indonesia</string>
     <string name="podcast_subscribe">Langganan</string>
     <string name="podcast_unsubscribe">Berhenti langganan</string>
+    <string name="apps_on_car_title">Aplikasi di mobil (uji coba)</string>
+    <string name="apps_on_car_back">Android Auto</string>
+    <string name="apps_on_car_allow">Izinkan Shizuku</string>
+    <string name="apps_on_car_start">Jalankan Shizuku dulu, lalu ketuk di sini</string>
+    <string name="apps_on_car_install">Pasang Shizuku dulu, lalu ketuk di sini</string>
+    <string name="apps_on_car_connecting">Menyambung ke Shizuku…</string>
 </resources>

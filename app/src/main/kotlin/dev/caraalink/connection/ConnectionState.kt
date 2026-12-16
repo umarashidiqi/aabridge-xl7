@@ -37,6 +37,8 @@ data class ConnectionSnapshot(
     val phoneScreen: Boolean = false,
     /** Phone screen mode is waiting on the driver to answer Android's screen-share prompt. */
     val needsPhoneConsent: Boolean = false,
+    /** Package of the phone app on the car's shell display (appdisplay/), or null. */
+    val appScreen: String? = null,
     /** What Android Auto is playing, from its media playback status channel. */
     val nowPlaying: NowPlaying? = null,
     /** Android Auto's next navigation step, when Settings asked for it (AppSettings.aaNavStatus). */

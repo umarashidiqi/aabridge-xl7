@@ -113,6 +113,12 @@ class UsbLinkForegroundService : Service() {
             ACTION_SET_MODE -> setMode(
                 if (intent.getStringExtra(EXTRA_MODE) == "phone") AppSettings.CarMode.PHONE else AppSettings.CarMode.AA,
             )
+            ACTION_SHOW_APP -> intent.getStringExtra(EXTRA_PACKAGE)?.let { pkg ->
+                // One thing on the car at a time: the phone screen gives way to the app.
+                stopPhoneScreen("phone app on the car", askAgain = false)
+                session?.showAppScreen(pkg)
+            }
+            ACTION_HIDE_APP -> session?.hideAppScreen()
             ACTION_STOP -> {
                 // Set first: nothing reconnects while the car shows "Disconnected" for a moment. The session
                 // reports its end (and clears `session`) before this callback, so only `stopping` is checked:
@@ -720,6 +726,9 @@ class UsbLinkForegroundService : Service() {
         const val ACTION_PHONE_SCREEN_START = "dev.caraalink.service.action.PHONE_SCREEN_START"
         const val ACTION_SET_MODE = "dev.caraalink.service.action.SET_MODE"
         const val EXTRA_MODE = "mode"
+        const val ACTION_SHOW_APP = "dev.caraalink.service.action.SHOW_APP"
+        const val ACTION_HIDE_APP = "dev.caraalink.service.action.HIDE_APP"
+        const val EXTRA_PACKAGE = "package"
         private const val PHONE_CHANNEL_ID = "phone_screen"
         private const val PHONE_NOTIFICATION_ID = 5
         private const val HOTSPOT_CHANNEL_ID = "hotspot_off"

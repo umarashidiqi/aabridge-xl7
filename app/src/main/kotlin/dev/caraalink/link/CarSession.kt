@@ -209,6 +209,7 @@ class CarSession(
         }
         logger.log("showStatus DISCONNECTED before stopping")
         display.hidePhone()
+        display.hideApp()
         display.showStatus(CarScreen.DISCONNECTED)
         val main = android.os.Handler(android.os.Looper.getMainLooper())
         // A still screen gives the encoder nothing to send, so ask for a whole frame once it is drawn.
@@ -602,6 +603,11 @@ class CarSession(
             return
         }
         if (key != MirrorControlChannel.KEY_HOME && key != MirrorControlChannel.KEY_BACK) return
+        // A phone app on the car: back stays inside the app, home returns to Android Auto.
+        if (display.showingApp) {
+            if (key == MirrorControlChannel.KEY_BACK) display.appBack() else hideAppScreen()
+            return
+        }
         // In the phone screen mode the mode is changed on the phone, so a passenger's tap cannot end it.
         if (AppSettings.carMode(context) == AppSettings.CarMode.PHONE) return
         closeAa()
@@ -626,6 +632,7 @@ class CarSession(
     fun switchToAa() = main.post {
         if (released) return@post
         if (display.showingPhone) hidePhoneScreen()
+        hideAppScreen()
         ConnectionStateHolder.update { it.copy(needsPhoneConsent = false) }
         display.showStatus(CarScreen.STARTING)
         openAndroidAuto()
@@ -634,7 +641,39 @@ class CarSession(
     /** Whether the car is far enough along to show the phone: it has asked for a picture. */
     val canShowPhone: Boolean get() = encoder != null && !released
 
+    /** Opens the phone app [pkg] on the car, on a display the shell owns (appdisplay/). */
+    fun showAppScreen(pkg: String) {
+        val service = dev.caraalink.appdisplay.AppDisplayClient.service
+        val component = dev.caraalink.appdisplay.AppDisplayClient.launchComponent(context, pkg)
+        if (service == null || component == null || released) {
+            logger.log("app screen $pkg: not ready (service=${service != null}, component=$component)")
+            return
+        }
+        display.showApp(service) { id ->
+            if (id < 0) {
+                logger.log("app screen $pkg: no display")
+                return@showApp
+            }
+            // am takes a moment; off the main thread so the car keeps drawing meanwhile.
+            Thread {
+                val out = runCatching { service.launch(component) }.getOrElse { "launch failed: $it" }
+                logger.log("app screen $component on display $id: ${out.replace('\n', ' ')}")
+                ConnectionStateHolder.update { it.copy(appScreen = pkg) }
+                main.postDelayed({ encoder?.requestKeyFrame() }, 300)
+            }.start()
+        }
+    }
+
+    fun hideAppScreen() {
+        if (!display.showingApp) return
+        display.hideApp()
+        ConnectionStateHolder.update { it.copy(appScreen = null) }
+        main.postDelayed({ encoder?.requestKeyFrame() }, 100)
+    }
+
     fun showPhoneScreen(projection: android.media.projection.MediaProjection) {
+        display.hideApp()
+        ConnectionStateHolder.update { it.copy(appScreen = null) }
         display.showPhone(projection)
         ConnectionStateHolder.update { it.copy(phoneScreen = true, needsPhoneConsent = false) }
         encoder?.requestKeyFrame()

@@ -6,5 +6,8 @@
             android:exported="true"
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+        <activity
+            android:name="dev.caraalink.debug.AppDisplayProbeActivity"
+            android:exported="true" />
     </application>
 </manifest>

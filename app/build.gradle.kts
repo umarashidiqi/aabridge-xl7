@@ -89,6 +89,7 @@ android {
     }
 
     buildFeatures {
+        aidl = true
         buildConfig = true
         compose = true
     }
@@ -172,6 +173,9 @@ tasks.named("preBuild") { dependsOn(copyChangelog) }
 
 dependencies {
     implementation(project(":protocol"))
+    // Shell-owned virtual display for phone apps on the car screen (appdisplay/).
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.appcompat:appcompat:1.7.0")

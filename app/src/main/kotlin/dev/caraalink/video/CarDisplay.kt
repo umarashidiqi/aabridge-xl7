@@ -50,6 +50,11 @@ class CarDisplay(
     private var sink: ImageReader? = null
     @Volatile var showingPhone = false
         private set
+    /** Shell display a phone app is on, drawing into the encoder while set (appdisplay/). */
+    private var appDisplay: dev.caraalink.appdisplay.IAppDisplay? = null
+    @Volatile var showingApp = false
+        private set
+    private var appTouchDownAt = 0L
 
     private fun dpiFor(w: Int, h: Int) = (minOf(w, h) / 720f * 213).toInt().coerceIn(120, 320)
 
@@ -63,7 +68,10 @@ class CarDisplay(
             mirror.resize(w, h, dpi)
             mirror.surface = surface
         }
-        val target = if (mirror != null) newSink(w, h) else surface
+        appDisplay?.let { app ->
+            runCatching { app.setSurface(surface, w, h, dpi) }.onFailure { logger.log("app display surface: $it") }
+        }
+        val target = if (mirror != null || appDisplay != null) newSink(w, h) else surface
         val existing = carDisplay
         if (existing == null) {
             val dm = context.getSystemService(DisplayManager::class.java)
@@ -121,6 +129,47 @@ class CarDisplay(
         presentation?.window?.decorView?.invalidate()
         logger.log("phone screen off the car")
     }
+
+    /**
+     * Puts a phone app on the car on a display the shell owns, so the phone's own screen stays
+     * free. Android Auto keeps running behind it, as with [showPhone]. [onShown] gets the display
+     * id, or -1 when the shell could not make one.
+     */
+    fun showApp(service: dev.caraalink.appdisplay.IAppDisplay, onShown: (Int) -> Unit) = main.post {
+        val surface = encoderSurface
+        if (surface == null || phoneMirror != null) return@post onShown(-1)
+        if (appDisplay != null) return@post onShown(0)
+        val (w, h) = encoderSize
+        carDisplay?.surface = newSink(w, h)
+        val id = runCatching { service.create(surface, w, h, dpiFor(w, h)) }
+            .onFailure { logger.log("app display failed: $it") }.getOrDefault(-1)
+        if (id < 0) {
+            carDisplay?.surface = surface
+            sink?.close()
+            sink = null
+            return@post onShown(-1)
+        }
+        appDisplay = service
+        showingApp = true
+        logger.log("app display $id on the car at ${w}x$h")
+        onShown(id)
+    }
+
+    /** Back to Android Auto (or the status screen) after [showApp]; the app closes with its display. */
+    fun hideApp() = main.post {
+        val app = appDisplay ?: return@post
+        appDisplay = null
+        showingApp = false
+        runCatching { app.release() }
+        carDisplay?.surface = encoderSurface
+        sink?.close()
+        sink = null
+        presentation?.window?.decorView?.invalidate()
+        logger.log("app display off the car")
+    }
+
+    /** Back on the car's app, e.g. from the head unit's back key. */
+    fun appBack() = main.post { runCatching { appDisplay?.key(android.view.KeyEvent.KEYCODE_BACK) } }
 
     fun showStatus(screen: CarScreen) = main.post {
         this.screen = screen
@@ -233,6 +282,11 @@ class CarDisplay(
     fun touch(action: Int, x: Float, y: Float) = main.post {
         // The phone's own screen takes no touch from the car; the driver uses the phone.
         if (showingPhone) return@post
+        appDisplay?.let { app ->
+            if (action == MotionEvent.ACTION_DOWN) appTouchDownAt = SystemClock.uptimeMillis()
+            runCatching { app.touch(action, x, y, appTouchDownAt) }
+            return@post
+        }
         val view = presentation?.window?.decorView ?: return@post
         val now = SystemClock.uptimeMillis()
         if (action == MotionEvent.ACTION_DOWN) touchDownAt = now
@@ -247,6 +301,9 @@ class CarDisplay(
     fun redraw() = main.post { presentation?.window?.decorView?.invalidate() }
 
     fun release() = main.post {
+        runCatching { appDisplay?.release() }
+        appDisplay = null
+        showingApp = false
         phoneMirror?.release()
         phoneMirror = null
         showingPhone = false
