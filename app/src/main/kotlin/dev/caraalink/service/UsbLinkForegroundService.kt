@@ -113,12 +113,11 @@ class UsbLinkForegroundService : Service() {
             ACTION_SET_MODE -> setMode(
                 if (intent.getStringExtra(EXTRA_MODE) == "phone") AppSettings.CarMode.PHONE else AppSettings.CarMode.AA,
             )
-            ACTION_SHOW_APP -> intent.getStringExtra(EXTRA_PACKAGE)?.let { pkg ->
-                // One thing on the car at a time: the phone screen gives way to the app.
-                stopPhoneScreen("phone app on the car", askAgain = false)
-                session?.showAppScreen(pkg)
+            ACTION_SHOW_APP -> intent.getStringExtra(EXTRA_PACKAGE)?.let { showApp(it) }
+            ACTION_HIDE_APP -> {
+                appGuard.stop()
+                session?.hideAppScreen()
             }
-            ACTION_HIDE_APP -> session?.hideAppScreen()
             ACTION_STOP -> {
                 // Set first: nothing reconnects while the car shows "Disconnected" for a moment. The session
                 // reports its end (and clears `session`) before this callback, so only `stopping` is checked:
@@ -135,6 +134,7 @@ class UsbLinkForegroundService : Service() {
         cancelHotspotOff()
         tripMonitor.stop()
         stopPhoneScreen("service stopped", restoreForeground = false, askAgain = false)
+        appGuard.stop()
         cancelWaitTimeout()
         session?.stop()
         session = null
@@ -162,6 +162,39 @@ class UsbLinkForegroundService : Service() {
         }
     }
     private fun guarded() = AppSettings.limitPhoneWhileDriving(this)
+
+    // --- the driver's phone apps on the car (appdisplay/) ---
+
+    /** Closes anything but navigation once the car moves, like the phone screen's guard. */
+    private val appGuard: ParkedGuard by lazy {
+        ParkedGuard(this) { kmh ->
+            handler.post {
+                val pkg = ConnectionStateHolder.snapshot.appScreen
+                if (pkg == null) {
+                    appGuard.stop()
+                    return@post
+                }
+                if (dev.caraalink.appdisplay.AppDisplayClient.isNavigation(pkg)) return@post
+                phoneLog.log("app on the car: closed, car moving at $kmh km/h")
+                toast(R.string.car_apps_moving)
+                appGuard.stop()
+                session?.hideAppScreen()
+            }
+        }
+    }
+
+    private fun showApp(pkg: String) {
+        val nav = dev.caraalink.appdisplay.AppDisplayClient.isNavigation(pkg)
+        if (!nav && guarded() && !appGuard.mayStart()) {
+            phoneLog.log("app on the car: $pkg refused, car moving")
+            toast(R.string.car_apps_moving)
+            return
+        }
+        // One thing on the car at a time: the phone screen gives way to the app.
+        stopPhoneScreen("phone app on the car", askAgain = false)
+        session?.showAppScreen(pkg)
+        if (!nav && guarded()) appGuard.start() else appGuard.stop()
+    }
 
     /** The driver picked a mode on Home while the car is connected. */
     private fun setMode(mode: AppSettings.CarMode) {

@@ -65,6 +65,9 @@ fun CustomizeScreen(onBack: () -> Unit, onDonate: () -> Unit) {
         }
     }
     SubScreen(stringResource(R.string.look_title), onBack) {
+        Section(R.string.car_apps_title, R.string.car_apps_hint) {
+            CarAppsSettings()
+        }
         Section(R.string.look_size, R.string.look_size_hint) {
             var size by remember { mutableStateOf(AppSettings.aaUiSize(context)) }
             val sizes = AaLook.UiSize.entries

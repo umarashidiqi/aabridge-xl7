@@ -609,10 +609,24 @@
     <string name="podcast_top">Top in Indonesia</string>
     <string name="podcast_subscribe">Subscribe</string>
     <string name="podcast_unsubscribe">Unsubscribe</string>
-    <string name="apps_on_car_title">Apps on the car (trial)</string>
+    <string name="apps_on_car_title">Apps on the car</string>
     <string name="apps_on_car_back">Android Auto</string>
     <string name="apps_on_car_allow">Allow Shizuku</string>
-    <string name="apps_on_car_start">Start Shizuku first, then tap here</string>
-    <string name="apps_on_car_install">Install Shizuku first, then tap here</string>
+    <string name="apps_on_car_start">Shizuku is off. Open Shizuku to start it</string>
+    <string name="apps_on_car_install">Install Shizuku first</string>
     <string name="apps_on_car_connecting">Connecting to Shizuku…</string>
+    <string name="car_apps_back_key">Back</string>
+    <string name="car_apps_moving">The car is moving: the app was closed, except navigation. This guard can be turned off in Settings → Advanced.</string>
+    <string name="car_apps_tile">Apps</string>
+    <string name="car_apps_not_ready">Shizuku is not running. Open Shizuku on the phone to start it.</string>
+    <string name="car_apps_none">No apps yet. Pick them on the phone: Settings → Android Auto display → Phone apps on the car.</string>
+    <string name="car_apps_title">Phone apps on the car</string>
+    <string name="car_apps_hint">Opens Google Maps, YouTube, Chrome or any other app on the car screen without screen sharing, and the phone stays free to use. Needs Shizuku. While the car moves, only navigation apps stay open.</string>
+    <string name="car_apps_status_ready">Shizuku is ready.</string>
+    <string name="car_apps_status_permission">Shizuku is running, but AA Bridge is not allowed yet.</string>
+    <string name="car_apps_status_stopped">Shizuku is off. After a phone restart, start it again in the Shizuku app with Wireless debugging.</string>
+    <string name="car_apps_status_missing">Shizuku is not installed.</string>
+    <string name="car_apps_open_shizuku">Open Shizuku</string>
+    <string name="car_apps_get_shizuku">Get Shizuku</string>
+    <string name="car_apps_pick">Apps offered on the car</string>
 </resources>

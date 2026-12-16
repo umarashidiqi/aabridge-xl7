@@ -46,6 +46,11 @@
         <package android:name="com.android.chrome" />
         <package android:name="com.google.android.youtube" />
         <package android:name="moe.shizuku.privileged.api" />
+        <!-- The car-apps picker lists every app with a launcher icon. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <!-- Home opens MIUI's Autostart page on Xiaomi phones (service/BackgroundGuard.kt). -->
         <package android:name="com.miui.securitycenter" />
         <!-- Trip reminders speak through the car (car/CarVoice.kt); API 30+ only finds a TTS engine declared here. -->

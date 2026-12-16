@@ -259,6 +259,17 @@ object AppSettings {
     fun setCarMode(context: Context, mode: CarMode) =
         prefs(context).edit().putString("car_mode", if (mode == CarMode.PHONE) "phone" else "aa").apply()
 
+    /** Phone apps on the car through Shizuku (appdisplay/). Off until the driver turns it on. */
+    fun carAppsOn(context: Context): Boolean = prefs(context).getBoolean("car_apps_on", false)
+    fun setCarAppsOn(context: Context, on: Boolean) = prefs(context).edit().putBoolean("car_apps_on", on).apply()
+
+    /** The apps offered on the car, in the driver's order; Maps, Chrome and YouTube until they pick. */
+    fun carApps(context: Context): List<String> =
+        prefs(context).getString("car_apps", null)?.split(',')?.filter { it.isNotBlank() }
+            ?: dev.caraalink.appdisplay.AppDisplayClient.DEFAULT_APPS
+    fun setCarApps(context: Context, packages: List<String>) =
+        prefs(context).edit().putString("car_apps", packages.joinToString(",")).apply()
+
     /** On: the phone screen gives way to Android Auto once the car drives off. */
     fun limitPhoneWhileDriving(context: Context): Boolean =
         prefs(context).getBoolean("phone_limit_driving", true)

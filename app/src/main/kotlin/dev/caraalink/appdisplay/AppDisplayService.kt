@@ -28,7 +28,7 @@ class AppDisplayService : IAppDisplay.Stub() {
     private var display: VirtualDisplay? = null
 
     @Synchronized
-    override fun create(surface: Surface, width: Int, height: Int, dpi: Int): Int {
+    override fun create(surface: Surface?, width: Int, height: Int, dpi: Int): Int {
         releaseDisplay()
         val dm = displayManager()
         val vd = dm.createVirtualDisplay("CarAALink-apps", width, height, dpi, surface, FLAGS)
@@ -42,9 +42,9 @@ class AppDisplayService : IAppDisplay.Stub() {
     }
 
     @Synchronized
-    override fun setSurface(surface: Surface, width: Int, height: Int, dpi: Int) {
+    override fun setSurface(surface: Surface?, width: Int, height: Int, dpi: Int) {
         val vd = display ?: return
-        vd.resize(width, height, dpi)
+        if (surface != null) vd.resize(width, height, dpi)
         vd.surface = surface
     }
 
@@ -80,12 +80,10 @@ class AppDisplayService : IAppDisplay.Stub() {
         return out
     }
 
-    override fun touch(action: Int, x: Float, y: Float, downTime: Long) {
+    override fun motion(event: MotionEvent) {
         val id = synchronized(this) { display?.display?.displayId } ?: return
-        val ev = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
-        ev.source = InputDevice.SOURCE_TOUCHSCREEN
-        inject(ev, id)
-        ev.recycle()
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        inject(event, id)
     }
 
     override fun key(keyCode: Int) {

@@ -34,6 +34,7 @@ class AppDisplayProbeActivity : Activity() {
         }
         val pkg = intent.getStringExtra("package") ?: "com.google.android.apps.maps"
         val component = AppDisplayClient.launchComponent(this, pkg) ?: run { Log.i(TAG, "$pkg not installed"); return }
+        if (intent.getBooleanExtra("window", false)) return carWindow(service, pkg, component)
         val reader = ImageReader.newInstance(1280, 720, PixelFormat.RGBA_8888, 2)
         var last: android.media.Image? = null
         reader.setOnImageAvailableListener({ r ->
@@ -58,8 +59,14 @@ class AppDisplayProbeActivity : Activity() {
             Log.i(TAG, "launch: ${runCatching { service.launch(component) }.getOrElse { it.toString() }}")
             Thread.sleep(4000)
             if (intent.getBooleanExtra("hold", false)) Thread.sleep(8000)
-            service.touch(0, intent.getFloatExtra("x", 640f), intent.getFloatExtra("y", 360f), android.os.SystemClock.uptimeMillis())
-            service.touch(1, intent.getFloatExtra("x", 640f), intent.getFloatExtra("y", 360f), android.os.SystemClock.uptimeMillis())
+            val x = intent.getFloatExtra("x", 640f)
+            val y = intent.getFloatExtra("y", 360f)
+            val down = android.os.SystemClock.uptimeMillis()
+            for (action in intArrayOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+                val ev = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, x, y, 0)
+                service.motion(ev)
+                ev.recycle()
+            }
             Thread.sleep(2000)
             main.post { snapshot() }
             Thread.sleep(1500)
@@ -68,6 +75,52 @@ class AppDisplayProbeActivity : Activity() {
             reader.close()
             Log.i(TAG, "released")
         }.start()
+    }
+
+    /**
+     * The whole car path: a [dev.caraalink.video.CarDisplay] drawing into an ImageReader at the car's
+     * 1024x592, the app in its window with the rail, and a tap through CarDisplay.touch as the car sends it.
+     */
+    private fun carWindow(service: dev.caraalink.appdisplay.IAppDisplay, pkg: String, component: String) {
+        val w = 1024
+        val h = 592
+        val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
+        var last: android.media.Image? = null
+        reader.setOnImageAvailableListener({ r ->
+            val image = r.acquireLatestImage() ?: return@setOnImageAvailableListener
+            last?.close()
+            last = image
+        }, main)
+        val display = dev.caraalink.video.CarDisplay(this) {}
+        display.attach(reader.surface, w, h)
+        display.showStatus(dev.caraalink.video.CarScreen.STARTING)
+        display.showApp(service, pkg, AppDisplayClient.carApps(this), onClose = { Log.i(TAG, "rail: close") }, onSwitch = { Log.i(TAG, "rail: switch $it") }) { id ->
+            Log.i(TAG, "window display $id")
+            if (id < 0) return@showApp
+            Thread {
+                Log.i(TAG, "launch: ${runCatching { service.launch(component) }.getOrElse { it.toString() }}")
+                Thread.sleep(5000)
+                val x = intent.getFloatExtra("x", -1f)
+                if (x >= 0) {
+                    val y = intent.getFloatExtra("y", 0f)
+                    display.touch(android.view.MotionEvent.ACTION_DOWN, x, y)
+                    display.touch(android.view.MotionEvent.ACTION_UP, x, y)
+                    Thread.sleep(2500)
+                }
+                main.post {
+                    last?.let { image ->
+                        val plane = image.planes[0]
+                        val bmp = android.graphics.Bitmap.createBitmap(plane.rowStride / plane.pixelStride, h, android.graphics.Bitmap.Config.ARGB_8888)
+                        bmp.copyPixelsFromBuffer(plane.buffer)
+                        java.io.File(getExternalFilesDir(null), "probe.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) }
+                        Log.i(TAG, "snapshot saved")
+                    }
+                    display.hideApp()
+                    display.release()
+                    main.postDelayed({ reader.close(); Log.i(TAG, "released") }, 500)
+                }
+            }.start()
+        }
     }
 
     companion object { private const val TAG = "AppDisplayProbe" }

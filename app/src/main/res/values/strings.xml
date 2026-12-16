@@ -604,10 +604,24 @@
     <string name="podcast_top">Populer di Indonesia</string>
     <string name="podcast_subscribe">Langganan</string>
     <string name="podcast_unsubscribe">Berhenti langganan</string>
-    <string name="apps_on_car_title">Aplikasi di mobil (uji coba)</string>
+    <string name="apps_on_car_title">Aplikasi di mobil</string>
     <string name="apps_on_car_back">Android Auto</string>
     <string name="apps_on_car_allow">Izinkan Shizuku</string>
-    <string name="apps_on_car_start">Jalankan Shizuku dulu, lalu ketuk di sini</string>
-    <string name="apps_on_car_install">Pasang Shizuku dulu, lalu ketuk di sini</string>
+    <string name="apps_on_car_start">Shizuku mati. Buka Shizuku untuk menyalakannya</string>
+    <string name="apps_on_car_install">Pasang Shizuku dulu</string>
     <string name="apps_on_car_connecting">Menyambung ke Shizuku…</string>
+    <string name="car_apps_back_key">Kembali</string>
+    <string name="car_apps_moving">Mobil berjalan: aplikasi ditutup, kecuali navigasi. Pengaman ini bisa dimatikan di Pengaturan → Lanjutan.</string>
+    <string name="car_apps_tile">Aplikasi</string>
+    <string name="car_apps_not_ready">Shizuku belum jalan. Buka Shizuku di HP untuk menyalakannya.</string>
+    <string name="car_apps_none">Belum ada aplikasi. Pilih di HP: Pengaturan → Tampilan Android Auto → Aplikasi HP di mobil.</string>
+    <string name="car_apps_title">Aplikasi HP di mobil</string>
+    <string name="car_apps_hint">Buka Google Maps, YouTube, Chrome, atau aplikasi lain di layar mobil tanpa berbagi layar, dan layar HP tetap bisa dipakai. Butuh Shizuku. Saat mobil berjalan, hanya aplikasi navigasi yang tetap terbuka.</string>
+    <string name="car_apps_status_ready">Shizuku siap.</string>
+    <string name="car_apps_status_permission">Shizuku jalan, tapi AA Bridge belum diizinkan.</string>
+    <string name="car_apps_status_stopped">Shizuku mati. Setelah HP restart, nyalakan lagi di aplikasi Shizuku lewat Wireless debugging.</string>
+    <string name="car_apps_status_missing">Shizuku belum terpasang.</string>
+    <string name="car_apps_open_shizuku">Buka Shizuku</string>
+    <string name="car_apps_get_shizuku">Unduh Shizuku</string>
+    <string name="car_apps_pick">Aplikasi yang ditawarkan di mobil</string>
 </resources>

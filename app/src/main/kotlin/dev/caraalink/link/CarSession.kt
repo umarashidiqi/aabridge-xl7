@@ -643,13 +643,19 @@ class CarSession(
 
     /** Opens the phone app [pkg] on the car, on a display the shell owns (appdisplay/). */
     fun showAppScreen(pkg: String) {
-        val service = dev.caraalink.appdisplay.AppDisplayClient.service
-        val component = dev.caraalink.appdisplay.AppDisplayClient.launchComponent(context, pkg)
+        val client = dev.caraalink.appdisplay.AppDisplayClient
+        val service = client.service
+        val component = client.launchComponent(context, pkg)
         if (service == null || component == null || released) {
             logger.log("app screen $pkg: not ready (service=${service != null}, component=$component)")
             return
         }
-        display.showApp(service) { id ->
+        display.showApp(
+            service, pkg, client.carApps(context),
+            // Through the service, like the phone's buttons, so the driving guard sees every switch.
+            onClose = { sendToService(dev.caraalink.service.UsbLinkForegroundService.ACTION_HIDE_APP, null) },
+            onSwitch = { sendToService(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP, it) },
+        ) { id ->
             if (id < 0) {
                 logger.log("app screen $pkg: no display")
                 return@showApp
@@ -659,9 +665,15 @@ class CarSession(
                 val out = runCatching { service.launch(component) }.getOrElse { "launch failed: $it" }
                 logger.log("app screen $component on display $id: ${out.replace('\n', ' ')}")
                 ConnectionStateHolder.update { it.copy(appScreen = pkg) }
-                main.postDelayed({ encoder?.requestKeyFrame() }, 300)
             }.start()
         }
+    }
+
+    private fun sendToService(action: String, pkg: String?) {
+        context.startService(
+            android.content.Intent(context, dev.caraalink.service.UsbLinkForegroundService::class.java).setAction(action)
+                .apply { pkg?.let { putExtra(dev.caraalink.service.UsbLinkForegroundService.EXTRA_PACKAGE, it) } },
+        )
     }
 
     fun hideAppScreen() {

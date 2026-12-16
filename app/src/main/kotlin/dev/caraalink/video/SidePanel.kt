@@ -400,6 +400,9 @@ class SidePanel(
         }
         // Nearby is AA Bridge's own, so it wears our pin and name, not Google Maps'.
         dock.addView(dockTile(null, R.drawable.ic_place, context.getString(R.string.nearby_tile)) { openNearby() }, dockParams())
+        if (dev.caraalink.settings.AppSettings.carAppsOn(context)) {
+            dock.addView(dockTile(null, R.drawable.ic_apps, context.getString(R.string.car_apps_tile)) { openApps() }, dockParams())
+        }
     }
 
     private fun appIcon(pkg: String) = runCatching { context.packageManager.getApplicationIcon(pkg) }.getOrNull()
@@ -816,6 +819,12 @@ class SidePanel(
      * in place of the panel, like a site, with a way back.
      */
     private fun openNearby() {
+        val (body, title, back) = openCard()
+        showCategories(body, title, back)
+    }
+
+    /** A card in place of the panel with a title, a Back button and a body; the Nearby and Apps pages. */
+    private fun openCard(): Triple<FrameLayout, TextView, TextView> {
         closeWeb()
         val body = FrameLayout(context)
         val title = plainLabel(20f, TEXT, W700).apply { gravity = Gravity.START }
@@ -839,7 +848,64 @@ class SidePanel(
         nearby = card
         home.visibility = View.GONE
         addView(card, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        showCategories(body, title, back)
+        return Triple(body, title, back)
+    }
+
+    /**
+     * The driver's phone apps (Settings), two to a row; one tap opens the app over the whole car
+     * screen through Shizuku (appdisplay/), with a rail back to Android Auto.
+     */
+    private fun openApps() {
+        val (body, title, back) = openCard()
+        title.setText(R.string.car_apps_tile)
+        back.setOnClickListener { closeWeb() }
+        val client = dev.caraalink.appdisplay.AppDisplayClient
+        client.refresh(context)
+        if (client.status.value != dev.caraalink.appdisplay.AppDisplayClient.Status.READY) {
+            nearbyMessage(body, R.string.car_apps_not_ready)
+            return
+        }
+        val apps = client.carApps(context)
+        if (apps.isEmpty()) {
+            nearbyMessage(body, R.string.car_apps_none)
+            return
+        }
+        body.addView(ScrollView(context).apply {
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                apps.chunked(2).forEachIndexed { row, pair ->
+                    addView(LinearLayout(context).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        pair.forEachIndexed { i, pkg ->
+                            addView(LinearLayout(context).apply {
+                                orientation = LinearLayout.VERTICAL
+                                gravity = Gravity.CENTER
+                                background = CardDrawable(dp(16).toFloat(), dp(1).toFloat())
+                                isClickable = true
+                                val name = client.label(context, pkg)
+                                contentDescription = name
+                                setPadding(dp(8), dp(14), dp(8), dp(14))
+                                setOnClickListener {
+                                    context.startService(
+                                        android.content.Intent(context, dev.caraalink.service.UsbLinkForegroundService::class.java)
+                                            .setAction(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP)
+                                            .putExtra(dev.caraalink.service.UsbLinkForegroundService.EXTRA_PACKAGE, pkg),
+                                    )
+                                }
+                                addView(ImageView(context).apply { appIcon(pkg)?.let(::setImageDrawable) }, LinearLayout.LayoutParams(dp(44), dp(44)))
+                                addView(plainLabel(15f, TEXT, W600).apply {
+                                    text = name
+                                    maxLines = 1
+                                    ellipsize = TextUtils.TruncateAt.END
+                                }, spaced(dp(8)).apply { width = LayoutParams.WRAP_CONTENT })
+                            }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = dp(10) })
+                        }
+                        // An odd last app keeps its half width.
+                        if (pair.size == 1) addView(View(context), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = dp(10) })
+                    }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { if (row > 0) topMargin = dp(10) })
+                }
+            })
+        }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
     /** The six categories, a big emoji over each name. */

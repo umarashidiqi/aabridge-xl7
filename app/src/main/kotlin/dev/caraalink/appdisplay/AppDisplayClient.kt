@@ -20,14 +20,28 @@ object AppDisplayClient {
 
     enum class Status { NOT_INSTALLED, NOT_RUNNING, NEEDS_PERMISSION, CONNECTING, READY }
 
-    /** Phone apps offered on the car screen, by package. */
-    val APPS = listOf(
+    /** Offered on the car until the driver picks their own (Settings). */
+    val DEFAULT_APPS = listOf(
         "com.google.android.apps.maps",
         "com.android.chrome",
         "com.google.android.youtube",
     )
 
+    /** Navigation stays on the car while driving; anything else closes when the car moves. */
+    private val NAVIGATION = setOf(
+        "com.google.android.apps.maps",
+        "com.waze",
+        "app.organicmaps",
+        "net.osmand",
+        "net.osmand.plus",
+        "com.here.app.maps",
+        "com.sygic.aura",
+    )
+
+    fun isNavigation(pkg: String) = pkg in NAVIGATION
+
     private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+    private const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
     private const val PERMISSION_REQUEST = 4207
 
     private val _status = MutableStateFlow(Status.NOT_RUNNING)
@@ -97,7 +111,35 @@ object AppDisplayClient {
     fun launchComponent(context: Context, pkg: String): String? =
         context.packageManager.getLaunchIntentForPackage(pkg)?.component?.flattenToString()
 
-    fun installedApps(context: Context): List<String> = APPS.filter { launchComponent(context, it) != null }
+    /** The driver's chosen apps that are still on the phone. */
+    fun carApps(context: Context): List<String> =
+        dev.caraalink.settings.AppSettings.carApps(context).filter { launchComponent(context, it) != null }
+
+    /** Every app with a launcher icon, for the picker, by name. */
+    fun launchableApps(context: Context): List<Pair<String, String>> {
+        val pm = context.packageManager
+        val intent = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+        return pm.queryIntentActivities(intent, 0)
+            .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
+            .filter { it.first != context.packageName }
+            .distinctBy { it.first }
+            .sortedBy { it.second.lowercase() }
+    }
+
+    fun label(context: Context, pkg: String): String = runCatching {
+        context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString()
+    }.getOrDefault(pkg)
+
+    /** Opens Shizuku, where the driver starts it after a restart. */
+    fun openShizuku(context: Context) {
+        context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
+            ?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            ?.let { context.startActivity(it) }
+            ?: context.startActivity(
+                android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SHIZUKU_DOWNLOAD))
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+    }
 
     private fun bind() {
         runCatching { Shizuku.bindUserService(args, connection) }
