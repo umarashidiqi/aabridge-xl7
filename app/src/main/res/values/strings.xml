@@ -242,7 +242,9 @@
     <string name="settings_share_hint">Kirim link ke sesama pemilik mobil dengan head unit CarbitLink</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto dan YouTube di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya). Unduh: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">Yang baru di versi ini</string>
-    <string name="whats_new">• Tab Status: servis, ganti oli, ban, aki, pajak STNK, asuransi dan SIM, dengan pengingat di HP dan di mobil\n• Bar bawah Beranda, Status, Pengaturan, dan Beranda lebih ringkas\n• Panel samping baru, Terdekat dan Podcast di Android Auto\n• Lupa tulis kode saat donasi? Sekarang bisa klaim dengan email\n• Selengkapnya di Pengaturan › Riwayat perubahan</string>
+    <string name="whats_new">• Tidak ada lagi layar hijau di Android Auto setelah koneksi ke mobil tersambung ulang: gambar terakhir tetap tampil sampai video kembali normal
+• Tab Status, bar bawah, panel samping baru, Terdekat dan Podcast dari 1.20.0
+• Selengkapnya di Pengaturan › Riwayat perubahan</string>
     <string name="settings_donate_again">Donasi lagi</string>
     <string name="whats_new_support_again">Dukung lagi ♥</string>
     <string name="donate_again_thanks">Terima kasih sudah mendukung lagi!</string>
