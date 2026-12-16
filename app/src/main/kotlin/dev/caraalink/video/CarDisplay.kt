@@ -52,6 +52,7 @@ class CarDisplay(
         private set
     /** Shell display a phone app is on, drawing into the encoder while set (appdisplay/). */
     private var appDisplay: dev.caraalink.appdisplay.IAppDisplay? = null
+    private var appDisplayId = -1
     @Volatile var showingApp = false
         private set
     private var appTouchDownAt = 0L
@@ -138,7 +139,8 @@ class CarDisplay(
     fun showApp(service: dev.caraalink.appdisplay.IAppDisplay, onShown: (Int) -> Unit) = main.post {
         val surface = encoderSurface
         if (surface == null || phoneMirror != null) return@post onShown(-1)
-        if (appDisplay != null) return@post onShown(0)
+        // Already on the car: the next app opens on the same display.
+        if (appDisplay != null) return@post onShown(appDisplayId)
         val (w, h) = encoderSize
         carDisplay?.surface = newSink(w, h)
         val id = runCatching { service.create(surface, w, h, dpiFor(w, h)) }
@@ -150,6 +152,7 @@ class CarDisplay(
             return@post onShown(-1)
         }
         appDisplay = service
+        appDisplayId = id
         showingApp = true
         logger.log("app display $id on the car at ${w}x$h")
         onShown(id)
