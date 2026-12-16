@@ -63,7 +63,8 @@ class AaVideoDecoder(private val width: Int, private val height: Int) {
         codec = c
         thread = t
         freeInputs = inputs
-        waitingForKeyframe = false
+        // A new decoder has no reference frames: live P-frames fed into it decode as green blocks.
+        waitingForKeyframe = true
     }
 
     @Synchronized
@@ -91,10 +92,23 @@ class AaVideoDecoder(private val width: Int, private val height: Int) {
             buffer.clear()
             buffer.put(nal)
             c.queueInputBuffer(index, 0, nal.size, timestampUs, 0)
-            waitingForKeyframe = false
+            if (containsIdr(nal)) waitingForKeyframe = false
         } catch (e: Exception) {
             Log.w(TAG, "feed failed", e)
+            waitingForKeyframe = true
         }
+    }
+
+    /**
+     * Shows the session's last keyframe as a still on a fresh decoder. That keyframe can be minutes
+     * old, so the live P-frames after it reference pictures this decoder never had: hold them back
+     * until the phone sends a fresh IDR, freezing on the still instead of painting green blocks.
+     */
+    @Synchronized
+    fun feedStill(config: ByteArray?, keyframe: ByteArray?) {
+        config?.let { feed(0L, it) }
+        keyframe?.let { feed(0L, it) }
+        waitingForKeyframe = true
     }
 
     @Synchronized
@@ -117,17 +131,22 @@ class AaVideoDecoder(private val width: Int, private val height: Int) {
          * gets through, so a broken reference chain is never fed back in.
          */
         internal fun shouldFeed(waitingForKeyframe: Boolean, nal: ByteArray): Boolean =
-            !waitingForKeyframe || containsIdr(nal)
+            !waitingForKeyframe || containsIdr(nal) || containsConfig(nal)
 
         /** True if [nal] (one or more Annex-B NAL units) contains an IDR slice (type 5). */
-        internal fun containsIdr(nal: ByteArray): Boolean {
+        internal fun containsIdr(nal: ByteArray): Boolean = containsNalType(nal) { it == 5 }
+
+        /** True if [nal] carries SPS or PPS (types 7, 8): the codec config a fresh decoder needs before its IDR. */
+        internal fun containsConfig(nal: ByteArray): Boolean = containsNalType(nal) { it == 7 || it == 8 }
+
+        private inline fun containsNalType(nal: ByteArray, match: (Int) -> Boolean): Boolean {
             var i = 0
             while (i < nal.size - 4) {
                 if (nal[i] == 0.toByte() && nal[i + 1] == 0.toByte() &&
                     (nal[i + 2] == 1.toByte() || (nal[i + 2] == 0.toByte() && i + 3 < nal.size && nal[i + 3] == 1.toByte()))
                 ) {
                     val headerAt = if (nal[i + 2] == 1.toByte()) i + 3 else i + 4
-                    if (headerAt < nal.size && (nal[headerAt].toInt() and 0x1F) == 5) return true
+                    if (headerAt < nal.size && match(nal[headerAt].toInt() and 0x1F)) return true
                     i = headerAt
                 } else {
                     i++

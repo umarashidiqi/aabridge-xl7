@@ -28,6 +28,15 @@ class AaVideoDecoderTest {
     }
 
     @Test
+    fun aDecoderWaitingForItsKeyframeStillTakesTheCodecConfig() {
+        // A fresh decoder starts waiting; SPS/PPS must reach it ahead of the IDR.
+        assertTrue(AaVideoDecoder.shouldFeed(waitingForKeyframe = true, nal(type = 7)))
+        assertTrue(AaVideoDecoder.shouldFeed(waitingForKeyframe = true, nal(type = 8)))
+        assertFalse(AaVideoDecoder.containsConfig(nal(type = 1)))
+        assertFalse(AaVideoDecoder.containsConfig(nal(type = 5)))
+    }
+
+    @Test
     fun idrIsRecognisedWithBothStartCodeForms() {
         assertTrue(AaVideoDecoder.containsIdr(byteArrayOf(0, 0, 1, 0x65, 0x00)))
         assertTrue(AaVideoDecoder.containsIdr(byteArrayOf(0, 0, 0, 1, 0x65, 0x00)))

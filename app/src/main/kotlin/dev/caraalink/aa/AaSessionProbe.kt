@@ -175,11 +175,46 @@ class AaSessionProbe(
     /** Like [hasReceivedVideo] but for the current connection only; the watchdog keeps using the session-wide flag. */
     @Volatile private var videoThisConnection = false
 
-    /** Like setting [videoSink] directly, but also replays cached SPS/PPS + last keyframe if we have them. */
-    fun attachVideoSink(sink: (timestampUs: Long, nal: ByteArray) -> Unit) {
-        videoSink = sink
-        cachedCodecConfig?.let { sink(0L, it) }
-        cachedKeyframe?.let { sink(0L, it) }
+    /**
+     * Like setting [videoSink] directly, but hands [replay] the cached SPS/PPS + last keyframe as a
+     * still and asks the phone for a fresh keyframe. Runs on the media thread, so the replay always
+     * lands ahead of the live frames that follow it.
+     */
+    fun attachVideoSink(
+        sink: (timestampUs: Long, nal: ByteArray) -> Unit,
+        replay: (config: ByteArray?, keyframe: ByteArray?) -> Unit,
+    ) {
+        runCatching {
+            mediaExecutor.execute {
+                videoSink = sink
+                replay(cachedCodecConfig, cachedKeyframe)
+                idrAskedAt = System.currentTimeMillis()
+                logger.log("video sink attached (still=${cachedKeyframe != null}, video live=$videoThisConnection) -- asking the phone for a keyframe")
+                requestKeyframe()
+            }
+        } // Rejected once stop() ran.
+    }
+
+    /** When [attachVideoSink] asked for a keyframe; 0 once the next one arrived. */
+    @Volatile private var idrAskedAt = 0L
+
+    /**
+     * Asks the phone for a fresh IDR by granting video focus again, as head units do after their
+     * decoder restarts. Not confirmed in a car: if the phone ignores it, the still stays up until
+     * AA's own next keyframe.
+     */
+    fun requestKeyframe() {
+        // Before the video channel is set up the phone sends its first keyframe on its own.
+        if (!videoThisConnection) return
+        val channel = activeChannel ?: return
+        val focus = AaProtobuf.Writer().int(1, 1).bool(2, true).build() // PROJECTED, unsolicited
+        runCatching {
+            touchExecutor.execute {
+                runCatching {
+                    channel.sendChannelSpecific(AaServiceDiscovery.CHANNEL_MEDIA_SINK_VIDEO, AaFraming.MSG_MEDIA_VIDEO_FOCUS_NOTIFICATION, focus)
+                }.onFailure { logger.log("keyframe request send failed: $it") }
+            }
+        }
     }
 
     /** True if [nal] (one or more Annex-B NAL units) contains an IDR slice (type 5). */
@@ -659,7 +694,14 @@ class AaSessionProbe(
                             var ts = 0L
                             for (i in 0 until 8) ts = (ts shl 8) or (chBody[i].toLong() and 0xFF)
                             val frame = chBody.copyOfRange(8, chBody.size)
-                            if (containsIdr(frame)) cachedKeyframe = frame
+                            if (containsIdr(frame)) {
+                                cachedKeyframe = frame
+                                val asked = idrAskedAt
+                                if (asked != 0L) {
+                                    idrAskedAt = 0L
+                                    logger.log("first keyframe after attach: ${System.currentTimeMillis() - asked} ms")
+                                }
+                            }
                             lastVideoFrameAt = System.currentTimeMillis()
                             hasReceivedVideo = true
                             videoThisConnection = true

@@ -506,7 +506,10 @@ class CarSession(
                     val dec = dev.caraalink.aa.AaVideoDecoder(config.resolution.width, config.resolution.height)
                     dec.start(surface)
                     aaDecoder = dec
-                    myProbe?.attachVideoSink { ts, nal -> aaDecoder?.feed(ts, nal) }
+                    myProbe?.attachVideoSink(
+                        sink = { ts, nal -> aaDecoder?.feed(ts, nal) },
+                        replay = { config, keyframe -> aaDecoder?.feedStill(config, keyframe) },
+                    )
                 } else {
                     // End the session for real when leaving AA, not on a restart's teardown.
                     if (display.mode != dev.caraalink.video.CarDisplay.Mode.AA &&
