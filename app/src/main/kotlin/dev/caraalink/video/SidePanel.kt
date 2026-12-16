@@ -33,7 +33,8 @@ import kotlin.math.roundToInt
  * The panel beside Android Auto in split mode, laid out by panel-v2-spec.md: the clock with the weather
  * and the next prayer, a band for a BMKG warning, odd-even or upkeep due, one card with speed, this
  * drive's time and distance, the next turn with the time of arrival, what is playing, and a dock of
- * sites that open in a [WebPanel] in its place, with Nearby last. Every size has a base at a 330 dp wide
+ * sites that open in a [WebPanel] in its place (or the driver's phone apps, with Apps on the car on),
+ * with Nearby last. Every size has a base at a 330 dp wide
  * panel and follows [PanelScale] as the divider moves; at 600 dp and wider it splits into two columns.
  * Plain views refreshed once a second from [DriveStats], [PanelMedia], [PanelNav] and
  * [ConnectionStateHolder]; the look lives in [Glass]. The last open site comes back when the panel is
@@ -394,15 +395,37 @@ class SidePanel(
      */
     private fun buildDock() {
         dock.orientation = LinearLayout.HORIZONTAL
-        WebPanel.SITES.forEach { site ->
-            val label = appLabel(site.iconPackage) ?: context.getString(site.label)
-            dock.addView(dockTile(appIcon(site.iconPackage), site.glyph, label) { openWeb(site.url) }.also { siteTiles += it }, dockParams())
+        if (dev.caraalink.settings.AppSettings.carAppsOn(context)) {
+            // The driver's own apps take the sites' place: the real app beats its web page.
+            val apps = dev.caraalink.appdisplay.AppDisplayClient.carApps(context)
+            val shown = if (apps.size > DOCK_APPS) apps.take(DOCK_APPS - 1) else apps
+            shown.forEach { pkg ->
+                val label = appLabel(pkg) ?: pkg
+                dock.addView(dockTile(appIcon(pkg), R.drawable.ic_apps, label) { openApp(pkg) }, dockParams())
+            }
+            if (shown.size < apps.size) {
+                dock.addView(dockTile(null, R.drawable.ic_apps, context.getString(R.string.car_apps_tile)) { openApps() }, dockParams())
+            }
+        } else {
+            WebPanel.SITES.forEach { site ->
+                val label = appLabel(site.iconPackage) ?: context.getString(site.label)
+                dock.addView(dockTile(appIcon(site.iconPackage), site.glyph, label) { openWeb(site.url) }.also { siteTiles += it }, dockParams())
+            }
         }
         // Nearby is AA Bridge's own, so it wears our pin and name, not Google Maps'.
         dock.addView(dockTile(null, R.drawable.ic_place, context.getString(R.string.nearby_tile)) { openNearby() }, dockParams())
-        if (dev.caraalink.settings.AppSettings.carAppsOn(context)) {
-            dock.addView(dockTile(null, R.drawable.ic_apps, context.getString(R.string.car_apps_tile)) { openApps() }, dockParams())
-        }
+    }
+
+    /** Opens [pkg] over the car screen; while Shizuku is not ready, the Apps page says what to do. */
+    private fun openApp(pkg: String) {
+        val client = dev.caraalink.appdisplay.AppDisplayClient
+        client.refresh(context)
+        if (client.status.value != dev.caraalink.appdisplay.AppDisplayClient.Status.READY) return openApps()
+        context.startService(
+            android.content.Intent(context, dev.caraalink.service.UsbLinkForegroundService::class.java)
+                .setAction(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP)
+                .putExtra(dev.caraalink.service.UsbLinkForegroundService.EXTRA_PACKAGE, pkg),
+        )
     }
 
     private fun appIcon(pkg: String) = runCatching { context.packageManager.getApplicationIcon(pkg) }.getOrNull()
@@ -885,13 +908,7 @@ class SidePanel(
                                 val name = client.label(context, pkg)
                                 contentDescription = name
                                 setPadding(dp(8), dp(14), dp(8), dp(14))
-                                setOnClickListener {
-                                    context.startService(
-                                        android.content.Intent(context, dev.caraalink.service.UsbLinkForegroundService::class.java)
-                                            .setAction(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP)
-                                            .putExtra(dev.caraalink.service.UsbLinkForegroundService.EXTRA_PACKAGE, pkg),
-                                    )
-                                }
+                                setOnClickListener { openApp(pkg) }
                                 addView(ImageView(context).apply { appIcon(pkg)?.let(::setImageDrawable) }, LinearLayout.LayoutParams(dp(44), dp(44)))
                                 addView(plainLabel(15f, TEXT, W600).apply {
                                     text = name
@@ -1101,6 +1118,8 @@ class SidePanel(
 
     private companion object {
         const val MAX_SQUEEZE = 4
+        /** Phone apps on the dock beside Nearby; more than this and the last place opens the full list. */
+        const val DOCK_APPS = 4
         /** Text weights, as Plus Jakarta Sans' variable axis takes them. */
         const val W400 = 400
         const val W600 = 600
