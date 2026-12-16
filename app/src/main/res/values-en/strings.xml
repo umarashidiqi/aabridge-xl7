@@ -609,11 +609,8 @@
     <string name="podcast_top">Top in Indonesia</string>
     <string name="podcast_subscribe">Subscribe</string>
     <string name="podcast_unsubscribe">Unsubscribe</string>
-    <string name="apps_on_car_title">Apps on the car</string>
     <string name="apps_on_car_back">Android Auto</string>
     <string name="apps_on_car_allow">Allow Shizuku</string>
-    <string name="apps_on_car_start">Shizuku is off. Open Shizuku to start it</string>
-    <string name="apps_on_car_install">Install Shizuku first</string>
     <string name="apps_on_car_connecting">Connecting to Shizuku…</string>
     <string name="car_apps_back_key">Back</string>
     <string name="car_apps_moving">The car is moving: the app was closed, except navigation. This guard can be turned off in Settings → Advanced.</string>

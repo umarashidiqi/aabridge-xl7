@@ -604,11 +604,8 @@
     <string name="podcast_top">Populer di Indonesia</string>
     <string name="podcast_subscribe">Langganan</string>
     <string name="podcast_unsubscribe">Berhenti langganan</string>
-    <string name="apps_on_car_title">Aplikasi di mobil</string>
     <string name="apps_on_car_back">Android Auto</string>
     <string name="apps_on_car_allow">Izinkan Shizuku</string>
-    <string name="apps_on_car_start">Shizuku mati. Buka Shizuku untuk menyalakannya</string>
-    <string name="apps_on_car_install">Pasang Shizuku dulu</string>
     <string name="apps_on_car_connecting">Menyambung ke Shizuku…</string>
     <string name="car_apps_back_key">Kembali</string>
     <string name="car_apps_moving">Mobil berjalan: aplikasi ditutup, kecuali navigasi. Pengaman ini bisa dimatikan di Pengaturan → Lanjutan.</string>

@@ -240,7 +240,6 @@ fun HomeScreen(
                     setCarMode(context, mode)
                 },
                 onNeedDonation = onNeedDonation,
-                appScreen = connection.appScreen,
             )
         }
         if (landscape) {
@@ -510,7 +509,6 @@ private fun HomeControls(
     onAskPhone: () -> Unit,
     onMode: (Int) -> Unit,
     onNeedDonation: () -> Unit,
-    appScreen: String? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -553,7 +551,6 @@ private fun HomeControls(
         GradientButton(stringResource(R.string.phone_screen_ask), Tone.Live, Dash.OnAccent, onClick = onAskPhone)
         Spacer(Modifier.height(Dash.Space.sm))
     }
-    if (state == HomeState.CONNECTED) AppsOnCar(appScreen)
     // The main action, with Hotspot settings and Send log as icon buttons on either side.
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dash.Space.sm), verticalAlignment = Alignment.CenterVertically) {
         if (idle || state == HomeState.WAITING_HOTSPOT) {

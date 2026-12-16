@@ -1,8 +1,5 @@
 package dev.caraalink.ui
 
-import android.content.Context
-import android.content.Intent
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,57 +26,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.caraalink.R
 import dev.caraalink.appdisplay.AppDisplayClient
-import dev.caraalink.service.UsbLinkForegroundService
 import dev.caraalink.ui.theme.Dash
 
-/**
- * The driver's phone apps on the car, on a display Shizuku's shell owns, so the phone's own screen
- * stays free (appdisplay/). [appScreen] is the app on the car now, if any. Only with the feature on.
- */
-@Composable
-fun AppsOnCar(appScreen: String?) {
-    val context = LocalContext.current
-    if (!dev.caraalink.settings.AppSettings.carAppsOn(context)) return
-    val status by AppDisplayClient.status.collectAsState()
-    LaunchedEffect(Unit) { AppDisplayClient.refresh(context) }
-    Text(stringResource(R.string.apps_on_car_title), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
-    Spacer(Modifier.height(Dash.Space.xs))
-    when (status) {
-        AppDisplayClient.Status.READY -> {
-            // Three fit on a phone; the car's panel and rail offer the rest.
-            val apps = remember { AppDisplayClient.carApps(context).take(3) }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dash.Space.sm)) {
-                for (pkg in apps) {
-                    GlassButton(AppDisplayClient.label(context, pkg), if (pkg == appScreen) Dash.Accent else Dash.Text, modifier = Modifier.weight(1f)) {
-                        send(context, UsbLinkForegroundService.ACTION_SHOW_APP, pkg)
-                    }
-                }
-                if (appScreen != null) {
-                    GlassButton(stringResource(R.string.apps_on_car_back), Dash.Orange, modifier = Modifier.weight(1f)) {
-                        send(context, UsbLinkForegroundService.ACTION_HIDE_APP, null)
-                    }
-                }
-            }
-        }
-        AppDisplayClient.Status.NEEDS_PERMISSION ->
-            GlassButton(stringResource(R.string.apps_on_car_allow), Dash.Amber) { AppDisplayClient.requestPermission() }
-        AppDisplayClient.Status.NOT_RUNNING, AppDisplayClient.Status.NOT_INSTALLED ->
-            GlassButton(
-                stringResource(if (status == AppDisplayClient.Status.NOT_RUNNING) R.string.apps_on_car_start else R.string.apps_on_car_install),
-                Dash.Amber,
-            ) { AppDisplayClient.openShizuku(context) }
-        AppDisplayClient.Status.CONNECTING ->
-            Text(stringResource(R.string.apps_on_car_connecting), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
-    }
-    Spacer(Modifier.height(Dash.Space.md))
-}
-
-private fun send(context: Context, action: String, pkg: String?) {
-    context.startService(
-        Intent(context, UsbLinkForegroundService::class.java).setAction(action)
-            .apply { pkg?.let { putExtra(UsbLinkForegroundService.EXTRA_PACKAGE, it) } },
-    )
-}
 
 /**
  * Settings → Android Auto display: the feature's switch, where Shizuku stands with the one thing to do next,
