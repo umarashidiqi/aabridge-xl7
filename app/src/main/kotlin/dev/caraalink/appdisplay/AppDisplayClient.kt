@@ -136,10 +136,28 @@ object AppDisplayClient {
                     prefs(ctx).edit().putString(KEY_TOKEN, token).commit()
                     val command = startCommand(ctx.packageName, token, ctx.applicationInfo.sourceDir)
                     logger?.log("starting the shell service")
-                    adb.openStream("shell:$command").use { stream ->
-                        // The command returns at once; reading to the end waits for it.
-                        runCatching { stream.openInputStream().readBytes() }
-                    }
+                    val stream = adb.openStream("shell:$command")
+                    // The command returns at once, but adbd has to run it first: dropping the connection
+                    // straight away cut it off before app_process started. Wait for adbd to close the stream.
+                    val output = StringBuilder()
+                    val reader = Thread({
+                        val input = stream.openInputStream()
+                        val buffer = ByteArray(1024)
+                        try {
+                            while (true) {
+                                val n = input.read(buffer)
+                                if (n < 0) break
+                                synchronized(output) { output.append(String(buffer, 0, n)) }
+                            }
+                        } catch (e: Exception) {
+                            synchronized(output) { output.append("[read: $e]") }
+                        }
+                    }, "shell-output").apply { isDaemon = true; start() }
+                    reader.join(COMMAND_TIMEOUT_MS)
+                    val said = synchronized(output) { output.toString().trim() }
+                    logger?.log("shell command ${if (reader.isAlive) "still running after ${COMMAND_TIMEOUT_MS}ms" else "done"}" +
+                        if (said.isNotEmpty()) ": ${said.take(300)}" else "")
+                    runCatching { stream.close() }
                     runCatching { adb.disconnect() }
                     if (waitForService()) null else R.string.car_apps_problem_no_answer
                 }
@@ -178,9 +196,11 @@ object AppDisplayClient {
         // Anchored: --nice-name only renames argv[0], so a plain name match misses it, and an unanchored
         // -f would also match this very command line (it holds the name) and kill the shell running it.
         return "pkill -f '^$PROCESS_NAME'; " +
-            // setsid: its own session, or adbd takes it down with the shell when the stream closes.
-            "(CLASSPATH=${quote(apk)} setsid nohup app_process /system/bin --nice-name=$PROCESS_NAME " +
-            "${ShellMain::class.java.name} ${quote(pkg)} ${quote(token)} ${quote(apk)} >/dev/null 2>&1 &)"
+            // adbd hangs up the shell's process group when the stream closes, which killed the child before
+            // setsid had moved it out: ignore the hangup from the start (app_process inherits that), give it
+            // its own session, and keep the stream open a moment so it is out before the hangup comes.
+            "(trap '' HUP; CLASSPATH=${quote(apk)} setsid nohup app_process /system/bin --nice-name=$PROCESS_NAME " +
+            "${ShellMain::class.java.name} ${quote(pkg)} ${quote(token)} ${quote(apk)} >/dev/null 2>&1 &); sleep 1"
     }
 
     // ---- Pairing, once ----
@@ -305,6 +325,7 @@ object AppDisplayClient {
     private const val PROCESS_NAME = "aabridge_shell"
     private const val CONNECT_TIMEOUT_MS = 10_000L
     private const val ATTACH_TIMEOUT_MS = 10_000L
+    private const val COMMAND_TIMEOUT_MS = 5_000L
     private const val PAIR_CHANNEL = "car_apps_setup"
     private const val PAIR_NOTIFICATION = 4208
 }

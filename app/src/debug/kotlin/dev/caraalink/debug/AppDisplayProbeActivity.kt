@@ -21,6 +21,8 @@ class AppDisplayProbeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppDisplayClient.refresh(this)
+        // --ez start true: "Start the service" as Settings does, over Wireless debugging.
+        if (intent.getBooleanExtra("start", false)) AppDisplayClient.start(this)
         waitForService(60)
     }
 

@@ -14,6 +14,9 @@ class ShellStartTest {
         assertTrue(command, command.startsWith("pkill -f '^aabridge_shell';"))
         // Its own session, or adbd takes it down when the stream closes.
         assertTrue(command, command.contains("setsid nohup app_process"))
+        // adbd's hangup on stream close killed the child before setsid moved it out.
+        assertTrue(command, command.contains("trap '' HUP;"))
+        assertTrue(command, command.endsWith("sleep 1"))
         assertTrue(command, command.contains("dev.caraalink.appdisplay.ShellMain 'io.github.alimorgaan.aabridge' 'abc123' '/data/app/x/base.apk'"))
     }
 
