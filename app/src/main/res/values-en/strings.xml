@@ -82,7 +82,8 @@
     <string name="donate_copy_short">Copy</string>
     <string name="donate_code_copied">Phone code copied</string>
     <string name="donate_step1">Tap Donate on Saweria; the code is copied for you.</string>
-    <string name="donate_step2">Paste the code in the donation message, at least Rp\u00A05,000.</string>
+    <string name="donate_step2">On Saweria, paste this phone\'s code in the <b>Message</b> field (not the name), then donate at least Rp\u00A05,000. Without the code in the message, the donation cannot be matched automatically.</string>
+    <string name="donate_forgot_note">Donated but forgot to write the code in the message? Tap <b>Forgot the code?</b> below, then enter your Saweria email and the exact amount. If that still fails, send the donation receipt with this phone\'s code through <b>Need help?</b></string>
     <string name="donate_step3">Come back here; the app unlocks on its own.</string>
     <string name="donate_open_saweria">Donate on Saweria</string>
     <string name="donate_check">Check my donation</string>
@@ -92,7 +93,7 @@
     <string name="donate_thanks">Thanks for your support! The app is unlocked.</string>
     <string name="donate_claim_open">Donated but forgot to write the code?</string>
     <string name="donate_claim_short">Forgot the code?</string>
-    <string name="donate_claim_hint">Enter the email you used on Saweria and the exact amount. One donation unlocks one phone.</string>
+    <string name="donate_claim_hint">Enter the email you used to donate on Saweria and the exact amount, without dots (for example 10000). One donation unlocks one phone. If it still fails, send the donation receipt with this phone\'s code through Need help?</string>
     <string name="donate_claim_email">Email on Saweria</string>
     <string name="donate_claim_amount">Amount donated (Rp)</string>
     <string name="donate_claim_send">Unlock</string>
