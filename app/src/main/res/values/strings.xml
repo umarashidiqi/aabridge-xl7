@@ -92,7 +92,7 @@
     <string name="donate_check">Cek donasi saya</string>
     <string name="donate_checking">Mengecek donasi…</string>
     <string name="donate_not_yet">Donasi untuk kode ini belum diterima.</string>
-    <string name="donate_failed">Gagal mengecek: %1$s. Pastikan HP terhubung ke internet.</string>
+    <string name="donate_failed">Gagal mengecek: %1$s. Pastikan HP terhubung ke internet. Kalau tetap gagal, jaringan ini mungkin memblokir server donasi: coba Wi-Fi lain, atau atur DNS pribadi ke dns.google (Pengaturan → Jaringan → DNS pribadi).</string>
     <string name="donate_thanks">Terima kasih atas dukungannya! Aplikasi sudah terbuka.</string>
     <string name="donate_claim_open">Sudah donasi tapi lupa menulis kode HP?</string>
     <string name="donate_claim_short">Lupa tulis kode?</string>

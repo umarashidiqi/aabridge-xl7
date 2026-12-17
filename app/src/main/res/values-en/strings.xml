@@ -88,7 +88,7 @@
     <string name="donate_check">Check my donation</string>
     <string name="donate_checking">Checking the donation…</string>
     <string name="donate_not_yet">No donation received for this code yet.</string>
-    <string name="donate_failed">Check failed: %1$s. Make sure the phone is online.</string>
+    <string name="donate_failed">Check failed: %1$s. Make sure the phone is online. If it keeps failing, this network may block the donation server: try another Wi-Fi, or set Private DNS to dns.google (Settings → Network → Private DNS).</string>
     <string name="donate_thanks">Thanks for your support! The app is unlocked.</string>
     <string name="donate_claim_open">Donated but forgot to write the code?</string>
     <string name="donate_claim_short">Forgot the code?</string>

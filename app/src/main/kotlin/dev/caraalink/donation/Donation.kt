@@ -92,19 +92,21 @@ object Donation {
         if (enabled) Thread({ trialRequest(context, start = false) }, "TrialSync").start()
     }
 
+    /** Debug builds: `debug_force_doh` in the app's preferences takes the blocked-network way on purpose. */
+    private fun debugFallback(context: Context) {
+        if (BuildConfig.DEBUG) DonationHttp.forceFallback = prefs(context).getBoolean("debug_force_doh", false)
+    }
+
     private fun trialRequest(context: Context, start: Boolean) = runCatching {
+        debugFallback(context)
         val code = URLEncoder.encode(deviceCode(context), "UTF-8")
-        val conn = (URL("${BuildConfig.DONATION_API.trimEnd('/')}/trial?device=$code").openConnection() as HttpURLConnection).apply {
-            requestMethod = if (start) "POST" else "GET"
-            connectTimeout = 5000
-            readTimeout = 5000
-        }
-        try {
-            if (conn.responseCode != 200) return@runCatching
+        DonationHttp.call(
+            URL("${BuildConfig.DONATION_API.trimEnd('/')}/trial?device=$code"),
+            prepare = { it.requestMethod = if (start) "POST" else "GET" },
+        ) { conn ->
+            if (conn.responseCode != 200) return@call
             val json = JSONObject(conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
             mergeTrial(context, parseIso(json.optString("start")), parseIso(json.optString("now")))
-        } finally {
-            conn.disconnect()
         }
     }
 
@@ -140,13 +142,10 @@ object Donation {
 
     /** Asks the Worker whether this phone has donated, and keeps the token if it has. Blocking. */
     fun checkWithServer(context: Context): Check {
+        debugFallback(context)
         val code = deviceCode(context)
         val url = URL("${BuildConfig.DONATION_API.trimEnd('/')}/unlock?device=${URLEncoder.encode(code, "UTF-8")}")
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 5000
-            readTimeout = 5000
-        }
-        return try {
+        return try { DonationHttp.call(url) { conn ->
             val status = conn.responseCode
             val body = (if (status in 200..299) conn.inputStream else conn.errorStream)
                 ?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
@@ -164,10 +163,8 @@ object Donation {
                 status == 404 -> Check.NotYet(json?.optString("error").orEmpty())
                 else -> Check.Failed("HTTP $status")
             }
-        } catch (e: Exception) {
+        } } catch (e: Exception) {
             Check.Failed(e.message ?: e.toString())
-        } finally {
-            conn.disconnect()
         }
     }
 
@@ -176,14 +173,13 @@ object Donation {
      * Worker match that donation to this phone, once. Then fetches the token as [checkWithServer]. Blocking.
      */
     fun claim(context: Context, email: String, amount: String): Check {
-        val conn = (URL("${BuildConfig.DONATION_API.trimEnd('/')}/claim").openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            doOutput = true
-            connectTimeout = 5000
-            readTimeout = 5000
-            setRequestProperty("content-type", "application/json")
+        debugFallback(context)
+        val prepare: (HttpURLConnection) -> Unit = {
+            it.requestMethod = "POST"
+            it.doOutput = true
+            it.setRequestProperty("content-type", "application/json")
         }
-        return try {
+        return try { DonationHttp.call(URL("${BuildConfig.DONATION_API.trimEnd('/')}/claim"), prepare = prepare) { conn ->
             val payload = JSONObject().put("device", deviceCode(context)).put("email", email.trim()).put("amount", amount.trim())
             conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
             val status = conn.responseCode
@@ -195,10 +191,8 @@ object Donation {
                 400, 404, 429 -> Check.NotYet(error)
                 else -> Check.Failed("HTTP $status")
             }
-        } catch (e: Exception) {
+        } } catch (e: Exception) {
             Check.Failed(e.message ?: e.toString())
-        } finally {
-            conn.disconnect()
         }
     }
 
