@@ -144,7 +144,9 @@ object AppDisplayClient {
      */
     fun start(context: Context) {
         val ctx = init(context)
-        if (_status.value == Status.STARTING) return
+        // Already running (started a moment ago, by the driver or after a restart): starting again would only
+        // replace it, or fail once Wireless debugging is off and leave an error under "ready".
+        if (_status.value == Status.STARTING || service != null) return
         _status.value = Status.STARTING
         _problem.value = null
         Thread({
@@ -193,7 +195,8 @@ object AppDisplayClient {
                 R.string.car_apps_problem_wireless_debugging
             }
             if (problem != null) logger?.log("start: ${ctx.getString(problem)}")
-            _problem.value = problem
+            // A service that came up meanwhile (the other start) wins over this one's error.
+            _problem.value = problem.takeIf { service == null }
             _status.value = when {
                 service != null -> Status.READY
                 problem == R.string.car_apps_problem_pair_again -> Status.NEEDS_PAIRING

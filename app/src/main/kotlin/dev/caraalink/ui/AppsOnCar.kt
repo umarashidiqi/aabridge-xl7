@@ -69,7 +69,8 @@ fun CarAppsSettings() {
         else -> R.string.car_apps_status_stopped
     }
     Text(stringResource(line), color = if (ready) Dash.Accent else Dash.Amber, style = MaterialTheme.typography.bodyMedium)
-    problem?.let {
+    // An old error never sits under "ready".
+    problem?.takeIf { !ready }?.let {
         Spacer(Modifier.height(Dash.Space.xs))
         Text(stringResource(it), color = Dash.Danger, style = MaterialTheme.typography.bodySmall)
     }

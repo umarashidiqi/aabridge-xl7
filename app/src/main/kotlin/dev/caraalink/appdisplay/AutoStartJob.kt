@@ -43,7 +43,8 @@ class AutoStartJob : JobService() {
                 if (before != 1) Settings.Global.putInt(ctx.contentResolver, ADB_WIFI, 1)
                 // adbd needs a moment to come up and announce itself before it can be reached.
                 Thread.sleep(if (before == 1) 0 else ADBD_SETTLE_MS)
-                AppDisplayClient.start(ctx)
+                // The driver may have tapped "Start the service" meanwhile.
+                if (AppDisplayClient.service == null) AppDisplayClient.start(ctx)
                 val until = SystemClock.elapsedRealtime() + WAIT_MS
                 while (SystemClock.elapsedRealtime() < until) {
                     if (AppDisplayClient.service != null) break
