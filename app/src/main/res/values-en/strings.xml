@@ -615,7 +615,7 @@
     <string name="car_apps_moving">The car is moving: the app was closed. Only navigation apps open while driving.</string>
     <string name="car_apps_moving_refused">The car is moving: this app opens once the car stops. Navigation apps still open.</string>
     <string name="car_apps_tile">Apps</string>
-    <string name="car_apps_not_ready">The apps service is not running. On the phone: Settings → Android Auto display → Phone apps on the car → Start the service.</string>
+    <string name="car_apps_not_ready">The apps service is not running. Start it on the phone while on Wi-Fi: Settings → Android Auto display → Phone apps on the car → Start the service. Meanwhile, use Android Auto.</string>
     <string name="car_apps_none">No apps yet. Pick them on the phone: Settings → Android Auto display → Phone apps on the car.</string>
     <string name="car_apps_title">Phone apps on the car</string>
     <string name="car_apps_hint">Opens Google Maps, YouTube, Chrome or any other app on the car screen without screen sharing, and the phone stays free to use. Set up once with Wireless debugging, no other app needed. With "Limit the phone screen while driving" (Settings → Advanced) on, only navigation apps stay open while the car moves.</string>
@@ -683,4 +683,5 @@
     <string name="status_due_on">Due on</string>
     <string name="status_valid_until">Valid until</string>
     <string name="status_left">Left</string>
+    <string name="car_apps_problem_no_wifi">The phone is not on Wi-Fi. The service can only be started while the phone uses Wi-Fi (at home, say); it then keeps running until the phone restarts, also on the car hotspot.</string>
 </resources>

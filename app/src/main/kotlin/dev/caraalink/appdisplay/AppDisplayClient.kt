@@ -133,7 +133,10 @@ object AppDisplayClient {
         Thread({
             val adb = LocalAdb.get(ctx)
             val problem = try {
-                if (!adb.connectTls(ctx, CONNECT_TIMEOUT_MS)) {
+                if (!onWifi(ctx)) {
+                    // Android turns Wireless debugging off without a Wi-Fi network; a hotspot is not one.
+                    R.string.car_apps_problem_no_wifi
+                } else if (!adb.connectTls(ctx, CONNECT_TIMEOUT_MS)) {
                     R.string.car_apps_problem_wireless_debugging
                 } else {
                     val token = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
@@ -181,6 +184,14 @@ object AppDisplayClient {
             }
         }, "shell-start").apply { isDaemon = true }.start()
     }
+
+    /** Whether the phone is on a Wi-Fi network as a station (its own hotspot does not count). */
+    fun onWifi(context: Context): Boolean = runCatching {
+        val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+        cm.allNetworks.any { n ->
+            cm.getNetworkCapabilities(n)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true
+        }
+    }.getOrDefault(true)
 
     private fun waitForService(): Boolean {
         val until = SystemClock.elapsedRealtime() + ATTACH_TIMEOUT_MS

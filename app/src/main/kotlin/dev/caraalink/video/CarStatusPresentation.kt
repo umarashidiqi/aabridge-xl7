@@ -65,7 +65,11 @@ class CarStatusPresentation(
             CarScreen.CLOSED -> column.addView(openButton(), spaced())
             CarScreen.PHONE_CONSENT -> column.addView(text(R.string.car_phone_consent_body, 18f, MUTED))
             CarScreen.DISCONNECTED -> column.addView(text(R.string.car_disconnected_body, 18f, MUTED))
-            CarScreen.APPS_NOT_READY -> column.addView(text(R.string.car_apps_not_ready, 18f, MUTED))
+            CarScreen.APPS_NOT_READY -> {
+                column.addView(text(R.string.car_apps_not_ready, 18f, MUTED))
+                // Never a dead end: Android Auto is one tap away meanwhile.
+                column.addView(openButton(), spaced())
+            }
         }
         setContentView(FrameLayout(context).apply {
             setBackgroundColor(BACKGROUND)

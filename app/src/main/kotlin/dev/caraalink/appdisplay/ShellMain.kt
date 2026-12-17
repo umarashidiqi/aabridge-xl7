@@ -40,7 +40,18 @@ object ShellMain {
             var deliveredTo: String? = null
             while (true) {
                 if (apk != null && !File(apk).exists()) {
-                    Log.i(TAG, "$apk is gone, quitting")
+                    // The app was updated: start the service again from the new APK (the shell may, no
+                    // Wireless debugging needed), so an update does not cost the driver a trip to Wi-Fi.
+                    val newApk = apkOf(pkg)
+                    if (newApk != null) {
+                        Log.i(TAG, "$apk replaced by $newApk, restarting from it")
+                        runCatching {
+                            ProcessBuilder("sh", "-c", AppDisplayClient.startCommand(pkg, token, newApk))
+                                .redirectErrorStream(true).start().waitFor()
+                        }
+                    } else {
+                        Log.i(TAG, "$pkg is gone, quitting")
+                    }
                     exitProcess(0)
                 }
                 val pid = pidOf(pkg)
@@ -56,6 +67,14 @@ object ShellMain {
         Log.i(TAG, "running for $pkg")
         Looper.loop()
     }
+
+    /** Where [pkg]'s APK is now (it moves on every update), or null once it is uninstalled. */
+    private fun apkOf(pkg: String): String? = runCatching {
+        val p = ProcessBuilder("pm", "path", pkg).redirectErrorStream(true).start()
+        val out = p.inputStream.bufferedReader().readText()
+        p.waitFor()
+        out.lines().firstOrNull { it.startsWith("package:") && it.endsWith("base.apk") }?.removePrefix("package:")?.trim()
+    }.getOrNull()
 
     /** The app's main process id, or null while it is not running. */
     private fun pidOf(pkg: String): String? = runCatching {
