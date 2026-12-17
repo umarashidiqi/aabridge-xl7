@@ -28,6 +28,12 @@ enum class AccentPalette(val key: String, val main: Color, val light: Color, val
     companion object {
         private const val KEY = "accent"
 
+        private val listeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
+
+        /** Told when the colour changes, for views drawn outside Compose (the car's screens). */
+        fun addListener(listener: () -> Unit) { listeners += listener }
+        fun removeListener(listener: () -> Unit) { listeners -= listener }
+
         /** What is drawn now; Compose redraws when it changes. */
         var current by mutableStateOf(GREEN)
             private set
@@ -51,7 +57,9 @@ enum class AccentPalette(val key: String, val main: Color, val light: Color, val
 
         /** At start and after an unlock: the chosen colour if this phone may use it, green otherwise. */
         fun apply(context: Context) {
+            val was = current
             current = chosen(context).takeIf { canUse(context, it) } ?: GREEN
+            if (current != was) listeners.forEach { it() }
             // The home screen widget draws in the accent too.
             dev.caraalink.service.ConnectWidget.refresh(context)
         }

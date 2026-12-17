@@ -75,7 +75,7 @@ class DashboardLayout(
     private val sideNote = label(13f, Glass.MUTED, 600).apply {
         gravity = Gravity.CENTER
         setPadding(dp(12), dp(12), dp(12), dp(12))
-        setBackgroundColor(android.graphics.Color.rgb(24, 20, 38))
+        setBackgroundColor(Glass.solid())
     }
     private val sidePanel = FrameLayout(context)
     private var shownTab = TAB_VIDEOS
@@ -137,7 +137,7 @@ class DashboardLayout(
         }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         fun button(glyph: Int, name: Int, accent: Boolean = false, onClick: () -> Unit) = addView(ImageView(context).apply {
             setImageResource(glyph)
-            imageTintList = ColorStateList.valueOf(if (accent) android.graphics.Color.rgb(28, 20, 48) else Glass.TEXT)
+            imageTintList = ColorStateList.valueOf(if (accent) Glass.ON_ACCENT else Glass.TEXT)
             contentDescription = context.getString(name)
             scaleType = ImageView.ScaleType.FIT_CENTER
             setPadding(dp(13), dp(11), dp(13), dp(11))
@@ -294,7 +294,7 @@ class DashboardLayout(
             addView(progress, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) })
             fun key(glyph: Int, big: Boolean, onClick: () -> Unit) = ImageView(context).apply {
                 setImageResource(glyph)
-                imageTintList = ColorStateList.valueOf(if (big) android.graphics.Color.rgb(28, 20, 48) else Glass.TEXT)
+                imageTintList = ColorStateList.valueOf(if (big) Glass.ON_ACCENT else Glass.TEXT)
                 val pad = dp(if (big) 10 else 9)
                 setPadding(pad, pad, pad, pad)
                 background = if (big) GreenDrawable(dp(22).toFloat()) else CardDrawable(dp(18).toFloat(), 0f, fill = Glass.alpha(Glass.TEXT, 14))

@@ -121,6 +121,7 @@ class AppRail(
 
     companion object {
         const val WIDTH_DP = 72
-        val RAIL_BACKGROUND = Color.parseColor("#14111F")
+        /** The rail's dark night, with a hint of the theme's colour. */
+        val RAIL_BACKGROUND: Int get() = Glass.mix(Glass.NIGHT, Glass.GREEN, 0.06f)
     }
 }

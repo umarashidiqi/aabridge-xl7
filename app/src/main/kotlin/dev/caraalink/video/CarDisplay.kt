@@ -29,6 +29,18 @@ class CarDisplay(
 
     private val main = Handler(Looper.getMainLooper())
     private val logger = DiagnosticLogger(context, "car-display")
+
+    /**
+     * A theme picked on the phone redraws the car's own screens at once. Not Android Auto's: rebuilding
+     * that window would tear the surface Android Auto streams into; it takes the colour on its next build.
+     */
+    private val themeListener: () -> Unit = {
+        main.post { if (mode == Mode.APPS || mode == Mode.STATUS) showCurrent() }
+    }
+
+    init {
+        dev.caraalink.ui.theme.AccentPalette.addListener(themeListener)
+    }
     private var carDisplay: VirtualDisplay? = null
     private var presentation: Presentation? = null
     @Volatile var mode = Mode.STATUS
@@ -491,6 +503,7 @@ class CarDisplay(
     }
 
     fun release() = main.post {
+        dev.caraalink.ui.theme.AccentPalette.removeListener(themeListener)
         appWindow?.dismiss()
         appWindow = null
         appWindowArgs = null

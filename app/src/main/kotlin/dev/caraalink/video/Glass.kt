@@ -39,6 +39,23 @@ object Glass {
     val CARD = Color.argb(13, 255, 255, 255)
     val EDGE = Color.argb(23, 255, 255, 255)
 
+    /** The darkest of the car's backgrounds; the theme's colour is mixed into it for the rest. */
+    val NIGHT = Color.parseColor("#0B0A13")
+
+    /** The night with a share of the theme's colour: the top of the sky, the middle, a solid card. */
+    fun skyTop(): Int = mix(NIGHT, GREEN, 0.22f)
+    fun skyMiddle(): Int = mix(NIGHT, GREEN, 0.09f)
+    fun solid(): Int = mix(NIGHT, GREEN, 0.12f)
+
+    /** Icons and text on an accent fill: near black, with a hint of green on the green theme. */
+    val ON_ACCENT: Int get() = SidePanel.ON_GREEN
+
+    fun mix(from: Int, to: Int, t: Float): Int = Color.rgb(
+        (Color.red(from) + (Color.red(to) - Color.red(from)) * t).toInt(),
+        (Color.green(from) + (Color.green(to) - Color.green(from)) * t).toInt(),
+        (Color.blue(from) + (Color.blue(to) - Color.blue(from)) * t).toInt(),
+    )
+
     private val fonts = HashMap<Int, Typeface>()
 
     /**
@@ -212,14 +229,17 @@ class SpeedArc(context: Context, private val stroke: Float, private val ring: Bo
 }
 
 /**
- * Behind the panel: a deep violet night fading to black, with one faint glow of the playing song's
- * cover colour low on the right that drifts very slowly. Still when animations are off.
+ * Behind the panel: a deep night in the theme's colour fading to black, with one faint glow of the
+ * playing song's cover colour (else the theme's) low on the right that drifts very slowly. Still when
+ * animations are off. A theme picked on the phone shows within a frame.
  */
 class GlassBackdrop(context: Context) : View(context) {
     private val sky = Paint()
     private val orb = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var shownArt: Int = DEFAULT_ART
-    private var targetArt: Int = DEFAULT_ART
+    private var palette = dev.caraalink.ui.theme.AccentPalette.current
+    private var artColor: Int? = null
+    private var shownArt: Int = Glass.GREEN
+    private var targetArt: Int = Glass.GREEN
     private var phase = 0f
     private var lastFrame = 0L
 
@@ -228,16 +248,32 @@ class GlassBackdrop(context: Context) : View(context) {
             val now = android.os.SystemClock.elapsedRealtime()
             if (lastFrame != 0L) phase = (phase + (now - lastFrame) / CYCLE_MS) % 1f
             lastFrame = now
+            followTheme()
             shownArt = blend(shownArt, targetArt, 0.08f)
             invalidate()
             postDelayed(this, FRAME_MS)
         }
     }
 
-    /** The cover colour the glow drifts toward; null goes back to the default violet. */
+    /** The cover colour the glow drifts toward; null goes back to the theme's. */
     fun setArtColor(color: Int?) {
-        targetArt = color?.let(::lift) ?: DEFAULT_ART
+        artColor = color
+        targetArt = color?.let(::lift) ?: Glass.GREEN
         if (!ValueAnimator.areAnimatorsEnabled()) { shownArt = targetArt; invalidate() }
+    }
+
+    /** The theme changed on the phone: a new sky, and the glow moves to its colour unless a cover sets it. */
+    private fun followTheme() {
+        val now = dev.caraalink.ui.theme.AccentPalette.current
+        if (now == palette) return
+        palette = now
+        if (artColor == null) targetArt = Glass.GREEN
+        paintSky()
+    }
+
+    private fun paintSky() {
+        val h = height.toFloat().takeIf { it > 0f } ?: return
+        sky.shader = LinearGradient(0f, 0f, 0f, h, intArrayOf(Glass.skyTop(), Glass.skyMiddle(), BOTTOM), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
     }
 
     override fun onAttachedToWindow() {
@@ -252,13 +288,16 @@ class GlassBackdrop(context: Context) : View(context) {
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        sky.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(TOP, MIDDLE, BOTTOM), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
+        palette = dev.caraalink.ui.theme.AccentPalette.current
+        if (artColor == null) { targetArt = Glass.GREEN; shownArt = targetArt }
+        paintSky()
     }
 
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
+        followTheme()
         canvas.drawRect(0f, 0f, w, h, sky)
         val a = phase * 2 * Math.PI
         val x = w * (0.8f + 0.1f * sin(a).toFloat())
@@ -272,10 +311,7 @@ class GlassBackdrop(context: Context) : View(context) {
     private companion object {
         const val FRAME_MS = 100L
         const val CYCLE_MS = 30_000f
-        val TOP = Color.parseColor("#2B1D4E")
-        val MIDDLE = Color.parseColor("#17122B")
-        val BOTTOM = Color.parseColor("#0B0A13")
-        val DEFAULT_ART = Color.parseColor("#7C3AED")
+        val BOTTOM = Glass.NIGHT
 
         /** A dark cover would glow as nothing; keep its hue and raise it to a visible brightness. */
         fun lift(color: Int): Int {
