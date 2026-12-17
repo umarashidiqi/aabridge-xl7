@@ -194,8 +194,8 @@ fun SkyAmbience(sky: DayPart?, modifier: Modifier = Modifier) {
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Canvas(modifier) {
         translate(top = topInset.toPx()) {
-            // Right of the dial, under the greeting card, where the header's name and badge leave the sky free.
-            val c = Offset(size.width - 56.dp.toPx(), 170.dp.toPx())
+            // In the header, right of the name and its status line: the only part of Home no card covers.
+            val c = Offset(size.width - 52.dp.toPx(), 44.dp.toPx())
             when (sky) {
                 DayPart.MORNING -> sunAtHorizon(c, 12.dp.toPx(), Color(0xFFFDBA74), phase, rays = true)
                 DayPart.NOON -> noonSun(c, phase)
@@ -248,7 +248,8 @@ private fun DrawScope.nightSky(c: Offset, phase: Float) {
     val moon = Color(0xFFFEF3C7)
     drawCircle(Brush.radialGradient(listOf(moon.copy(alpha = 0.18f), Color.Transparent), c, 34.dp.toPx()), 34.dp.toPx(), c)
     crescent(c, 11.dp.toPx(), moon)
-    val stars = listOf(0.08f to 12, 0.22f to 4, 0.36f to 10, 0.5f to 2, 0.6f to 14, 0.92f to 8, 0.97f to 70, 0.04f to 90, 0.94f to 130, 0.06f to 160)
+    // Kept to the header's band, above the first card.
+    val stars = listOf(0.08f to 10, 0.22f to 4, 0.36f to 8, 0.5f to 2, 0.6f to 12, 0.7f to 6, 0.97f to 58, 0.04f to 70, 0.92f to 78, 0.78f to 14)
     stars.forEachIndexed { i, (x, y) ->
         val a = 0.25f + 0.6f * (wave(phase, i, 3f) + 1) / 2
         drawCircle(moon.copy(alpha = a), (if (i % 3 == 0) 1.6f else 1.1f).dp.toPx(), Offset(size.width * x, y.dp.toPx()))
