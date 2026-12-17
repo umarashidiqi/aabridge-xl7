@@ -3,24 +3,19 @@ package dev.caraalink.donation
 import org.json.JSONObject
 import java.net.ConnectException
 import java.net.HttpURLConnection
-import java.net.InetAddress
-import java.net.Socket
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
-import javax.net.ssl.HttpsURLConnection
-import javax.net.ssl.SNIHostName
 import javax.net.ssl.SSLHandshakeException
-import javax.net.ssl.SSLSocket
-import javax.net.ssl.SSLSocketFactory
 
 /**
  * Connections to the donation Worker that survive a blocked `*.workers.dev`. Some Indonesian mobile
  * networks answer that name with their own block server (seen: 16.78.17.99), which never accepts on
  * port 443, so every check timed out. A request is tried as usual first; when it cannot connect, the
  * Worker's address is looked up over DNS-over-HTTPS (Cloudflare, then Google, both by IP so the
- * network's DNS is not involved) and the request goes to that address with the real name for TLS:
- * the certificate is still checked against the Worker's name, so this is no weaker than the normal way.
+ * network's DNS is not involved) and the request goes to that address over [PinnedConnection], with
+ * the real name for SNI: the certificate is still checked against the Worker's name, so this is no
+ * weaker than the normal way.
  */
 object DonationHttp {
 
@@ -67,6 +62,9 @@ object DonationHttp {
                 if (known == null) android.util.Log.i(TAG, "$host reached at $ip")
                 known = host to ip
             }
+        } catch (e: Exception) {
+            android.util.Log.w(TAG, "$host at $ip failed too: $e")
+            throw e
         } finally {
             conn.disconnect()
         }
@@ -78,19 +76,7 @@ object DonationHttp {
     }
 
     /** [url] at [ip], with the Worker's name for SNI, the certificate check and the Host header. */
-    private fun pinned(url: URL, ip: String, timeoutMs: Int): HttpURLConnection {
-        val host = url.host
-        val target = URL(url.protocol, ip, url.port, url.file)
-        val conn = target.openConnection() as HttpsURLConnection
-        conn.sslSocketFactory = SniFactory(HttpsURLConnection.getDefaultSSLSocketFactory(), host)
-        conn.hostnameVerifier = javax.net.ssl.HostnameVerifier { _, session ->
-            HttpsURLConnection.getDefaultHostnameVerifier().verify(host, session)
-        }
-        conn.setRequestProperty("Host", host)
-        conn.connectTimeout = timeoutMs
-        conn.readTimeout = timeoutMs
-        return conn
-    }
+    private fun pinned(url: URL, ip: String, timeoutMs: Int): HttpURLConnection = PinnedConnection(url, ip, timeoutMs)
 
     /** Errors that mean "could not reach the Worker", worth the second way; an HTTP answer never is. */
     internal fun blocked(e: Throwable): Boolean =
@@ -135,24 +121,4 @@ object DonationHttp {
         "https://1.1.1.1/dns-query?type=A&name=",
         "https://8.8.8.8/resolve?type=A&name=",
     )
-
-    /** Sets the Worker's name as SNI on every socket, since the URL holds a bare address. */
-    private class SniFactory(private val base: SSLSocketFactory, private val host: String) : SSLSocketFactory() {
-        private fun named(s: Socket): Socket {
-            (s as? SSLSocket)?.let { ssl ->
-                ssl.sslParameters = ssl.sslParameters.apply { serverNames = listOf(SNIHostName(host)) }
-            }
-            return s
-        }
-        override fun getDefaultCipherSuites(): Array<String> = base.defaultCipherSuites
-        override fun getSupportedCipherSuites(): Array<String> = base.supportedCipherSuites
-        override fun createSocket(s: Socket, h: String, port: Int, autoClose: Boolean): Socket =
-            named(base.createSocket(s, host, port, autoClose))
-        override fun createSocket(h: String, port: Int): Socket = named(base.createSocket(h, port))
-        override fun createSocket(h: String, port: Int, localHost: InetAddress, localPort: Int): Socket =
-            named(base.createSocket(h, port, localHost, localPort))
-        override fun createSocket(address: InetAddress, port: Int): Socket = named(base.createSocket(address, port))
-        override fun createSocket(address: InetAddress, port: Int, localAddress: InetAddress, localPort: Int): Socket =
-            named(base.createSocket(address, port, localAddress, localPort))
-    }
 }

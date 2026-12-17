@@ -38,4 +38,22 @@ class DonationHttpTest {
         assertFalse(DonationHttp.blocked(IOException("unexpected end of stream")))
         assertFalse(DonationHttp.blocked(IllegalStateException("bug")))
     }
+
+    @Test
+    fun aChunkedReplyIsReadWhole() {
+        val raw = "HTTP/1.1 404 Not Found\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n" +
+            "7\r\n{\"error\r\n9\r\n\":\"none\"}\r\n0\r\n\r\n"
+        val input = raw.byteInputStream(Charsets.ISO_8859_1)
+        val (code, headers) = PinnedConnection.readHead(input)
+        assertEquals(404, code)
+        assertEquals("{\"error\":\"none\"}", String(PinnedConnection.readBody(input, headers)))
+    }
+
+    @Test
+    fun aSizedReplyStopsAtItsLength() {
+        val input = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}trailing".byteInputStream(Charsets.ISO_8859_1)
+        val (code, headers) = PinnedConnection.readHead(input)
+        assertEquals(200, code)
+        assertEquals("{}", String(PinnedConnection.readBody(input, headers)))
+    }
 }
