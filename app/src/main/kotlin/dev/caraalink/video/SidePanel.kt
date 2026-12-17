@@ -416,7 +416,7 @@ class SidePanel(
         dock.addView(dockTile(null, R.drawable.ic_place, context.getString(R.string.nearby_tile)) { openNearby() }, dockParams())
     }
 
-    /** Opens [pkg] over the car screen; while Shizuku is not ready, the Apps page says what to do. */
+    /** Opens [pkg] over the car screen; while the shell service is not running, the Apps page says what to do. */
     private fun openApp(pkg: String) {
         val client = dev.caraalink.appdisplay.AppDisplayClient
         client.refresh(context)
@@ -876,7 +876,7 @@ class SidePanel(
 
     /**
      * The driver's phone apps (Settings), two to a row; one tap opens the app over the whole car
-     * screen through Shizuku (appdisplay/), with a rail back to Android Auto.
+     * screen through the app's shell service (appdisplay/), with a rail back to Android Auto.
      */
     private fun openApps() {
         val (body, title, back) = openCard()

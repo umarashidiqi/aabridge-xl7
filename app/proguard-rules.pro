@@ -29,3 +29,16 @@
 # The diagnostic log is read by humans, not reflection, so nothing to keep -- but the line numbers
 # in a crash trace come from the mapping file CI uploads beside the APK.
 -keepattributes SourceFile,LineNumberTable
+
+# The car apps' shell process: app_process starts ShellMain by name, and the app hands its
+# AIDL binder across processes (appdisplay/).
+-keep class dev.caraalink.appdisplay.ShellMain { *; }
+-keep class dev.caraalink.appdisplay.AppDisplayService { *; }
+-keep class dev.caraalink.appdisplay.IAppDisplay** { *; }
+-keep class dev.caraalink.appdisplay.ShellBinderProvider { *; }
+-keep class dev.caraalink.appdisplay.PairingCodeReceiver { *; }
+# libadb looks Conscrypt's provider up by name, and SPAKE2 pairing goes through JNI.
+-keep class org.conscrypt.** { *; }
+-keep class io.github.muntashirakon.** { *; }
+-dontwarn org.conscrypt.**
+-dontwarn org.bouncycastle.**

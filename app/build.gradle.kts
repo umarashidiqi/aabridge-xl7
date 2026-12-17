@@ -173,9 +173,11 @@ tasks.named("preBuild") { dependsOn(copyChangelog) }
 
 dependencies {
     implementation(project(":protocol"))
-    // Shell-owned virtual display for phone apps on the car screen (appdisplay/).
-    implementation("dev.rikka.shizuku:api:13.1.5")
-    implementation("dev.rikka.shizuku:provider:13.1.5")
+    // The phone's own Wireless debugging, to start the car apps' shell service (appdisplay/).
+    implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
+    implementation("org.conscrypt:conscrypt-android:2.5.3")
+    // The self-signed certificate adbd pairs with (appdisplay/LocalAdb.kt); libadb's own version.
+    implementation("org.bouncycastle:bcprov-jdk15to18:1.81")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.appcompat:appcompat:1.7.0")

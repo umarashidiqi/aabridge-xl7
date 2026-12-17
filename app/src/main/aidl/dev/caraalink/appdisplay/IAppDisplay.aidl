@@ -3,7 +3,7 @@ package dev.caraalink.appdisplay;
 import android.view.MotionEvent;
 import android.view.Surface;
 
-/** A virtual display owned by the shell (via Shizuku) that phone apps can be opened on. */
+/** A virtual display owned by the shell (ShellMain's process) that phone apps can be opened on. */
 interface IAppDisplay {
     /** Creates the display, drawing into [surface] (null: none yet); returns its id, or -1. Replaces any earlier one. */
     int create(in Surface surface, int width, int height, int dpi) = 1;
@@ -17,6 +17,6 @@ interface IAppDisplay {
     void release() = 6;
     /** The package on top of the display, or "" when nothing is left on it. */
     String topPackage() = 7;
-    /** Shizuku's own transaction for tearing the service down. */
+    /** Stops the shell process (kept at Shizuku's old transaction number, so an old process still understands it). */
     void destroy() = 16777114;
 }

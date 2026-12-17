@@ -1,0 +1,19 @@
+Libraries and code behind "Phone apps on the car" (app/src/main/kotlin/dev/caraalink/appdisplay/)
+
+libadb-android 3.1.1 -- https://github.com/MuntashirAkon/libadb-android
+  Copyright Muntashir Al-Islam. Dual licensed GPL-3.0-or-later OR Apache-2.0; used here under
+  GPL-3.0-or-later, the same license as AA Bridge.
+  Pulls in Spake2-Java (https://github.com/MuntashirAkon/spake2-java).
+
+Conscrypt 2.5.3 -- https://github.com/google/conscrypt
+  Copyright The Android Open Source Project. Apache License 2.0.
+
+Bouncy Castle (bcprov-jdk15to18) 1.81 -- https://www.bouncycastle.org
+  Copyright The Legion of the Bouncy Castle Inc. MIT-style Bouncy Castle License.
+
+Shizuku -- https://github.com/RikkaApps/Shizuku
+  Copyright RikkaW. Apache License 2.0. No Shizuku code is bundled; ShellMain follows the approach of its
+  server (start a process with app_process over adb, hand its binder to the app through a content provider
+  call). The Shizuku name, icon and package id are not used.
+
+The Apache License 2.0 is at https://www.apache.org/licenses/LICENSE-2.0

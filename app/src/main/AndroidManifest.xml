@@ -41,11 +41,10 @@
          one-click head-unit-server start. -->
     <queries>
         <package android:name="com.google.android.projection.gearhead" />
-        <!-- Phone apps the car screen can open on a Shizuku display (appdisplay/). -->
+        <!-- Phone apps the car screen can open on the shell service's display (appdisplay/). -->
         <package android:name="com.google.android.apps.maps" />
         <package android:name="com.android.chrome" />
         <package android:name="com.google.android.youtube" />
-        <package android:name="moe.shizuku.privileged.api" />
         <!-- The car-apps picker lists every app with a launcher icon. -->
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -209,13 +208,15 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- Hands Shizuku's binder to the app (appdisplay/AppDisplayClient.kt). -->
+        <!-- The car apps' shell process hands its service over here; it checks the caller is the shell
+             and carries the token of the process the app started (appdisplay/ShellBinderProvider.kt). -->
         <provider
-            android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="${applicationId}.shizuku"
-            android:enabled="true"
-            android:exported="true"
-            android:multiprocess="false"
-            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+            android:name="dev.caraalink.appdisplay.ShellBinderProvider"
+            android:authorities="${applicationId}.shell"
+            android:exported="true" />
+        <!-- The Wireless debugging pairing code, typed into a notification. -->
+        <receiver
+            android:name="dev.caraalink.appdisplay.PairingCodeReceiver"
+            android:exported="false" />
     </application>
 </manifest>

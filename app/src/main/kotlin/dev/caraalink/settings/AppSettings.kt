@@ -273,7 +273,7 @@ object AppSettings {
     fun setCarMode(context: Context, mode: CarMode) =
         prefs(context).edit().putString("car_mode", if (mode == CarMode.PHONE) "phone" else "aa").apply()
 
-    /** Phone apps on the car through Shizuku (appdisplay/). Off until the driver turns it on. */
+    /** Phone apps on the car through the app's own shell service (appdisplay/). Off until the driver turns it on. */
     fun carAppsOn(context: Context): Boolean = prefs(context).getBoolean("car_apps_on", false)
     fun setCarAppsOn(context: Context, on: Boolean) = prefs(context).edit().putBoolean("car_apps_on", on).apply()
 

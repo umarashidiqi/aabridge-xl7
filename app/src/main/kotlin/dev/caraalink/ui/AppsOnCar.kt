@@ -1,5 +1,6 @@
 package dev.caraalink.ui
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +31,7 @@ import dev.caraalink.ui.theme.Dash
 
 
 /**
- * Settings → Android Auto display: the feature's switch, where Shizuku stands with the one thing to do next,
+ * Settings → Android Auto display: the feature's switch, where the shell service stands with the one thing to do next,
  * and which apps the car offers (ticked in the order they are shown on the car).
  */
 @Composable
@@ -48,26 +49,48 @@ fun CarAppsSettings() {
     )
     if (!on) return
     val status by AppDisplayClient.status.collectAsState()
-    LaunchedEffect(Unit) { AppDisplayClient.refresh(context) }
-    Spacer(Modifier.height(Dash.Space.md))
-    val (line, action) = when (status) {
-        AppDisplayClient.Status.READY -> R.string.car_apps_status_ready to null
-        AppDisplayClient.Status.CONNECTING -> R.string.apps_on_car_connecting to null
-        AppDisplayClient.Status.NEEDS_PERMISSION -> R.string.car_apps_status_permission to R.string.apps_on_car_allow
-        AppDisplayClient.Status.NOT_RUNNING -> R.string.car_apps_status_stopped to R.string.car_apps_open_shizuku
-        AppDisplayClient.Status.NOT_INSTALLED -> R.string.car_apps_status_missing to R.string.car_apps_get_shizuku
+    val problem by AppDisplayClient.problem.collectAsState()
+    var devOptions by remember { mutableStateOf(AppDisplayClient.developerOptionsOn(context)) }
+    // The driver goes off to Settings and comes back: check again while this screen is up.
+    LaunchedEffect(Unit) {
+        while (true) {
+            AppDisplayClient.refresh(context)
+            devOptions = AppDisplayClient.developerOptionsOn(context)
+            kotlinx.coroutines.delay(2_000)
+        }
     }
-    Text(
-        stringResource(line),
-        color = if (status == AppDisplayClient.Status.READY) Dash.Accent else Dash.Amber,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    if (action != null) {
-        Spacer(Modifier.height(Dash.Space.sm))
-        GlowButton(stringResource(action), {
-            if (status == AppDisplayClient.Status.NEEDS_PERMISSION) AppDisplayClient.requestPermission()
-            else AppDisplayClient.openShizuku(context)
-        })
+    Spacer(Modifier.height(Dash.Space.md))
+    val ready = status == AppDisplayClient.Status.READY
+    val line = when {
+        ready -> R.string.car_apps_status_ready
+        status == AppDisplayClient.Status.STARTING -> R.string.car_apps_status_starting
+        !devOptions -> R.string.car_apps_status_dev_options
+        status == AppDisplayClient.Status.NEEDS_PAIRING -> R.string.car_apps_status_pair
+        else -> R.string.car_apps_status_stopped
+    }
+    Text(stringResource(line), color = if (ready) Dash.Accent else Dash.Amber, style = MaterialTheme.typography.bodyMedium)
+    problem?.let {
+        Spacer(Modifier.height(Dash.Space.xs))
+        Text(stringResource(it), color = Dash.Danger, style = MaterialTheme.typography.bodySmall)
+    }
+    when {
+        ready || status == AppDisplayClient.Status.STARTING -> {}
+        !devOptions -> {
+            Spacer(Modifier.height(Dash.Space.sm))
+            GlowButton(stringResource(R.string.car_apps_open_about), {
+                context.startActivity(Intent(android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            })
+        }
+        status == AppDisplayClient.Status.NEEDS_PAIRING -> {
+            Spacer(Modifier.height(Dash.Space.sm))
+            GlowButton(stringResource(R.string.car_apps_pair), { AppDisplayClient.beginPairing(context) })
+        }
+        else -> {
+            Spacer(Modifier.height(Dash.Space.sm))
+            GlowButton(stringResource(R.string.car_apps_start), { AppDisplayClient.start(context) })
+            Spacer(Modifier.height(Dash.Space.xs))
+            DashLink(stringResource(R.string.car_apps_open_wireless_debugging)) { AppDisplayClient.openWirelessDebugging(context) }
+        }
     }
     Spacer(Modifier.height(Dash.Space.md))
     Text(stringResource(R.string.car_apps_pick), color = Dash.Text, style = MaterialTheme.typography.titleSmall)

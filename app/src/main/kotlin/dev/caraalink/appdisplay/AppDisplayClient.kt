@@ -1,24 +1,43 @@
 package dev.caraalink.appdisplay
 
-import android.content.ComponentName
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.ServiceConnection
-import android.content.pm.PackageManager
+import android.content.Intent
 import android.os.IBinder
-import dev.caraalink.BuildConfig
+import android.os.SystemClock
+import android.provider.Settings
+import androidx.core.app.NotificationCompat
+import androidx.core.app.RemoteInput
+import dev.caraalink.R
 import dev.caraalink.diagnostics.DiagnosticLogger
+import io.github.muntashirakon.adb.AdbPairingRequiredException
+import io.github.muntashirakon.adb.android.AdbMdns
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import rikka.shizuku.Shizuku
+import java.security.SecureRandom
 
 /**
- * The app's side of [AppDisplayService]: whether Shizuku is there and allows us, and the bound
- * service once it does. Phone apps on the car screen need it; nothing else in the app does.
+ * The app's side of the car apps' shell service ([AppDisplayService] in [ShellMain]'s process). AA Bridge
+ * starts that process itself over the phone's own Wireless debugging ([LocalAdb]): paired once with the
+ * six-digit code, then started with one tap whenever the phone has restarted. The service runs until the
+ * next restart, Wireless debugging may be turned off again, and it hands its binder back through
+ * [ShellBinderProvider] whenever this app's process comes back.
  */
 object AppDisplayClient {
 
-    enum class Status { NOT_INSTALLED, NOT_RUNNING, NEEDS_PERMISSION, CONNECTING, READY }
+    enum class Status {
+        /** Never paired with this phone's Wireless debugging. */
+        NEEDS_PAIRING,
+        /** Paired, but no service: the phone restarted. Needs Wireless debugging on (on Wi-Fi) and a tap. */
+        NOT_RUNNING,
+        /** Pairing or starting right now. */
+        STARTING,
+        READY,
+    }
 
     /** Offered on the car until the driver picks their own (Settings). */
     val DEFAULT_APPS = listOf(
@@ -40,72 +59,221 @@ object AppDisplayClient {
 
     fun isNavigation(pkg: String) = pkg in NAVIGATION
 
-    private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
-    private const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
-    private const val PERMISSION_REQUEST = 4207
-
     private val _status = MutableStateFlow(Status.NOT_RUNNING)
     val status: StateFlow<Status> = _status.asStateFlow()
+
+    /** Why the last pairing or start failed, for Settings; null when it did not. */
+    private val _problem = MutableStateFlow<Int?>(null)
+    val problem: StateFlow<Int?> = _problem.asStateFlow()
 
     @Volatile var service: IAppDisplay? = null
         private set
 
     private var appContext: Context? = null
     private var logger: DiagnosticLogger? = null
-    private var listening = false
+    private var pairingMdns: AdbMdns? = null
+    @Volatile private var pairingHost: String? = null
+    @Volatile private var pairingPort = -1
 
-    private val args by lazy {
-        Shizuku.UserServiceArgs(ComponentName(BuildConfig.APPLICATION_ID, AppDisplayService::class.java.name))
-            .daemon(false)
-            .processNameSuffix("appdisplay")
-            .debuggable(BuildConfig.DEBUG)
-            .version(BuildConfig.VERSION_CODE)
+    private fun init(context: Context): Context {
+        appContext?.let { return it }
+        val app = context.applicationContext
+        appContext = app
+        logger = DiagnosticLogger(app, "app-display")
+        return app
     }
 
-    private val connection = object : ServiceConnection {
-        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-            if (binder == null || !binder.pingBinder()) {
-                logger?.log("service connected without a live binder")
-                return
-            }
-            service = IAppDisplay.Stub.asInterface(binder)
-            _status.value = Status.READY
-            logger?.log("shell display service ready")
-        }
-
-        override fun onServiceDisconnected(name: ComponentName?) {
-            service = null
-            logger?.log("shell display service gone")
-            refresh()
-        }
-    }
-
-    /** Checks Shizuku again and binds the service when it allows us. Safe to call often. */
-    fun refresh(context: Context? = null) {
-        context?.let {
-            if (appContext == null) {
-                appContext = it.applicationContext
-                logger = DiagnosticLogger(it.applicationContext, "app-display")
-            }
-        }
-        val ctx = appContext ?: return
-        listen()
+    /** Where things stand. Safe to call often. */
+    fun refresh(context: Context) {
+        val ctx = init(context)
+        if (_status.value == Status.STARTING) return
         _status.value = when {
             service != null -> Status.READY
-            !installed(ctx) -> Status.NOT_INSTALLED
-            !Shizuku.pingBinder() -> Status.NOT_RUNNING
-            Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED -> Status.NEEDS_PERMISSION
-            else -> {
-                bind()
-                Status.CONNECTING
-            }
+            !LocalAdb.get(ctx).isPaired() -> Status.NEEDS_PAIRING
+            else -> Status.NOT_RUNNING
         }
     }
 
-    /** Shows Shizuku's own prompt. */
-    fun requestPermission() {
-        if (Shizuku.pingBinder()) Shizuku.requestPermission(PERMISSION_REQUEST)
+    // ---- The service itself ----
+
+    /** The token [ShellMain] must bring back; a fresh one for every process this app starts. */
+    fun token(context: Context): String? = prefs(context).getString(KEY_TOKEN, null)
+
+    /** From [ShellBinderProvider]: the shell's service, live. */
+    fun attach(context: Context, binder: IBinder): Boolean {
+        init(context)
+        if (!binder.pingBinder()) return false
+        runCatching {
+            binder.linkToDeath({
+                service = null
+                logger?.log("shell service gone (phone restarted, or the process was stopped)")
+                _status.value = Status.NOT_RUNNING
+            }, 0)
+        }
+        service = IAppDisplay.Stub.asInterface(binder)
+        _status.value = Status.READY
+        _problem.value = null
+        logger?.log("shell service ready")
+        return true
     }
+
+    /**
+     * Starts [ShellMain] as the shell user over Wireless debugging, which has to be on (and so the phone on
+     * Wi-Fi). The old process, if any, is stopped first; the new one calls [attach] within seconds.
+     */
+    fun start(context: Context) {
+        val ctx = init(context)
+        if (_status.value == Status.STARTING) return
+        _status.value = Status.STARTING
+        _problem.value = null
+        Thread({
+            val adb = LocalAdb.get(ctx)
+            val problem = try {
+                if (!adb.connectTls(ctx, CONNECT_TIMEOUT_MS)) {
+                    R.string.car_apps_problem_wireless_debugging
+                } else {
+                    val token = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+                    prefs(ctx).edit().putString(KEY_TOKEN, token).commit()
+                    val command = startCommand(ctx.packageName, token, ctx.applicationInfo.sourceDir)
+                    logger?.log("starting the shell service")
+                    adb.openStream("shell:$command").use { stream ->
+                        // The command returns at once; reading to the end waits for it.
+                        runCatching { stream.openInputStream().readBytes() }
+                    }
+                    runCatching { adb.disconnect() }
+                    if (waitForService()) null else R.string.car_apps_problem_no_answer
+                }
+            } catch (e: AdbPairingRequiredException) {
+                adb.markUnpaired()
+                R.string.car_apps_problem_pair_again
+            } catch (e: Exception) {
+                logger?.log("start failed: $e")
+                R.string.car_apps_problem_wireless_debugging
+            }
+            if (problem != null) logger?.log("start: ${ctx.getString(problem)}")
+            _problem.value = problem
+            _status.value = when {
+                service != null -> Status.READY
+                problem == R.string.car_apps_problem_pair_again -> Status.NEEDS_PAIRING
+                else -> Status.NOT_RUNNING
+            }
+        }, "shell-start").apply { isDaemon = true }.start()
+    }
+
+    private fun waitForService(): Boolean {
+        val until = SystemClock.elapsedRealtime() + ATTACH_TIMEOUT_MS
+        while (SystemClock.elapsedRealtime() < until) {
+            if (service != null) return true
+            Thread.sleep(200)
+        }
+        return service != null
+    }
+
+    /**
+     * The shell command that starts [ShellMain] from this APK and lets it outlive the adb connection:
+     * any earlier one is stopped first, so a new token always wins.
+     */
+    internal fun startCommand(pkg: String, token: String, apk: String): String {
+        fun quote(s: String) = "'" + s.replace("'", "'\\''") + "'"
+        // By process name, not -f: this very command line holds the name too and would kill itself.
+        return "pkill $PROCESS_NAME; " +
+            // setsid: its own session, or adbd takes it down with the shell when the stream closes.
+            "(CLASSPATH=${quote(apk)} setsid nohup app_process /system/bin --nice-name=$PROCESS_NAME " +
+            "${ShellMain::class.java.name} ${quote(pkg)} ${quote(token)} ${quote(apk)} >/dev/null 2>&1 &)"
+    }
+
+    // ---- Pairing, once ----
+
+    /**
+     * Opens Wireless debugging and waits for its "Pair device with pairing code" dialog: the notification
+     * takes the six digits, so the driver never leaves that dialog (it closes when Settings goes away).
+     */
+    fun beginPairing(context: Context) {
+        val ctx = init(context)
+        pairingMdns?.stop()
+        pairingHost = null
+        pairingPort = -1
+        pairingMdns = AdbMdns(ctx, AdbMdns.SERVICE_TYPE_TLS_PAIRING) { host, port ->
+            if (port > 0) {
+                pairingHost = host?.hostAddress
+                pairingPort = port
+            }
+        }.also { it.start() }
+        notifyPairing(ctx, ctx.getString(R.string.car_apps_pair_notification_text))
+        openWirelessDebugging(ctx)
+    }
+
+    /** The code typed into the notification. */
+    internal fun pair(context: Context, code: String) {
+        val ctx = init(context)
+        _status.value = Status.STARTING
+        notifyPairing(ctx, ctx.getString(R.string.car_apps_pairing), withReply = false)
+        Thread({
+            val until = SystemClock.elapsedRealtime() + CONNECT_TIMEOUT_MS
+            while (pairingPort <= 0 && SystemClock.elapsedRealtime() < until) Thread.sleep(200)
+            val port = pairingPort
+            val ok = port > 0 && runCatching {
+                LocalAdb.get(ctx).pair(pairingHost ?: "127.0.0.1", port, code.trim())
+            }.onFailure { logger?.log("pairing failed: $it") }.getOrDefault(false)
+            pairingMdns?.stop()
+            pairingMdns = null
+            if (ok) {
+                LocalAdb.get(ctx).markPaired()
+                logger?.log("paired with this phone's Wireless debugging")
+                notifyPairing(ctx, ctx.getString(R.string.car_apps_paired), withReply = false)
+                _status.value = Status.NOT_RUNNING
+                start(ctx)
+            } else {
+                if (port <= 0) logger?.log("pairing: no pairing dialog found on the network")
+                notifyPairing(ctx, ctx.getString(R.string.car_apps_pair_failed))
+                _status.value = Status.NEEDS_PAIRING
+            }
+        }, "adb-pair").apply { isDaemon = true }.start()
+    }
+
+    /** Developer options with Wireless debugging highlighted; the page itself has no public intent. */
+    fun openWirelessDebugging(context: Context) {
+        val intent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+            .putExtra(":settings:fragment_args_key", "toggle_adb_wireless")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }
+            .onFailure { context.startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    /** Whether Developer options are on at all; Wireless debugging lives there. */
+    fun developerOptionsOn(context: Context): Boolean =
+        Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
+
+    private fun notifyPairing(context: Context, text: String, withReply: Boolean = true) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(PAIR_CHANNEL, context.getString(R.string.car_apps_title), NotificationManager.IMPORTANCE_HIGH),
+        )
+        val builder = NotificationCompat.Builder(context, PAIR_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_bridge)
+            .setContentTitle(context.getString(R.string.car_apps_pair_notification_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(!withReply)
+        if (withReply) {
+            val reply = PendingIntent.getBroadcast(
+                context, 0, Intent(context, PairingCodeReceiver::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+            )
+            val input = RemoteInput.Builder(PairingCodeReceiver.KEY_CODE)
+                .setLabel(context.getString(R.string.car_apps_pair_code_hint))
+                .build()
+            builder.addAction(
+                NotificationCompat.Action.Builder(R.drawable.ic_stat_bridge, context.getString(R.string.car_apps_pair_code_action), reply)
+                    .addRemoteInput(input)
+                    .build(),
+            )
+        }
+        runCatching { manager.notify(PAIR_NOTIFICATION, builder.build()) }
+    }
+
+    // ---- The driver's apps ----
 
     /** The activity [pkg] opens with, as "pkg/class", or null if the app is not on the phone. */
     fun launchComponent(context: Context, pkg: String): String? =
@@ -118,7 +286,7 @@ object AppDisplayClient {
     /** Every app with a launcher icon, for the picker, by name. */
     fun launchableApps(context: Context): List<Pair<String, String>> {
         val pm = context.packageManager
-        val intent = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         return pm.queryIntentActivities(intent, 0)
             .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
             .filter { it.first != context.packageName }
@@ -130,38 +298,24 @@ object AppDisplayClient {
         context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString()
     }.getOrDefault(pkg)
 
-    /** Opens Shizuku, where the driver starts it after a restart. */
-    fun openShizuku(context: Context) {
-        context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
-            ?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            ?.let { context.startActivity(it) }
-            ?: context.startActivity(
-                android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SHIZUKU_DOWNLOAD))
-                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
+    private fun prefs(context: Context) = context.getSharedPreferences("app_display", Context.MODE_PRIVATE)
+
+    private const val KEY_TOKEN = "token"
+    private const val PROCESS_NAME = "aabridge_shell"
+    private const val CONNECT_TIMEOUT_MS = 10_000L
+    private const val ATTACH_TIMEOUT_MS = 10_000L
+    private const val PAIR_CHANNEL = "car_apps_setup"
+    private const val PAIR_NOTIFICATION = 4208
+}
+
+/** Takes the pairing code typed into the notification. */
+class PairingCodeReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val code = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(KEY_CODE)?.toString() ?: return
+        AppDisplayClient.pair(context, code)
     }
 
-    private fun bind() {
-        runCatching { Shizuku.bindUserService(args, connection) }
-            .onFailure { logger?.log("bind failed: $it") }
+    companion object {
+        const val KEY_CODE = "code"
     }
-
-    private fun listen() {
-        if (listening) return
-        listening = true
-        Shizuku.addBinderReceivedListenerSticky { refresh() }
-        Shizuku.addBinderDeadListener {
-            service = null
-            refresh()
-        }
-        Shizuku.addRequestPermissionResultListener { code, result ->
-            if (code == PERMISSION_REQUEST) {
-                logger?.log("Shizuku permission ${if (result == PackageManager.PERMISSION_GRANTED) "granted" else "denied"}")
-                refresh()
-            }
-        }
-    }
-
-    private fun installed(context: Context) =
-        runCatching { context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0) }.isSuccess
 }

@@ -21,7 +21,6 @@ class AppDisplayProbeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppDisplayClient.refresh(this)
-        if (AppDisplayClient.status.value == AppDisplayClient.Status.NEEDS_PERMISSION) AppDisplayClient.requestPermission()
         waitForService(60)
     }
 
