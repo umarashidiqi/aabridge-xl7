@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- The phone is the USB accessory when cabled; optional, the hotspot needs no USB. -->
     <uses-feature android:name="android.hardware.usb.accessory" android:required="false" />
@@ -7,6 +8,9 @@
     <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Granted by the car apps' own shell service, never asked of the driver: turning Wireless debugging on
+         and off lets AA Bridge start that service again by itself after a restart (appdisplay/AutoStartJob.kt). -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <!-- Auto-connect when the associated car's Bluetooth appears (CompanionDeviceManager). -->
     <uses-permission android:name="android.permission.REQUEST_COMPANION_RUN_IN_BACKGROUND" />
     <uses-permission android:name="android.permission.REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
@@ -226,6 +230,11 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- Starts the car apps' service again after a restart, once the phone is on Wi-Fi. -->
+        <service
+            android:name="dev.caraalink.appdisplay.AutoStartJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- The Wireless debugging pairing code, typed into a notification. -->
         <receiver
             android:name="dev.caraalink.appdisplay.PairingCodeReceiver"

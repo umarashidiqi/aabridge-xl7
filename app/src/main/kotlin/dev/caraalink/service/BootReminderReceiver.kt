@@ -21,6 +21,8 @@ class BootReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        // The car apps' service ended with the restart: it starts itself again once the phone is on Wi-Fi.
+        dev.caraalink.appdisplay.AutoStartJob.schedule(context)
         if (!AppSettings.setupComplete(context)) return
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
 

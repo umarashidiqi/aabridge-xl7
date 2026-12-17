@@ -679,4 +679,6 @@
     <string name="status_valid_until">Berlaku s.d.</string>
     <string name="status_left">Sisa</string>
     <string name="car_apps_problem_no_wifi">HP belum tersambung ke Wi-Fi. Layanan hanya bisa dinyalakan saat HP memakai Wi-Fi (misalnya di rumah); setelah itu tetap jalan sampai HP restart, juga saat memakai hotspot di mobil.</string>
+    <string name="car_apps_auto_on">Nyala otomatis aktif: setelah HP restart, layanan menyala sendiri begitu HP tersambung ke Wi-Fi yang pernah dipakai untuk memasangkan.</string>
+    <string name="car_apps_auto_pending">Nyala otomatis aktif setelah layanan dijalankan sekali.</string>
 </resources>

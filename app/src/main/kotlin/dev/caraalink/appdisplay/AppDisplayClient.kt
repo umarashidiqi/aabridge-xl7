@@ -96,7 +96,15 @@ object AppDisplayClient {
             !LocalAdb.get(ctx).isPaired() -> Status.NEEDS_PAIRING
             else -> Status.NOT_RUNNING
         }
+        if (_status.value == Status.NOT_RUNNING) AutoStartJob.schedule(ctx)
     }
+
+    /** Whether AA Bridge may turn Wireless debugging on by itself (granted by the shell service once). */
+    fun canAutoStart(context: Context): Boolean =
+        context.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    /** Whether the service is paired with this phone's Wireless debugging. */
+    fun paired(context: Context): Boolean = LocalAdb.get(context).isPaired()
 
     // ---- The service itself ----
 
@@ -112,9 +120,18 @@ object AppDisplayClient {
                 service = null
                 logger?.log("shell service gone (phone restarted, or the process was stopped)")
                 _status.value = Status.NOT_RUNNING
+                appContext?.let { AutoStartJob.schedule(it) }
             }, 0)
         }
         service = IAppDisplay.Stub.asInterface(binder)
+        // Once, from the shell: lets AA Bridge turn Wireless debugging on by itself to start this again after a restart.
+        if (!canAutoStart(context)) {
+            val app = context.applicationContext
+            Thread({
+                val out = runCatching { IAppDisplay.Stub.asInterface(binder).grantSecureSettings(app.packageName) }.getOrElse { it.toString() }
+                logger?.log("auto-start: ${if (canAutoStart(app)) "allowed" else "not allowed ($out)"}")
+            }, "grant").apply { isDaemon = true }.start()
+        }
         _status.value = Status.READY
         _problem.value = null
         logger?.log("shell service ready")

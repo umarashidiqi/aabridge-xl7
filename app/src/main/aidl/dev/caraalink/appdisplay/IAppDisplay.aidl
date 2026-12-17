@@ -17,6 +17,8 @@ interface IAppDisplay {
     void release() = 6;
     /** The package on top of the display, or "" when nothing is left on it. */
     String topPackage() = 7;
+    /** Lets [pkg] write secure settings (Wireless debugging on and off), so it can start this service again by itself after a restart. */
+    String grantSecureSettings(String pkg) = 8;
     /** Stops the shell process (kept at Shizuku's old transaction number, so an old process still understands it). */
     void destroy() = 16777114;
 }

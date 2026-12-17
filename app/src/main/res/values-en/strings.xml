@@ -684,4 +684,6 @@
     <string name="status_valid_until">Valid until</string>
     <string name="status_left">Left</string>
     <string name="car_apps_problem_no_wifi">The phone is not on Wi-Fi. The service can only be started while the phone uses Wi-Fi (at home, say); it then keeps running until the phone restarts, also on the car hotspot.</string>
+    <string name="car_apps_auto_on">Auto-start is on: after a phone restart the service starts by itself once the phone joins a Wi-Fi network used for pairing before.</string>
+    <string name="car_apps_auto_pending">Auto-start turns on once the service has run once.</string>
 </resources>

@@ -73,6 +73,14 @@ fun CarAppsSettings() {
         Spacer(Modifier.height(Dash.Space.xs))
         Text(stringResource(it), color = Dash.Danger, style = MaterialTheme.typography.bodySmall)
     }
+    // After a restart the service starts itself on Wi-Fi, once it has run once to allow it.
+    if (status != AppDisplayClient.Status.NEEDS_PAIRING) {
+        Spacer(Modifier.height(Dash.Space.xs))
+        Text(
+            stringResource(if (AppDisplayClient.canAutoStart(context)) R.string.car_apps_auto_on else R.string.car_apps_auto_pending),
+            color = Dash.Muted, style = MaterialTheme.typography.bodySmall,
+        )
+    }
     when {
         ready || status == AppDisplayClient.Status.STARTING -> {}
         !devOptions -> {

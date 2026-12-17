@@ -59,6 +59,9 @@ class AppDisplayService : IAppDisplay.Stub() {
             "-f", "0x10000000", "-n", component)
     }
 
+    override fun grantSecureSettings(pkg: String): String =
+        run("pm", "grant", pkg, "android.permission.WRITE_SECURE_SETTINGS").ifEmpty { "ok" }
+
     override fun topPackage(): String {
         val id = synchronized(this) { display?.display?.displayId } ?: return ""
         var onOurs = false

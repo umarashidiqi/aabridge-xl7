@@ -37,6 +37,7 @@
 -keep class dev.caraalink.appdisplay.IAppDisplay** { *; }
 -keep class dev.caraalink.appdisplay.ShellBinderProvider { *; }
 -keep class dev.caraalink.appdisplay.PairingCodeReceiver { *; }
+-keep class dev.caraalink.appdisplay.AutoStartJob { *; }
 # libadb looks Conscrypt's provider up by name, and SPAKE2 pairing goes through JNI.
 -keep class org.conscrypt.** { *; }
 -keep class io.github.muntashirakon.** { *; }
