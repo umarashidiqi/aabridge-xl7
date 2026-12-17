@@ -634,6 +634,7 @@ class CarSession(
         stopOwnedProbe()
         AndroidAutoServer.cancelNeedsTap(context)
         display.leaveAppsHome()
+        sideApp = null
         dev.caraalink.car.PhoneMedia.stop()
         display.showStatus(CarScreen.PHONE_CONSENT)
         ConnectionStateHolder.update { it.copy(needsPhoneConsent = true) }
@@ -646,6 +647,7 @@ class CarSession(
         if (display.showingPhone) hidePhoneScreen()
         hideAppScreen()
         display.leaveAppsHome()
+        sideApp = null
         dev.caraalink.car.PhoneMedia.stop()
         ConnectionStateHolder.update { it.copy(needsPhoneConsent = false) }
         display.showStatus(CarScreen.STARTING)
@@ -731,7 +733,9 @@ class CarSession(
                 return@post
             }
             appsCurrent = target
-            display.showAppsHome(service, AppSettings.appsLayout(context), target, client.carApps(context), appsActions) { id ->
+            val apps = client.carApps(context)
+            val small = AppSettings.sideAppOf(AppSettings.appsSideApp(context), apps, client.navigationApp(context))
+            display.showAppsHome(service, AppSettings.appsLayout(context), target, apps, appsActions, small) { id ->
                 if (id < 0) {
                     logger.log("apps home $target: no display")
                     return@showAppsHome
@@ -740,6 +744,36 @@ class CarSession(
                     val out = runCatching { service.launch(component) }.getOrElse { "launch failed: $it" }
                     logger.log("apps home $component on display $id: ${out.replace('\n', ' ')}")
                     ConnectionStateHolder.update { it.copy(appScreen = target) }
+                }.start()
+            }
+        }
+    }
+
+    /** The app in the dashboard's small panel (the shell's display slot 1), once one is there. */
+    @Volatile var sideApp: String? = null
+        private set
+
+    /**
+     * [pkg] in the dashboard's small panel, beside the main app. Not opened while it is the main app:
+     * the panel says so, and takes it back when the main area moves on. [remember]: the driver picked it.
+     */
+    fun openSideApp(pkg: String, remember: Boolean = true) {
+        main.post {
+            if (released || !appsMode()) return@post
+            val client = dev.caraalink.appdisplay.AppDisplayClient
+            val service = client.service ?: return@post
+            val component = client.launchComponent(context, pkg) ?: return@post
+            if (remember) AppSettings.setAppsSideApp(context, pkg)
+            display.showSideApp(service, pkg) { id ->
+                if (id < 0) {
+                    logger.log("apps side $pkg: no small panel on the car")
+                    return@showSideApp
+                }
+                sideApp = pkg
+                if (pkg == appsCurrent) return@showSideApp
+                Thread {
+                    val out = runCatching { service.launchIn(1, component) }.getOrElse { "launch failed: $it" }
+                    logger.log("apps side $component on display $id: ${out.replace('\n', ' ')}")
                 }.start()
             }
         }
@@ -754,6 +788,7 @@ class CarSession(
         dev.caraalink.video.AppsHomePresentation.Actions(
             // Through the service, like the phone's buttons, so the driving guard sees every switch.
             onApp = { sendToService(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP, it) },
+            onSideApp = { sendToService(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP, it, side = true) },
             onHome = { homeApp()?.let { openAppsHome(it) } },
             onBack = { display.appBack() },
             onAndroidAuto = {
@@ -773,10 +808,11 @@ class CarSession(
         )
     }
 
-    private fun sendToService(action: String, pkg: String?) {
+    private fun sendToService(action: String, pkg: String?, side: Boolean = false) {
         context.startService(
             android.content.Intent(context, dev.caraalink.service.UsbLinkForegroundService::class.java).setAction(action)
-                .apply { pkg?.let { putExtra(dev.caraalink.service.UsbLinkForegroundService.EXTRA_PACKAGE, it) } },
+                .apply { pkg?.let { putExtra(dev.caraalink.service.UsbLinkForegroundService.EXTRA_PACKAGE, it) } }
+                .apply { if (side) putExtra(dev.caraalink.service.UsbLinkForegroundService.EXTRA_SIDE, true) },
         )
     }
 

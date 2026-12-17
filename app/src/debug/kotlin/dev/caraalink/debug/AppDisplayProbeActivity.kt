@@ -114,6 +114,15 @@ class AppDisplayProbeActivity : Activity() {
                     onHome = { Log.i(TAG, "home: home"); open(apps.first()) },
                     onBack = { Log.i(TAG, "home: back"); display.appBack() },
                     onAndroidAuto = { Log.i(TAG, "home: android auto") },
+                    onSideApp = { side ->
+                        Log.i(TAG, "home: side $side")
+                        display.showSideApp(service, side) { id ->
+                            val c = AppDisplayClient.launchComponent(this, side)
+                            if (id >= 0 && c != null && side != target) Thread {
+                                Log.i(TAG, "side launch: ${runCatching { service.launchIn(1, c) }.getOrElse { it.toString() }}")
+                            }.start()
+                        }
+                    },
                     onNextLayout = {
                         val all = dev.caraalink.settings.AppSettings.AppsLayout.entries
                         layout = all[(all.indexOf(layout) + 1) % all.size]
@@ -121,7 +130,9 @@ class AppDisplayProbeActivity : Activity() {
                         open(target)
                     },
                 )
-                display.showAppsHome(service, layout!!, target, apps, actions) { id -> launch(id, target) }
+                // --es side <pkg>: the small panel's app; else the navigation app, as CarSession picks it.
+                val side = intent.getStringExtra("side") ?: AppDisplayClient.navigationApp(this)
+                display.showAppsHome(service, layout!!, target, apps, actions, side) { id -> launch(id, target) }
             } else {
                 display.showApp(service, target, apps, onClose = { Log.i(TAG, "rail: close") }, onSwitch = { Log.i(TAG, "rail: switch $it"); open(it) }) { id -> launch(id, target) }
             }
@@ -132,9 +143,12 @@ class AppDisplayProbeActivity : Activity() {
             // "x,y;x,y;...": taps through CarDisplay.touch, as the car sends them, 2.5 s apart.
             val taps = intent.getStringExtra("taps") ?: intent.getFloatExtra("x", -1f).takeIf { it >= 0 }?.let { "$it,${intent.getFloatExtra("y", 0f)}" }
             taps?.split(';')?.forEach { tap ->
-                val (x, y) = tap.split(',').map { it.trim().toFloat() }
-                Log.i(TAG, "tap $x,$y")
+                // "x,y" taps; "x,y,L" holds for a long press.
+                val parts = tap.split(',').map { it.trim() }
+                val (x, y) = parts.take(2).map { it.toFloat() }
+                Log.i(TAG, "tap $tap")
                 display.touch(android.view.MotionEvent.ACTION_DOWN, x, y)
+                if (parts.getOrNull(2) == "L") Thread.sleep(900)
                 display.touch(android.view.MotionEvent.ACTION_UP, x, y)
                 Thread.sleep(intent.getIntExtra("gap", 2500).toLong())
             }

@@ -291,6 +291,14 @@ object AppSettings {
     fun setAppsLayout(context: Context, layout: AppsLayout) = prefs(context).edit().putString("apps_layout", layout.key).apply()
     fun appsLayoutOf(key: String?): AppsLayout = AppsLayout.entries.firstOrNull { it.key == key } ?: AppsLayout.DASHBOARD
 
+    /** The app in the dashboard's small panel, as the driver last picked it; null: the navigation app. */
+    fun appsSideApp(context: Context): String? = prefs(context).getString("apps_side_app", null)
+    fun setAppsSideApp(context: Context, pkg: String) = prefs(context).edit().putString("apps_side_app", pkg).apply()
+
+    /** The small panel's app: the driver's pick while it is still offered, else [navigation] (may be none). */
+    fun sideAppOf(picked: String?, offered: List<String>, navigation: String?): String? =
+        picked?.takeIf { it in offered } ?: navigation
+
     /** Phone apps on the car through the app's own shell service (appdisplay/). Off until the driver turns it on. */
     fun carAppsOn(context: Context): Boolean = prefs(context).getBoolean("car_apps_on", false)
     fun setCarAppsOn(context: Context, on: Boolean) = prefs(context).edit().putBoolean("car_apps_on", on).apply()

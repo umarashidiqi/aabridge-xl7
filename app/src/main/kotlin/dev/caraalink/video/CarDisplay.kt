@@ -174,6 +174,7 @@ class CarDisplay(
         pkg: String,
         apps: List<String>,
         actions: AppsHomePresentation.Actions,
+        sideApp: String?,
         onShown: (Int) -> Unit,
     ) = main.post {
         val display = carDisplay?.display
@@ -181,7 +182,7 @@ class CarDisplay(
         // Back that empties the display opens the home app again rather than leaving a black screen.
         appOnClose = actions.onHome
         appsHomeArgs = {
-            AppsHomePresentation(context, display, service, layout, apps, pkg, actions, ::onAppSurface,
+            AppsHomePresentation(context, display, service, layout, apps, pkg, actions, sideApp, ::onAppSurface,
                 onRebuild = { main.post { if (mode == Mode.APPS) showCurrent() } })
         }
         val home = presentation as? AppsHomePresentation
@@ -227,15 +228,52 @@ class CarDisplay(
     private fun currentAppSurface(): AppSurfaceView? =
         appWindow?.surfaceView ?: (presentation as? AppsHomePresentation)?.surfaceView
 
+    /** The dashboard's small panel: a second shell display (slot 1), made when the panel first shows an app. */
+    private var sideDisplayId = -1
+    /** The small panel's latest surface, kept for when its display is made after the view got one. */
+    private var sideSurface: SideSurface? = null
+    private class SideSurface(val surface: Surface, val w: Int, val h: Int, val dpi: Int)
+
+    /**
+     * [pkg] in the dashboard's small panel. [onShown] gets its display id to open it on, or -1 when the
+     * dashboard is not on the car (another layout, Android Auto).
+     */
+    fun showSideApp(service: dev.caraalink.appdisplay.IAppDisplay, pkg: String, onShown: (Int) -> Unit) = main.post {
+        val home = presentation as? AppsHomePresentation
+        if (mode != Mode.APPS || home?.sideSurface == null || appDisplay == null) return@post onShown(-1)
+        home.setSideApp(pkg)
+        if (sideDisplayId < 0) {
+            val kept = sideSurface
+            val (w, h) = kept?.let { it.w to it.h } ?: (SIDE_W to SIDE_H)
+            val id = runCatching { service.createIn(1, kept?.surface, w, h, kept?.dpi ?: dpiFor(w, h)) }
+                .onFailure { logger.log("side display failed: $it") }.getOrDefault(-1)
+            if (id < 0) return@post onShown(-1)
+            sideDisplayId = id
+            logger.log("side display $id made")
+        }
+        onShown(sideDisplayId)
+    }
+
     /** Hands [view]'s surface to the shell's display, unless [view] has been replaced already. */
     private fun onAppSurface(view: AppSurfaceView, surface: Surface?, w: Int, h: Int, dpi: Int) {
         val app = appDisplay ?: return
+        if (view.slot == 1) return onSideSurface(app, view, surface, w, h, dpi)
         if (view !== currentAppSurface()) {
             if (surface == null) logger.log("app surface gone (stale view, ignored)")
             return
         }
         logger.log(if (surface != null) "app surface ${w}x$h" else "app surface gone")
         runCatching { app.setSurface(surface, w, h, dpi) }.onFailure { logger.log("app surface: $it") }
+    }
+
+    private fun onSideSurface(app: dev.caraalink.appdisplay.IAppDisplay, view: AppSurfaceView, surface: Surface?, w: Int, h: Int, dpi: Int) {
+        // A replaced panel's late "gone" is ignored; with no panel left (another layout), it takes the surface away.
+        val now = (presentation as? AppsHomePresentation)?.sideSurface
+        if (view !== now && (now != null || surface != null)) return
+        sideSurface = surface?.let { SideSurface(it, w, h, dpi) }
+        if (sideDisplayId < 0) return
+        logger.log(if (surface != null) "side surface ${w}x$h" else "side surface gone")
+        runCatching { app.setSurfaceIn(1, surface, w, h, dpi) }.onFailure { logger.log("side surface: $it") }
     }
 
     /** (Re)builds the app window on top; the shell's display and its apps carry on underneath. */
@@ -267,6 +305,9 @@ class CarDisplay(
         appOnClose = null
         appDisplay = null
         appDisplayId = -1
+        sideDisplayId = -1
+        sideSurface = null
+        // Both slots: the small panel's apps close with the main area's.
         runCatching { app.release() }
         logger.log("app display off the car")
     }
@@ -442,6 +483,9 @@ class CarDisplay(
 
     companion object {
         private const val NOTICE_MS = 4_000L
+        /** The small panel's display before its view has a size: about the dashboard's side column. */
+        private const val SIDE_W = 300
+        private const val SIDE_H = 390
         /** Long enough for an app to finish after Back before the display is checked. */
         private const val BACK_SETTLE_MS = 700L
     }
@@ -454,6 +498,8 @@ class CarDisplay(
         appsHomeLayout = null
         runCatching { appDisplay?.release() }
         appDisplay = null
+        sideDisplayId = -1
+        sideSurface = null
         showingApp = false
         phoneMirror?.release()
         phoneMirror = null

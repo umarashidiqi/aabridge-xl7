@@ -29,6 +29,9 @@ class DashboardLayout(
     private val apps: List<String>,
     current: String,
     private val actions: AppsHomePresentation.Actions,
+    /** The small panel: a second phone app (the shell's display slot 1), shown in the side column's third tab. */
+    private val side: AppSurfaceView,
+    sideApp: String?,
 ) : FrameLayout(context) {
 
     private val speedometer = Speedometer(context)
@@ -42,6 +45,16 @@ class DashboardLayout(
     private val sideBody = FrameLayout(context)
     private val videoTab = label(14f, Glass.TEXT, 700)
     private val appsTab = label(14f, Glass.TEXT, 700)
+    private val sideTab = label(14f, Glass.TEXT, 700)
+    private var sideApp = sideApp
+    /** The small panel's app is in the middle now: the panel says so instead of a black square. */
+    private val sideNote = label(13f, Glass.MUTED, 600).apply {
+        gravity = Gravity.CENTER
+        setPadding(dp(12), dp(12), dp(12), dp(12))
+        setBackgroundColor(android.graphics.Color.rgb(24, 20, 38))
+    }
+    private val sidePanel = FrameLayout(context)
+    private var shownTab = TAB_VIDEOS
     private var player: CarVideoPlayer? = null
     private val notice = label(16f, Glass.TEXT, 600).apply {
         gravity = Gravity.CENTER
@@ -100,7 +113,7 @@ class DashboardLayout(
         }, LinearLayout.LayoutParams(dp(52), dp(52)).apply { setMargins(0, dp(4), 0, dp(4)) })
         button(R.drawable.ic_home, R.string.apps_home, actions.onHome)
         button(R.drawable.ic_arrow_back, R.string.car_apps_back_key, actions.onBack)
-        button(R.drawable.ic_site_video, R.string.dash_videos) { showSide(videos = true) }
+        button(R.drawable.ic_site_video, R.string.dash_videos) { showSide(TAB_VIDEOS) }
         button(R.drawable.ic_layout, R.string.apps_layout_next, actions.onNextLayout)
         button(R.drawable.ic_car, R.string.mode_aa, actions.onAndroidAuto)
     }
@@ -183,28 +196,77 @@ class DashboardLayout(
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(dp(8), dp(8), dp(8), 0)
-                fun tab(view: TextView, text: Int, videos: Boolean) = addView(view.apply {
-                    setText(text)
+                fun tab(view: TextView, which: Int) = addView(view.apply {
                     gravity = Gravity.CENTER
-                    setPadding(dp(8), dp(8), dp(8), dp(8))
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPadding(dp(4), dp(8), dp(4), dp(8))
                     isClickable = true
-                    setOnClickListener { showSide(videos) }
+                    setOnClickListener { showSide(which) }
                 }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-                tab(videoTab, R.string.dash_videos, true)
-                tab(appsTab, R.string.car_apps_tile, false)
+                videoTab.setText(R.string.dash_videos)
+                appsTab.setText(R.string.car_apps_tile)
+                tab(videoTab, TAB_VIDEOS)
+                tab(appsTab, TAB_APPS)
+                tab(sideTab, TAB_SIDE)
             })
             addView(sideBody, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         }), LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, SIDE_WEIGHT).apply { marginStart = gap })
-        // Videos when the phone lets us read them, else the driver's apps.
-        showSide(videos = dev.caraalink.car.VideoLibrary.granted(context))
+        sidePanel.apply {
+            clipToOutline = true
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: android.graphics.Outline) =
+                    outline.setRoundRect(0, 0, view.width, view.height, dp(12).toFloat())
+            }
+            addView(side, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            addView(sideNote, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        }
+        updateSide()
+        // The small panel's app (navigation) when there is one; else videos when the phone lets us read them, else the apps.
+        when {
+            sideApp != null -> {
+                showSide(TAB_SIDE)
+                sideApp?.let { pkg -> post { if (pkg != current) actions.onSideApp(pkg) } }
+            }
+            dev.caraalink.car.VideoLibrary.granted(context) -> showSide(TAB_VIDEOS)
+            else -> showSide(TAB_APPS)
+        }
     }
 
-    /** The side column's videos or the driver's apps, with its tab lit. */
-    private fun showSide(videos: Boolean) {
+    /** The side column's videos, the driver's apps or the small panel's app, with its tab lit. */
+    private fun showSide(which: Int) {
+        if (which == TAB_SIDE && sideApp == null) return
+        shownTab = which
         sideBody.removeAllViews()
-        sideBody.addView(if (videos) videoList() else appList(), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        videoTab.setTextColor(if (videos) Glass.GREEN_TEXT else Glass.MUTED)
-        appsTab.setTextColor(if (videos) Glass.MUTED else Glass.GREEN_TEXT)
+        val body = when (which) {
+            TAB_VIDEOS -> videoList()
+            TAB_APPS -> appList()
+            else -> sidePanel
+        }
+        sideBody.addView(body, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
+            if (which == TAB_SIDE) setMargins(dp(6), dp(2), dp(6), dp(6))
+        })
+        videoTab.setTextColor(if (which == TAB_VIDEOS) Glass.GREEN_TEXT else Glass.MUTED)
+        appsTab.setTextColor(if (which == TAB_APPS) Glass.GREEN_TEXT else Glass.MUTED)
+        sideTab.setTextColor(if (which == TAB_SIDE) Glass.GREEN_TEXT else Glass.MUTED)
+    }
+
+    /** The third tab's name and the panel's note, for [sideApp] beside [current]. */
+    private fun updateSide() {
+        val pkg = sideApp
+        sideTab.visibility = if (pkg == null) GONE else VISIBLE
+        if (pkg == null) return
+        val name = AppDisplayClient.label(context, pkg)
+        sideTab.text = name
+        sideNote.text = context.getString(R.string.dash_side_in_main, name)
+        sideNote.visibility = if (pkg == current) VISIBLE else GONE
+    }
+
+    /** The driver held a dock tile (or the car put a map there): [pkg] now in the small panel, shown. */
+    fun setSideApp(pkg: String) {
+        sideApp = pkg
+        updateSide()
+        showSide(TAB_SIDE)
     }
 
     /** The phone's videos, newest first, with thumbnails loaded off the main thread. */
@@ -332,6 +394,7 @@ class DashboardLayout(
                     setPadding(dp(8), dp(8), dp(8), dp(8))
                     isClickable = true
                     setOnClickListener { actions.onApp(pkg) }
+                    setOnLongClickListener { actions.onSideApp(pkg); true }
                     addView(ImageView(context).apply { appIcon(pkg)?.let(::setImageDrawable) }, LinearLayout.LayoutParams(dp(32), dp(32)))
                     addView(label(15f, Glass.TEXT, 600).apply {
                         text = AppDisplayClient.label(context, pkg)
@@ -349,13 +412,17 @@ class DashboardLayout(
         orientation = LinearLayout.HORIZONTAL
         // The rest are in the side column.
         apps.take(DOCK_APPS).forEachIndexed { i, pkg ->
-            addView(dockTile(appIcon(pkg), R.drawable.ic_apps, AppDisplayClient.label(context, pkg), pkg == current) { actions.onApp(pkg) }
+            addView(dockTile(appIcon(pkg), R.drawable.ic_apps, AppDisplayClient.label(context, pkg), pkg == current,
+                onLongClick = { actions.onSideApp(pkg) }) { actions.onApp(pkg) }
                 .also { dockTiles[pkg] = it },
                 LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { if (i > 0) marginStart = gap })
         }
     }
 
-    private fun dockTile(icon: android.graphics.drawable.Drawable?, glyph: Int, name: String, selected: Boolean, onClick: () -> Unit) =
+    private fun dockTile(
+        icon: android.graphics.drawable.Drawable?, glyph: Int, name: String, selected: Boolean,
+        onLongClick: (() -> Unit)? = null, onClick: () -> Unit,
+    ) =
         LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -363,6 +430,8 @@ class DashboardLayout(
             isClickable = true
             contentDescription = name
             setOnClickListener { onClick() }
+            // Held down: that app in the small panel instead.
+            onLongClick?.let { long -> setOnLongClickListener { long(); true } }
             addView(ImageView(context).apply {
                 if (icon != null) setImageDrawable(icon) else {
                     setImageResource(glyph)
@@ -383,8 +452,13 @@ class DashboardLayout(
     fun setCurrent(pkg: String) {
         // An app picked on the dock or rail replaces the video.
         closePlayer()
+        val was = current
         current = pkg
         dockTiles.forEach { (p, tile) -> tile.background = tileBackground(p == pkg) }
+        updateSide()
+        // The small panel's app went to the middle and the middle has moved on: back to the panel with it.
+        val small = sideApp
+        if (small != null && was == small && pkg != small) actions.onSideApp(small)
     }
 
     // ---- Refresh ----
@@ -462,5 +536,8 @@ class DashboardLayout(
         const val DOCK_APPS = 6
         /** ParkedRule.STOP_LIMIT_MPS (2.8 m/s) in km/h: above this the guard stops a video. */
         const val MOVING_KMH = 10
+        private const val TAB_VIDEOS = 0
+        private const val TAB_APPS = 1
+        private const val TAB_SIDE = 2
     }
 }

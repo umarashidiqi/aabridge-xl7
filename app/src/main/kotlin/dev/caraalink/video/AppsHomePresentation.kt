@@ -26,6 +26,8 @@ class AppsHomePresentation(
     private val apps: List<String>,
     private var current: String,
     private val actions: Actions,
+    /** The dashboard's small panel app (the navigation app unless the driver picked another); null: none. */
+    private val sideApp: String?,
     /** Through CarDisplay, which ignores a replaced view's late "surface gone". */
     private val onSurface: (view: AppSurfaceView, surface: Surface?, width: Int, height: Int, dpi: Int) -> Unit,
     /** Builds this screen again (the panel hidden or brought back); the app keeps running meanwhile. */
@@ -39,9 +41,14 @@ class AppsHomePresentation(
         val onBack: () -> Unit,
         val onAndroidAuto: () -> Unit,
         val onNextLayout: () -> Unit,
+        /** [pkg] in the dashboard's small panel (a dock tile held down, or the panel showing its app). */
+        val onSideApp: (pkg: String) -> Unit = {},
     )
 
     lateinit var surfaceView: AppSurfaceView
+        private set
+    /** The dashboard's small panel (the shell's second display); null in the other layouts. */
+    var sideSurface: AppSurfaceView? = null
         private set
     private var rail: AppRail? = null
     private var dashboard: DashboardLayout? = null
@@ -52,7 +59,10 @@ class AppsHomePresentation(
         root = FrameLayout(context)
         root.addView(when (layout) {
             AppSettings.AppsLayout.PANEL -> panel()
-            AppSettings.AppsLayout.DASHBOARD -> DashboardLayout(context, surfaceView, apps, current, actions).also { dashboard = it }
+            AppSettings.AppsLayout.DASHBOARD -> {
+                val side = AppSurfaceView(context, service, onSurface, slot = 1).also { sideSurface = it }
+                DashboardLayout(context, surfaceView, apps, current, actions, side, sideApp).also { dashboard = it }
+            }
             AppSettings.AppsLayout.FULL -> full()
         }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
@@ -145,6 +155,11 @@ class AppsHomePresentation(
         current = pkg
         rail?.setCurrent(pkg)
         dashboard?.setCurrent(pkg)
+    }
+
+    /** The app now in the dashboard's small panel. */
+    fun setSideApp(pkg: String) {
+        dashboard?.setSideApp(pkg)
     }
 
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()

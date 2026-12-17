@@ -14,6 +14,7 @@ interface IAppDisplay {
     /** A touch in display pixels, any number of pointers. */
     oneway void motion(in MotionEvent event) = 4;
     oneway void key(int keyCode) = 5;
+    /** Every slot. */
     void release() = 6;
     /** The package on top of the display, or "" when nothing is left on it. */
     String topPackage() = 7;
@@ -24,6 +25,14 @@ interface IAppDisplay {
      * from then on, and only on a display that ignores orientation requests (the car's), never the phone's.
      */
     String fitToCar(String pkg) = 9;
+
+    // The same per slot: 0 is the main app area (what the calls above use), 1 the dashboard's small panel.
+    int createIn(int slot, in Surface surface, int width, int height, int dpi) = 10;
+    void setSurfaceIn(int slot, in Surface surface, int width, int height, int dpi) = 11;
+    String launchIn(int slot, String component) = 12;
+    oneway void motionIn(int slot, in MotionEvent event) = 13;
+    void releaseIn(int slot) = 14;
+    String topPackageIn(int slot) = 15;
     /** Stops the shell process (kept at Shizuku's old transaction number, so an old process still understands it). */
     void destroy() = 16777114;
 }

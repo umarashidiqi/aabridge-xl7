@@ -18,42 +18,51 @@ import android.view.Surface
 import kotlin.system.exitProcess
 
 /**
- * Runs as the shell user inside Shizuku, not in the app: only the shell (or the system) may create
+ * Runs as the shell user (ShellMain), not in the app: only the shell (or the system) may create
  * a display that other apps' activities can be opened on and receive injected input. The display
  * draws straight into the car encoder's surface, so a phone app shows on the car while the phone's
  * own screen stays free. Same mechanism as `scrcpy --new-display`.
  */
 class AppDisplayService : IAppDisplay.Stub() {
 
-    private var display: VirtualDisplay? = null
+    /** Slot 0: the car's main app area; slot 1: the dashboard's small panel. */
+    private val displays = HashMap<Int, VirtualDisplay>()
+
+    private fun idOf(slot: Int): Int? = synchronized(this) { displays[slot]?.display?.displayId }
+
+    override fun create(surface: Surface?, width: Int, height: Int, dpi: Int): Int = createIn(0, surface, width, height, dpi)
 
     @Synchronized
-    override fun create(surface: Surface?, width: Int, height: Int, dpi: Int): Int {
-        releaseDisplay()
+    override fun createIn(slot: Int, surface: Surface?, width: Int, height: Int, dpi: Int): Int {
+        releaseSlot(slot)
         val dm = displayManager()
-        val vd = dm.createVirtualDisplay("CarAALink-apps", width, height, dpi, surface, FLAGS)
+        val vd = dm.createVirtualDisplay("CarAALink-apps-$slot", width, height, dpi, surface, FLAGS)
             ?: return -1
-        display = vd
+        displays[slot] = vd
         val id = vd.display.displayId
         // A keyboard for Maps or Chrome search shows on the car, not on the phone.
         runCatching { setImePolicyLocal(id) }.onFailure { Log.w(TAG, "IME policy: $it") }
         // Portrait-only apps (Facebook, Instagram) fill the landscape car screen instead of a narrow strip,
         // with [fitToCar]. Only this display: it goes away with it.
         run("wm", "set-ignore-orientation-request", "-d", id.toString(), "true")
-        Log.i(TAG, "display $id at ${width}x$height/$dpi")
+        Log.i(TAG, "display $id (slot $slot) at ${width}x$height/$dpi")
         return id
     }
 
+    override fun setSurface(surface: Surface?, width: Int, height: Int, dpi: Int) = setSurfaceIn(0, surface, width, height, dpi)
+
     @Synchronized
-    override fun setSurface(surface: Surface?, width: Int, height: Int, dpi: Int) {
-        val vd = display ?: return
+    override fun setSurfaceIn(slot: Int, surface: Surface?, width: Int, height: Int, dpi: Int) {
+        val vd = displays[slot] ?: return
         if (surface != null) vd.resize(width, height, dpi)
         vd.surface = surface
     }
 
-    override fun launch(component: String): String {
-        val id = synchronized(this) { display?.display?.displayId } ?: return "no display"
-        // An app already open on the phone gets its start delivered there, not here: move its task over first.
+    override fun launch(component: String): String = launchIn(0, component)
+
+    override fun launchIn(slot: Int, component: String): String {
+        val id = idOf(slot) ?: return "no display"
+        // An app already open elsewhere (the phone, the other slot) gets its start delivered there, not here: move its task over first.
         val moved = rootTaskOf(component.substringBefore('/'))
             ?.takeIf { (_, display) -> display != id }
             ?.let { (task, display) -> run("am", "display", "move-stack", task.toString(), id.toString()); "moved task $task from display $display; " }
@@ -71,8 +80,10 @@ class AppDisplayService : IAppDisplay.Stub() {
     override fun grantSecureSettings(pkg: String): String =
         run("pm", "grant", pkg, "android.permission.WRITE_SECURE_SETTINGS").ifEmpty { "ok" }
 
-    override fun topPackage(): String {
-        val id = synchronized(this) { display?.display?.displayId } ?: return ""
+    override fun topPackage(): String = topPackageIn(0)
+
+    override fun topPackageIn(slot: Int): String {
+        val id = idOf(slot) ?: return ""
         var onOurs = false
         for (line in run("am", "stack", "list").lines()) {
             val rootMatch = ROOT_TASK.find(line)
@@ -106,14 +117,16 @@ class AppDisplayService : IAppDisplay.Stub() {
         return out
     }
 
-    override fun motion(event: MotionEvent) {
-        val id = synchronized(this) { display?.display?.displayId } ?: return
+    override fun motion(event: MotionEvent) = motionIn(0, event)
+
+    override fun motionIn(slot: Int, event: MotionEvent) {
+        val id = idOf(slot) ?: return
         event.source = InputDevice.SOURCE_TOUCHSCREEN
         inject(event, id)
     }
 
     override fun key(keyCode: Int) {
-        val id = synchronized(this) { display?.display?.displayId } ?: return
+        val id = idOf(0) ?: return
         val now = SystemClock.uptimeMillis()
         for (action in intArrayOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
             val ev = KeyEvent(now, now, action, keyCode, 0, 0, -1, 0, 0, InputDevice.SOURCE_KEYBOARD)
@@ -121,17 +134,22 @@ class AppDisplayService : IAppDisplay.Stub() {
         }
     }
 
+    /** Every slot: the car is done with apps. */
     @Synchronized
-    override fun release() = releaseDisplay()
+    override fun release() {
+        for (slot in displays.keys.toList()) releaseSlot(slot)
+    }
+
+    @Synchronized
+    override fun releaseIn(slot: Int) = releaseSlot(slot)
 
     override fun destroy() {
-        releaseDisplay()
+        release()
         exitProcess(0)
     }
 
-    private fun releaseDisplay() {
-        display?.release()
-        display = null
+    private fun releaseSlot(slot: Int) {
+        displays.remove(slot)?.release()
     }
 
     private fun inject(event: InputEvent, displayId: Int) {

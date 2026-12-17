@@ -29,6 +29,8 @@ class AppSurfaceView(
     context: Context,
     private val service: IAppDisplay,
     private val onSurface: (view: AppSurfaceView, surface: Surface?, width: Int, height: Int, dpi: Int) -> Unit,
+    /** Which of the shell's displays: 0 the main app area, 1 the dashboard's small panel. */
+    val slot: Int = 0,
 ) : FrameLayout(context) {
 
     init {
@@ -48,7 +50,7 @@ class AppSurfaceView(
         surface.setOnTouchListener { _, ev ->
             // Already in the surface's own pixels, which are the display's.
             val copy = MotionEvent.obtain(ev)
-            runCatching { service.motion(copy) }
+            runCatching { service.motionIn(slot, copy) }
             copy.recycle()
             true
         }

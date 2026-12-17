@@ -113,7 +113,9 @@ class UsbLinkForegroundService : Service() {
             ACTION_SET_MODE -> setMode(
                 AppSettings.carModeOf(intent.getStringExtra(EXTRA_MODE)),
             )
-            ACTION_SHOW_APP -> intent.getStringExtra(EXTRA_PACKAGE)?.let { showApp(it) }
+            ACTION_SHOW_APP -> intent.getStringExtra(EXTRA_PACKAGE)?.let {
+                if (intent.getBooleanExtra(EXTRA_SIDE, false)) showSideApp(it) else showApp(it)
+            }
             ACTION_HIDE_APP -> {
                 appGuard.stop()
                 session?.hideAppScreen()
@@ -169,19 +171,27 @@ class UsbLinkForegroundService : Service() {
     private val appGuard: ParkedGuard by lazy {
         ParkedGuard(this) { kmh ->
             handler.post {
+                val client = dev.caraalink.appdisplay.AppDisplayClient
                 val pkg = ConnectionStateHolder.snapshot.appScreen
-                if (pkg == null) {
+                val small = session?.sideApp
+                if (pkg == null && small == null) {
                     appGuard.stop()
                     return@post
                 }
-                if (dev.caraalink.appdisplay.AppDisplayClient.isNavigation(pkg)) return@post
+                val mainOk = pkg == null || client.isNavigation(pkg)
+                val smallOk = small == null || client.isNavigation(small)
+                if (mainOk && smallOk) return@post
                 phoneLog.log("app on the car: closed, car moving at $kmh km/h")
                 appGuard.stop()
-                // Without Android Auto there is nothing to fall back to but a map.
-                if (AppSettings.carMode(this) == AppSettings.CarMode.APPS) {
-                    dev.caraalink.appdisplay.AppDisplayClient.navigationApp(this)?.let { session?.openAppsHome(it) }
-                } else {
-                    session?.hideAppScreen()
+                // The small panel's own app gives way to the map, without forgetting the driver's pick.
+                if (!smallOk) client.navigationApp(this)?.let { session?.openSideApp(it, remember = false) }
+                if (!mainOk) {
+                    // Without Android Auto there is nothing to fall back to but a map.
+                    if (AppSettings.carMode(this) == AppSettings.CarMode.APPS) {
+                        client.navigationApp(this)?.let { session?.openAppsHome(it) }
+                    } else {
+                        session?.hideAppScreen()
+                    }
                 }
                 // The driver is looking at the car, not the phone.
                 session?.carNotice(getString(R.string.car_apps_moving))
@@ -199,7 +209,26 @@ class UsbLinkForegroundService : Service() {
         // One thing on the car at a time: the phone screen gives way to the app.
         stopPhoneScreen("phone app on the car", askAgain = false)
         session?.showAppScreen(pkg)
-        if (!nav && guarded()) appGuard.start() else appGuard.stop()
+        guardApps(pkg, session?.sideApp)
+    }
+
+    /** The guard runs while the main area or the small panel holds anything but navigation. */
+    private fun guardApps(main: String?, small: String?) {
+        val client = dev.caraalink.appdisplay.AppDisplayClient
+        val other = listOfNotNull(main, small).any { !client.isNavigation(it) }
+        if (other && guarded()) appGuard.start() else appGuard.stop()
+    }
+
+    /** [pkg] in the dashboard's small panel: navigation always, anything else only while parked. */
+    private fun showSideApp(pkg: String) {
+        val nav = dev.caraalink.appdisplay.AppDisplayClient.isNavigation(pkg)
+        if (!nav && guarded() && !appGuard.mayStart()) {
+            phoneLog.log("app on the car: $pkg refused for the small panel, car moving")
+            session?.carNotice(getString(R.string.dash_side_refused))
+            return
+        }
+        session?.openSideApp(pkg)
+        guardApps(ConnectionStateHolder.snapshot.appScreen, pkg)
     }
 
     /** The driver picked a mode on Home while the car is connected. */
@@ -777,6 +806,8 @@ class UsbLinkForegroundService : Service() {
         const val ACTION_SHOW_APP = "dev.caraalink.service.action.SHOW_APP"
         const val ACTION_HIDE_APP = "dev.caraalink.service.action.HIDE_APP"
         const val EXTRA_PACKAGE = "package"
+        /** With [ACTION_SHOW_APP]: in the dashboard's small panel, not the main area. */
+        const val EXTRA_SIDE = "side"
         private const val PHONE_CHANNEL_ID = "phone_screen"
         private const val PHONE_NOTIFICATION_ID = 5
         private const val HOTSPOT_CHANNEL_ID = "hotspot_off"
