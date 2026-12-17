@@ -74,6 +74,70 @@ class AppsHomePresentation(
     private lateinit var root: FrameLayout
     private var fullscreen: View? = null
 
+    // ---- The app's own full screen (YouTube's ⛶) across the whole car screen ----
+
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    @Volatile private var watching = false
+    private var immersive = false
+    /** The driver asked for the layout back: stays so until the app leaves its full screen. */
+    private var keepLayout = false
+    private var appHome: Triple<ViewGroup, Int, ViewGroup.LayoutParams>? = null
+    private var exitButton: View? = null
+
+    override fun onStart() {
+        super.onStart()
+        watching = true
+        // Asks the shell about once a second whether the app has hidden its system bars.
+        Thread({
+            while (watching) {
+                val on = runCatching { service.immersiveIn(0) }.getOrDefault(false)
+                main.post { setImmersive(on) }
+                try { Thread.sleep(WATCH_MS) } catch (_: InterruptedException) { break }
+            }
+        }, "app-fullscreen").apply { isDaemon = true }.start()
+    }
+
+    override fun onStop() {
+        watching = false
+        super.onStop()
+    }
+
+    /**
+     * The app went full screen inside its area: lift it over the whole car screen, AA Bridge's own
+     * controls hidden, until it comes back out, or the driver taps the small button in the corner. YouTube
+     * hides its bars on the whole watch page in landscape, not only behind its ⛶, so that page goes full
+     * screen too. Not while the dashboard plays a phone video in its place.
+     */
+    private fun setImmersive(on: Boolean) {
+        if (!on) keepLayout = false
+        if (on && keepLayout) return
+        if (on == immersive || !watching) return
+        val app = surfaceView
+        val layoutView = root.getChildAt(0) ?: return
+        if (on) {
+            if (app.visibility != View.VISIBLE) return
+            val parent = app.parent as? ViewGroup ?: return
+            appHome = Triple(parent, parent.indexOfChild(app), app.layoutParams)
+            parent.removeView(app)
+            layoutView.visibility = View.INVISIBLE
+            root.addView(app, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            exitButton = layoutButton().also {
+                root.addView(it, FrameLayout.LayoutParams(dp(40), dp(40), android.view.Gravity.TOP or android.view.Gravity.START).apply {
+                    setMargins(dp(8), dp(8), 0, 0)
+                })
+            }
+        } else {
+            val (parent, index, params) = appHome ?: return
+            exitButton?.let { root.removeView(it) }
+            exitButton = null
+            root.removeView(app)
+            parent.addView(app, index.coerceAtMost(parent.childCount), params)
+            layoutView.visibility = View.VISIBLE
+            appHome = null
+        }
+        immersive = on
+    }
+
     /** The controls without the driver's apps, for layouts where the panel's dock switches them. */
     private fun controls() = listOf(
         AppRail.Action(R.drawable.ic_home, context.getString(R.string.apps_home), actions.onHome),
@@ -163,6 +227,28 @@ class AppsHomePresentation(
     /** The app now in the dashboard's small panel. */
     fun setSideApp(pkg: String) {
         dashboard?.setSideApp(pkg)
+    }
+
+    /** A faint round button over the full-screen app: the layout back, the app kept as it is. */
+    private fun layoutButton() = android.widget.ImageView(context).apply {
+        setImageResource(R.drawable.ic_fullscreen_exit)
+        imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+        setPadding(dp(9), dp(9), dp(9), dp(9))
+        alpha = 0.75f
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(android.graphics.Color.argb(150, 0, 0, 0))
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+        }
+        contentDescription = context.getString(R.string.dash_shrink)
+        isClickable = true
+        setOnClickListener {
+            setImmersive(false)
+            keepLayout = true
+        }
+    }
+
+    private companion object {
+        const val WATCH_MS = 800L
     }
 
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()

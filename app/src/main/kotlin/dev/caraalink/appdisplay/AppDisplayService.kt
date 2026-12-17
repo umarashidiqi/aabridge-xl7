@@ -74,6 +74,11 @@ class AppDisplayService : IAppDisplay.Stub() {
             "-f", "0x10040000", "-n", component)
     }
 
+    override fun immersiveIn(slot: Int): Boolean {
+        val id = idOf(slot) ?: return false
+        return immersiveOn(run("dumpsys", "window", "windows"), id)
+    }
+
     override fun forceStop(pkg: String): String = run("am", "force-stop", pkg).ifEmpty { "ok" }
 
     override fun fitToCar(pkg: String): String =
@@ -201,6 +206,29 @@ class AppDisplayService : IAppDisplay.Stub() {
     }
 
     companion object {
+        /**
+         * From `dumpsys window windows`: a visible app window on display [id] that asked to hide the status
+         * bar, which is what an app's own full screen does (`Requested non-default-visibility types`).
+         */
+        fun immersiveOn(dump: String, id: Int): Boolean {
+            var ours = false
+            var app = false
+            var visible = false
+            for (raw in dump.lineSequence()) {
+                val line = raw.trim()
+                when {
+                    line.startsWith("Window #") -> { ours = false; app = false; visible = false }
+                    line.startsWith("mDisplayId=") -> ours = line.startsWith("mDisplayId=$id ")
+                    !ours -> {}
+                    line.contains("ty=BASE_APPLICATION") -> app = true
+                    line == "isVisible=true" -> visible = true
+                    line.startsWith("Requested non-default-visibility types:") ->
+                        if (app && visible && line.contains("statusBars")) return true
+                }
+            }
+            return false
+        }
+
         private const val TAG = "AppDisplayService"
         private const val SHELL = "com.android.shell"
         private const val INJECT_ASYNC = 0

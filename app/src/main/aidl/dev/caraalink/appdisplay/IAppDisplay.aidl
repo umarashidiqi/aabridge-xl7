@@ -35,6 +35,8 @@ interface IAppDisplay {
     String topPackageIn(int slot) = 15;
     /** Closes [pkg] altogether (`am force-stop`), to open it fresh after it hung. */
     String forceStop(String pkg) = 16;
+    /** The app on top of [slot]'s display has hidden the system bars: its own full screen (a YouTube video). */
+    boolean immersiveIn(int slot) = 17;
     /** Stops the shell process (kept at Shizuku's old transaction number, so an old process still understands it). */
     void destroy() = 16777114;
 }
