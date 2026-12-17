@@ -650,4 +650,9 @@
     <string name="dash_media_needs_access">Allow notification access on the phone</string>
     <string name="car_apps_media_hint">To show what is playing in the mode without Android Auto, let AA Bridge read media players (notification access). Notifications themselves are not read.</string>
     <string name="car_apps_media_allow">Allow the music card</string>
+    <string name="dash_videos">Videos</string>
+    <string name="dash_videos_need_access">Allow video access on the phone: Settings → Android Auto display → Phone apps on the car.</string>
+    <string name="dash_videos_none">No videos on the phone yet.</string>
+    <string name="dash_video_close">Close the video</string>
+    <string name="car_apps_videos_allow">Allow the video list</string>
 </resources>

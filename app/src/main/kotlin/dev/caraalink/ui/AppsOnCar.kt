@@ -101,6 +101,15 @@ fun CarAppsSettings() {
             context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
+    // The dashboard's video list reads the phone's videos.
+    var videos by remember { mutableStateOf(dev.caraalink.car.VideoLibrary.granted(context)) }
+    val askVideos = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { videos = it }
+    if (!videos) {
+        Spacer(Modifier.height(Dash.Space.xs))
+        DashLink(stringResource(R.string.car_apps_videos_allow)) { askVideos.launch(dev.caraalink.car.VideoLibrary.permission) }
+    }
     Spacer(Modifier.height(Dash.Space.md))
     Text(stringResource(R.string.car_apps_pick), color = Dash.Text, style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(Dash.Space.xs))

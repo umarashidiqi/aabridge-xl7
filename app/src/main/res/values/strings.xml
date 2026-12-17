@@ -645,4 +645,9 @@
     <string name="dash_media_needs_access">Izinkan akses notifikasi di HP</string>
     <string name="car_apps_media_hint">Agar mode Tanpa AA bisa menampilkan lagu yang diputar, izinkan AA Bridge membaca pemutar media (akses notifikasi). Isi notifikasi tidak dibaca.</string>
     <string name="car_apps_media_allow">Izinkan kartu musik</string>
+    <string name="dash_videos">Video</string>
+    <string name="dash_videos_need_access">Izinkan akses video di HP: Pengaturan → Tampilan Android Auto → Aplikasi HP di mobil.</string>
+    <string name="dash_videos_none">Belum ada video di HP.</string>
+    <string name="dash_video_close">Tutup video</string>
+    <string name="car_apps_videos_allow">Izinkan daftar video</string>
 </resources>

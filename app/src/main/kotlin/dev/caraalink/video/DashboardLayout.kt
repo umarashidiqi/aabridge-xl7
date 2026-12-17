@@ -29,8 +29,6 @@ class DashboardLayout(
     private val apps: List<String>,
     current: String,
     private val actions: AppsHomePresentation.Actions,
-    /** The right-hand column under the player card; a list of the driver's apps until there is more to show. */
-    side: View? = null,
 ) : FrameLayout(context) {
 
     private val speedometer = Speedometer(context)
@@ -39,6 +37,16 @@ class DashboardLayout(
     private val weatherIcon = ImageView(context)
     private val dockTiles = HashMap<String, View>()
     private var playButton: ImageView? = null
+    // Before init, which builds the layout from them.
+    private val mainArea = FrameLayout(context)
+    private val sideBody = FrameLayout(context)
+    private val videoTab = label(14f, Glass.TEXT, 700)
+    private val appsTab = label(14f, Glass.TEXT, 700)
+    private var player: CarVideoPlayer? = null
+    private val notice = label(16f, Glass.TEXT, 600).apply {
+        gravity = Gravity.CENTER
+        visibility = GONE
+    }
     /** The song or video, once known (car/PhoneMedia.kt); a plain line until then. Before init: the player uses it. */
     val nowPlaying = label(15f, Glass.TEXT, 700).apply {
         maxLines = 1
@@ -62,7 +70,7 @@ class DashboardLayout(
             orientation = LinearLayout.VERTICAL
             setPadding(gap, gap, gap, gap)
             addView(topRow(gap), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(TOP_DP)))
-            addView(middle(gap, side), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = gap })
+            addView(middle(gap), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = gap })
             addView(dock(gap), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(DOCK_DP)).apply { topMargin = gap })
         }
         addView(LinearLayout(context).apply {
@@ -92,6 +100,7 @@ class DashboardLayout(
         }, LinearLayout.LayoutParams(dp(52), dp(52)).apply { setMargins(0, dp(4), 0, dp(4)) })
         button(R.drawable.ic_home, R.string.apps_home, actions.onHome)
         button(R.drawable.ic_arrow_back, R.string.car_apps_back_key, actions.onBack)
+        button(R.drawable.ic_site_video, R.string.dash_videos) { showSide(videos = true) }
         button(R.drawable.ic_layout, R.string.apps_layout_next, actions.onNextLayout)
         button(R.drawable.ic_car, R.string.mode_aa, actions.onAndroidAuto)
     }
@@ -148,16 +157,16 @@ class DashboardLayout(
                 setOnClickListener { onClick() }
             }.also { addView(it, LinearLayout.LayoutParams(dp(40), dp(40)).apply { setMargins(dp(4), 0, dp(4), 0) }) }
             key(R.drawable.ic_skip_previous) { dev.caraalink.car.PhoneMedia.previous(context) }
-            playButton = key(R.drawable.ic_play) { dev.caraalink.car.PhoneMedia.playPause(context) }
+            playButton = key(R.drawable.ic_play) { player?.toggle() ?: dev.caraalink.car.PhoneMedia.playPause(context) }
             key(R.drawable.ic_skip_next) { dev.caraalink.car.PhoneMedia.next(context) }
         }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
     }
 
     // ---- Middle: the phone app and the side column ----
 
-    private fun middle(gap: Int, side: View?) = LinearLayout(context).apply {
+    private fun middle(gap: Int) = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        addView(FrameLayout(context).apply {
+        addView(mainArea.apply {
             background = CardDrawable(dp(16).toFloat(), dp(1).toFloat())
             clipToOutline = true
             outlineProvider = object : android.view.ViewOutlineProvider() {
@@ -165,11 +174,148 @@ class DashboardLayout(
                     outline.setRoundRect(0, 0, view.width, view.height, dp(16).toFloat())
             }
             addView(app, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            addView(notice, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
+                setMargins(dp(24), dp(24), dp(24), dp(24))
+            })
         }, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
-        addView(card(side ?: appList()), LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, SIDE_WEIGHT).apply { marginStart = gap })
+        addView(card(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(dp(8), dp(8), dp(8), 0)
+                fun tab(view: TextView, text: Int, videos: Boolean) = addView(view.apply {
+                    setText(text)
+                    gravity = Gravity.CENTER
+                    setPadding(dp(8), dp(8), dp(8), dp(8))
+                    isClickable = true
+                    setOnClickListener { showSide(videos) }
+                }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+                tab(videoTab, R.string.dash_videos, true)
+                tab(appsTab, R.string.car_apps_tile, false)
+            })
+            addView(sideBody, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        }), LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, SIDE_WEIGHT).apply { marginStart = gap })
+        // Videos when the phone lets us read them, else the driver's apps.
+        showSide(videos = dev.caraalink.car.VideoLibrary.granted(context))
     }
 
-    /** Until the video list: the driver's apps as big rows. */
+    /** The side column's videos or the driver's apps, with its tab lit. */
+    private fun showSide(videos: Boolean) {
+        sideBody.removeAllViews()
+        sideBody.addView(if (videos) videoList() else appList(), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        videoTab.setTextColor(if (videos) Glass.GREEN_TEXT else Glass.MUTED)
+        appsTab.setTextColor(if (videos) Glass.MUTED else Glass.GREEN_TEXT)
+    }
+
+    /** The phone's videos, newest first, with thumbnails loaded off the main thread. */
+    private fun videoList(): View {
+        if (!dev.caraalink.car.VideoLibrary.granted(context)) {
+            return label(14f, Glass.MUTED, 600).apply {
+                setText(R.string.dash_videos_need_access)
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+            }
+        }
+        val rows = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(6), dp(4), dp(6), dp(6))
+        }
+        val scroll = android.widget.ScrollView(context).apply {
+            isVerticalScrollBarEnabled = false
+            addView(rows)
+        }
+        val thumbPx = dp(36)
+        Thread({
+            val videos = dev.caraalink.car.VideoLibrary.list(context)
+            post {
+                if (videos.isEmpty()) {
+                    rows.addView(label(14f, Glass.MUTED, 600).apply {
+                        setText(R.string.dash_videos_none)
+                        setPadding(dp(8), dp(8), dp(8), dp(8))
+                    })
+                }
+                videos.forEach { video ->
+                    val thumb = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+                    rows.addView(LinearLayout(context).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(dp(6), dp(6), dp(6), dp(6))
+                        isClickable = true
+                        setOnClickListener { playVideo(video) }
+                        addView(thumb, LinearLayout.LayoutParams(thumbPx * 16 / 9, thumbPx))
+                        addView(LinearLayout(context).apply {
+                            orientation = LinearLayout.VERTICAL
+                            addView(label(14f, Glass.TEXT, 600).apply {
+                                text = video.title
+                                maxLines = 1
+                                ellipsize = TextUtils.TruncateAt.END
+                            })
+                            addView(label(12f, Glass.MUTED, 600).apply {
+                                text = listOfNotNull(
+                                    dev.caraalink.car.VideoLibrary.formatDuration(video.durationMs),
+                                    dev.caraalink.car.VideoLibrary.quality(video.height),
+                                ).joinToString("  ·  ")
+                                setPadding(0, dp(3), 0, 0)
+                            })
+                        }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
+                    })
+                    Thread({
+                        val bmp = dev.caraalink.car.VideoLibrary.thumbnail(context, video, thumbPx)
+                        if (bmp != null) post { thumb.setImageBitmap(bmp) }
+                    }, "video-thumb").apply { isDaemon = true }.start()
+                }
+            }
+        }, "video-list").apply { isDaemon = true }.start()
+        return scroll
+    }
+
+    // ---- The video player in the middle ----
+
+    /** Plays [video] over the app, unless the car is moving with the driving guard on. */
+    private fun playVideo(video: dev.caraalink.car.VideoLibrary.Video) {
+        if (moving()) {
+            showNotice(R.string.car_apps_moving_refused)
+            return
+        }
+        val p = player ?: CarVideoPlayer(context) { closePlayer() }.also {
+            player = it
+            // The app's surface goes away while the video plays; the app runs on unseen.
+            app.visibility = GONE
+            mainArea.addView(it, 1, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        }
+        p.play(video)
+    }
+
+    private fun closePlayer() {
+        val p = player ?: return
+        player = null
+        p.release()
+        mainArea.removeView(p)
+        app.visibility = VISIBLE
+    }
+
+    /** The driving guard (Settings → Advanced) is on and the car is going faster than walking pace. */
+    private fun moving(): Boolean {
+        if (!dev.caraalink.settings.AppSettings.limitPhoneWhileDriving(context)) return false
+        val kmh = dev.caraalink.car.DriveStats.speedKmh(System.currentTimeMillis()) ?: return false
+        return kmh >= MOVING_KMH
+    }
+
+    private fun showNotice(text: Int) {
+        notice.setText(text)
+        notice.setPadding(dp(20), dp(14), dp(20), dp(14))
+        notice.background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(android.graphics.Color.argb(230, 20, 17, 31))
+            cornerRadius = dp(20).toFloat()
+        }
+        notice.visibility = VISIBLE
+        notice.bringToFront()
+        removeCallbacks(hideNotice)
+        postDelayed(hideNotice, 4_000)
+    }
+
+    private val hideNotice = Runnable { notice.visibility = GONE }
+
+    /** The driver's apps as big rows. */
     private fun appList() = android.widget.ScrollView(context).apply {
         isVerticalScrollBarEnabled = false
         addView(LinearLayout(context).apply {
@@ -235,6 +381,8 @@ class DashboardLayout(
 
     /** The app now in the middle, outlined on the dock. */
     fun setCurrent(pkg: String) {
+        // An app picked on the dock or rail replaces the video.
+        closePlayer()
         current = pkg
         dockTiles.forEach { (p, tile) -> tile.background = tileBackground(p == pkg) }
     }
@@ -243,11 +391,24 @@ class DashboardLayout(
 
     private fun refresh() {
         val now = System.currentTimeMillis()
-        val playing = dev.caraalink.connection.ConnectionStateHolder.snapshot.nowPlaying
-        nowPlaying.text = playing?.line() ?: context.getString(
-            if (dev.caraalink.car.PhoneMedia.granted(context)) R.string.dash_nothing_playing else R.string.dash_media_needs_access,
-        )
-        playButton?.setImageResource(if (playing?.playing == true) R.drawable.ic_pause else R.drawable.ic_play)
+        // The video in the middle first; else whatever plays on the phone.
+        val video = player
+        if (video != null) {
+            if (moving()) {
+                closePlayer()
+                showNotice(R.string.car_apps_moving)
+            } else {
+                nowPlaying.text = video.videoTitle
+                playButton?.setImageResource(if (video.isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
+            }
+        }
+        if (player == null) {
+            val playing = dev.caraalink.connection.ConnectionStateHolder.snapshot.nowPlaying
+            nowPlaying.text = playing?.line() ?: context.getString(
+                if (dev.caraalink.car.PhoneMedia.granted(context)) R.string.dash_nothing_playing else R.string.dash_media_needs_access,
+            )
+            playButton?.setImageResource(if (playing?.playing == true) R.drawable.ic_pause else R.drawable.ic_play)
+        }
         speedometer.setSpeed(dev.caraalink.car.DriveStats.speedKmh(now))
         date.text = android.text.format.DateFormat.format("EEEE, d MMMM", now)
         val w = dev.caraalink.car.PanelInfo.freshWeather(now)
@@ -299,5 +460,7 @@ class DashboardLayout(
         /** The right-hand column's share against the middle's 1f: about 30% of the width. */
         const val SIDE_WEIGHT = 0.42f
         const val DOCK_APPS = 6
+        /** ParkedRule.STOP_LIMIT_MPS (2.8 m/s) in km/h: above this the guard stops a video. */
+        const val MOVING_KMH = 10
     }
 }
