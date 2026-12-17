@@ -15,6 +15,12 @@ enum class HotspotStatus {
     /** Found the car and sent CarbitLink's "connect back to me"; waiting for it to dial in. */
     GREETED,
 
+    /**
+     * The car took the hello's connection but never answered: it is there but busy. Seen while another
+     * device shared the hotspot; it answered as soon as that device left.
+     */
+    SILENT,
+
     /** Nothing answered on our network: the car is on the hotspot but not reachable. */
     NOT_FOUND,
 

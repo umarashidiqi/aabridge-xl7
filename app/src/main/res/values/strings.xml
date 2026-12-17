@@ -60,6 +60,7 @@
     <string name="home_hotspot_address">Alamat HP ini di hotspot: %1$s</string>
     <string name="home_hotspot_searching">Mencari mobil di hotspot…</string>
     <string name="home_hotspot_greeted">Mobil ditemukan, memintanya menyambung…</string>
+    <string name="home_hotspot_silent">Mobil ditemukan tapi tidak menjawab. Biasanya karena ada perangkat lain yang tersambung ke hotspot HP ini. Putuskan perangkat itu; AA Bridge terus mencoba dan tersambung sendiri.</string>
     <string name="home_hotspot_not_found">Mobil ada di hotspot tapi belum menjawab. Pastikan halaman sambungan ponsel terbuka, lalu coba lagi.</string>
     <string name="home_ports_busy_title">Port dipakai aplikasi lain</string>
     <string name="home_hotspot_off">Hotspot HP mati, jadi mobil tidak bisa tersambung. Nyalakan lagi hotspot-nya; AA Bridge akan menyambung sendiri. Supaya tidak terulang, matikan \"Matikan hotspot otomatis\" di pengaturan hotspot.</string>

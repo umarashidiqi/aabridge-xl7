@@ -393,6 +393,7 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
         HomeState.WAITING_HOTSPOT -> when (connection.hotspotStatus) {
             HotspotStatus.SEARCHING -> stringResource(R.string.home_hotspot_searching)
             HotspotStatus.GREETED -> stringResource(R.string.home_hotspot_greeted)
+            HotspotStatus.SILENT -> stringResource(R.string.home_hotspot_silent)
             HotspotStatus.NOT_FOUND -> stringResource(R.string.home_hotspot_not_found)
             HotspotStatus.PORTS_BUSY -> stringResource(R.string.home_ports_busy_body)
             HotspotStatus.HOTSPOT_OFF -> stringResource(R.string.home_hotspot_off)

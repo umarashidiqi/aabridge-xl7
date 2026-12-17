@@ -405,6 +405,7 @@ class UsbLinkForegroundService : Service() {
             val started = System.currentTimeMillis()
             // No address of our own at all: the hotspot itself is off, not just the car missing.
             val hotspotOff = HotspotDiscovery.localNetworks().isEmpty()
+            var reply: Int? = null
             val target = HotspotDiscovery.findAndGreet(
                 log = { line -> wirelessLog.log(line) },
                 mdnsLookup = { timeout -> HotspotDiscovery.mdnsLookup(this, timeout) { line -> wirelessLog.log(line) } },
@@ -413,21 +414,25 @@ class UsbLinkForegroundService : Service() {
                     HotspotDiscovery.activeWifiInterface(this),
                 ),
                 cancelled = { stopping || streamed || discoveryAttempt != generation },
+                onHello = { reply = it },
             )
             val elapsed = System.currentTimeMillis() - started
             handler.post {
                 if (stopping || streamed || discoveryAttempt != generation) return@post
                 if (target != null) {
                     wirelessLog.log("hotspot: found ${target.host}:${target.port} (${elapsed}ms)")
+                    val silent = reply == dev.caraalink.wireless.CarHello.NO_REPLY
                     ConnectionStateHolder.update {
-                        it.copy(hotspotStatus = HotspotStatus.GREETED, hotspotPeer = target.host)
+                        it.copy(hotspotStatus = if (silent) HotspotStatus.SILENT else HotspotStatus.GREETED, hotspotPeer = target.host)
                     }
                     // Keep asking: a head unit that has just shown its phone-link page may take a
-                    // moment before it will act on the hello.
-                    if (attempt < MAX_HOTSPOT_DISCOVERY_ATTEMPTS) {
-                        val delay = HOTSPOT_DISCOVERY_RETRY_MS * attempt
-                        wirelessLog.log("hotspot: asking again in ${delay}ms (attempt ${attempt + 1}/$MAX_HOTSPOT_DISCOVERY_ATTEMPTS)")
+                    // moment before it will act on the hello, and a silent one is busy, not gone.
+                    val delay = HotspotDiscovery.nextRetryMs(attempt, silent)
+                    if (delay != null) {
+                        wirelessLog.log("hotspot: asking again in ${delay}ms (attempt ${attempt + 1}${if (silent) ", car silent" else ""})")
                         handler.postDelayed({ retryHotspotDiscovery(generation, attempt + 1) }, delay)
+                    } else {
+                        wirelessLog.log("hotspot: stopped asking after $attempt attempt(s)")
                     }
                     return@post
                 }
@@ -436,9 +441,9 @@ class UsbLinkForegroundService : Service() {
                         hotspotStatus = if (hotspotOff) HotspotStatus.HOTSPOT_OFF else HotspotStatus.NOT_FOUND)
                 }
                 if (hotspotOff) notifyHotspotOff() else cancelHotspotOff()
-                if (attempt < MAX_HOTSPOT_DISCOVERY_ATTEMPTS) {
-                    val delay = HOTSPOT_DISCOVERY_RETRY_MS * attempt
-                    wirelessLog.log("hotspot: retrying in ${delay}ms (attempt ${attempt + 1}/$MAX_HOTSPOT_DISCOVERY_ATTEMPTS)")
+                val delay = HotspotDiscovery.nextRetryMs(attempt, silent = false)
+                if (delay != null) {
+                    wirelessLog.log("hotspot: retrying in ${delay}ms (attempt ${attempt + 1}/${HotspotDiscovery.MAX_ATTEMPTS})")
                     handler.postDelayed({ retryHotspotDiscovery(generation, attempt + 1) }, delay)
                 } else {
                     wirelessLog.log("hotspot: gave up looking for the car after $attempt attempt(s)")
@@ -751,8 +756,6 @@ class UsbLinkForegroundService : Service() {
         /** Long enough to open the car's phone-link page and join the hotspot by hand. */
         private const val HOTSPOT_TIMEOUT_MS = 120_000L
         /** mDNS plus a /24 sweep takes seconds; several passes cover a car that was still booting. */
-        private const val MAX_HOTSPOT_DISCOVERY_ATTEMPTS = 6
-        private const val HOTSPOT_DISCOVERY_RETRY_MS = 6_000L
 
         const val ACTION_STOP = "dev.caraalink.service.action.STOP"
         const val ACTION_START_HOTSPOT = "dev.caraalink.service.action.START_HOTSPOT"

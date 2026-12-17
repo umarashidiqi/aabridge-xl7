@@ -97,6 +97,17 @@ class HotspotDiscoveryTest {
     }
 
     @Test
+    fun aSilentCarIsAskedOftenAndForLongerThanAMissingOne() {
+        // A head unit ignored every hello for minutes while another phone shared the hotspot, then
+        // answered the moment it left: a silent car must still be asked well past the usual six tries.
+        assertEquals(HotspotDiscovery.SILENT_RETRY_MS, HotspotDiscovery.nextRetryMs(HotspotDiscovery.MAX_ATTEMPTS, silent = true))
+        assertNull(HotspotDiscovery.nextRetryMs(HotspotDiscovery.MAX_ATTEMPTS, silent = false))
+        assertNull(HotspotDiscovery.nextRetryMs(HotspotDiscovery.MAX_SILENT_ATTEMPTS, silent = true))
+        // A missing car backs off as before.
+        assertEquals(HotspotDiscovery.RETRY_MS * 2, HotspotDiscovery.nextRetryMs(2, silent = false))
+    }
+
+    @Test
     fun stoppingCancelsDiscoveryImmediately() {
         val target = HotspotDiscovery.findAndGreet(
             log = { },

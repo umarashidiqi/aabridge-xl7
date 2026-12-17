@@ -55,6 +55,7 @@
     <string name="home_hotspot_address">This phone\'s address on the hotspot: %1$s</string>
     <string name="home_hotspot_searching">Looking for the car on the hotspot…</string>
     <string name="home_hotspot_greeted">Car found, asking it to connect…</string>
+    <string name="home_hotspot_silent">The car was found but is not answering. This usually means another device is connected to this phone\'s hotspot. Disconnect that device; AA Bridge keeps trying and connects on its own.</string>
     <string name="home_hotspot_not_found">The car is on the hotspot but has not answered yet. Make sure the phone-link page is open, then try again.</string>
     <string name="home_ports_busy_title">Port used by another app</string>
     <string name="home_hotspot_off">The phone\'s hotspot is off, so the car cannot connect. Turn the hotspot back on; AA Bridge reconnects by itself. To stop it happening again, turn off \"Turn off hotspot automatically\" in the hotspot settings.</string>

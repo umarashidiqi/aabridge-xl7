@@ -181,6 +181,8 @@ object HotspotDiscovery {
         mdnsLookup: (timeoutMs: Long) -> CarEndpoint?,
         networks: List<LocalNetwork> = localNetworks(),
         cancelled: () -> Boolean = { false },
+        /** What the hello got back: see [CarHello.probe]. */
+        onHello: (reply: Int?) -> Unit = {},
     ): CarEndpoint? {
         if (networks.isEmpty()) {
             log("hotspot: no private IPv4 interface -- is the hotspot actually on?")
@@ -201,7 +203,7 @@ object HotspotDiscovery {
             log("hotspot: the car did not turn up -- leave its phone-link page open and try again")
             return null
         }
-        if (!cancelled()) greet(target, networks.firstOrNull()?.address, log, cancelled)
+        if (!cancelled()) onHello(greet(target, networks.firstOrNull()?.address, log, cancelled))
         return target
     }
 
@@ -210,18 +212,36 @@ object HotspotDiscovery {
      * [CarHello.PORT]: a logged drive answered on `10931`, and sending to the default there looked
      * exactly like a car refusing to connect.
      */
-    fun greet(target: CarEndpoint, local: Inet4Address?, log: (String) -> Unit, cancelled: () -> Boolean = { false }): Boolean {
-        if (cancelled()) return false
+    fun greet(target: CarEndpoint, local: Inet4Address?, log: (String) -> Unit, cancelled: () -> Boolean = { false }): Int? {
+        if (cancelled()) return null
         val reply = CarHello.probe(target.host, local, CarHello.CARBITLINK_PACKAGE, port = target.port)
-        val answered = reply == CarHello.ANSWER
         val what = when (reply) {
             null -> "no connection"
             CarHello.NO_REPLY -> "connected, no reply"
             else -> "reply=0x%08X".format(reply)
         }
         log("hotspot: hello to ${target.host}:${target.port} -> $what")
-        return answered
+        return reply
     }
+
+    /**
+     * When to look for the car again after [attempt], or null to stop. A car that took the hello's
+     * connection but stayed silent ([silent]) is there and only busy: a drive log showed a head unit
+     * ignoring every hello for minutes while another phone shared the hotspot, then answering the
+     * moment it left. So a silent car is asked every [SILENT_RETRY_MS] for much longer than a missing one.
+     */
+    fun nextRetryMs(attempt: Int, silent: Boolean): Long? = when {
+        silent -> if (attempt < MAX_SILENT_ATTEMPTS) SILENT_RETRY_MS else null
+        attempt < MAX_ATTEMPTS -> RETRY_MS * attempt
+        else -> null
+    }
+
+    /** Lookups for a car that is missing or has not dialled in yet; the delay grows each time. */
+    const val MAX_ATTEMPTS = 6
+    const val RETRY_MS = 6_000L
+    /** About ten minutes of asking a car that is there but silent. */
+    const val MAX_SILENT_ATTEMPTS = 75
+    const val SILENT_RETRY_MS = 8_000L
 
     /**
      * Blocks up to [timeoutMs] looking for CarbitLink's `_EasyConn._tcp` advertisement, which is
