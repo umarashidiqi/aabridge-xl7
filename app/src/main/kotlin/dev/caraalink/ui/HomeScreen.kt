@@ -47,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -226,44 +227,55 @@ fun HomeScreen(
     Column(Modifier.fillMaxSize().systemBarsPadding()) {
         if (festive != null) Spacer(Modifier.height(FestiveBand))
         HomeHeader(state, festive, sky)
-        val statusPane: @Composable ColumnScope.() -> Unit = {
-            HomeStatus(state, tone, connection, mode, festive)
-        }
-        val controlPane: @Composable ColumnScope.() -> Unit = {
-            HomeControls(
-                state = state,
-                tone = tone,
-                steps = homeSteps(state, serverRunning, noServer, carConnected, connection),
-                mode = mode,
-                askPhone = state == HomeState.CONNECTED && phoneMode && !connection.phoneScreen,
-                onAskPhone = askPrompt,
-                onMode = { i ->
-                    mode = AppSettings.CarMode.entries[i]
-                    setCarMode(context, mode)
-                },
-                onNeedDonation = onNeedDonation,
-            )
-        }
-        if (landscape) {
-            Row(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dash.Space.lg), horizontalArrangement = Arrangement.spacedBy(Dash.Space.lg)) {
-                Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, content = statusPane)
-                Column(
-                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = Dash.Space.md),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    content = controlPane,
+        val idle = state == HomeState.READY || state == HomeState.NOT_FOUND
+        // The card with the dial, what is going on, the steps and the one action that moves things on.
+        val statusCard: @Composable (Modifier) -> Unit = { cardModifier ->
+            StatusCard(cardModifier) {
+                HomeStatus(state, tone, connection, mode, homeSteps(state, serverRunning, noServer, carConnected, connection))
+                HomeActions(
+                    state = state,
+                    askPhone = state == HomeState.CONNECTED && phoneMode && !connection.phoneScreen,
+                    onAskPhone = askPrompt,
+                    onNeedDonation = onNeedDonation,
                 )
+            }
+        }
+        // What the car shows, and the picture before connecting.
+        val carScreen: @Composable () -> Unit = {
+            Spacer(Modifier.height(Dash.Space.md))
+            SectionLabel(stringResource(R.string.home_on_car_screen))
+            HomeModes(mode, tone) { picked ->
+                mode = picked
+                setCarMode(context, picked)
+            }
+            if (idle) {
+                Spacer(Modifier.height(Dash.Space.sm))
+                QualityRow()
+            }
+        }
+        // The holiday card and what keeps a drive alive with the screen off come before everything else.
+        val notes: @Composable () -> Unit = {
+            if (FestiveCard(festive)) Spacer(Modifier.height(Dash.Space.sm))
+            if (idle && BackgroundNote()) Spacer(Modifier.height(Dash.Space.sm))
+        }
+        // One screen, no scrolling: the status card takes what the rest leaves, and its dial shrinks (or goes) to fit.
+        if (landscape) {
+            Row(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dash.Space.lg, vertical = Dash.Space.sm), horizontalArrangement = Arrangement.spacedBy(Dash.Space.lg)) {
+                Column(Modifier.weight(1f).fillMaxHeight()) { statusCard(Modifier.weight(1f)) }
+                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+                    notes()
+                    carScreen()
+                }
             }
         } else {
             Column(
-                Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dash.Space.lg),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                content = statusPane,
-            )
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = Dash.Space.lg).padding(bottom = Dash.Space.sm),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                content = controlPane,
-            )
+                Modifier.weight(1f).fillMaxWidth()
+                    .padding(horizontal = Dash.Space.lg).padding(top = Dash.Space.sm, bottom = Dash.Space.md),
+            ) {
+                notes()
+                statusCard(Modifier.weight(1f))
+                carScreen()
+            }
         }
     }
     }
@@ -313,8 +325,7 @@ private fun HomeHeader(state: HomeState, festive: FestiveDay?, sky: dev.caraalin
                 }
             }
         }
-        Spacer(Modifier.height(Dash.Space.sm))
-        GreetingCard(festive, sky)
+        GreetingLine(festive, sky)
     }
 }
 
@@ -336,53 +347,53 @@ private fun AppTile() {
     }
 }
 
-/** The dial, what is going on in one line, and what Android Auto plays or where it navigates. */
+/** The dial, what is going on in one line, the steps, and what Android Auto plays or where it navigates. */
 @Composable
-private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: ConnectionSnapshot, mode: AppSettings.CarMode, festive: FestiveDay?) {
+private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: ConnectionSnapshot, mode: AppSettings.CarMode, steps: List<Step>) {
     val context = LocalContext.current
     val carName = AppSettings.carName(context)
-    // The dial takes what the words and controls leave, up to 264 dp: on a short screen (or with a large
-    // system font) it shrinks instead of pushing the title and the now-playing pill out of sight.
-    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-        val dial = minOf(maxHeight, maxWidth * 0.78f, 264.dp)
-        if (dial >= 96.dp) HeroRing(
-            tone = tone,
-            icon = when (state) {
-                HomeState.NEEDS_TAP -> painterResource(R.drawable.ic_power)
-                HomeState.NOT_FOUND -> rememberVectorPainter(Icons.Rounded.Warning)
-                else -> painterResource(R.drawable.ic_car)
+    // The dial takes what the words, steps and button leave, up to DIAL: on a short phone, with a holiday
+    // card or a large system font it shrinks, and goes rather than pushing the button off the screen.
+    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+    val dial = minOf(maxHeight, DIAL)
+    if (dial >= MIN_DIAL) HeroRing(
+        tone = tone,
+        icon = when (state) {
+            HomeState.NEEDS_TAP -> painterResource(R.drawable.ic_power)
+            HomeState.NOT_FOUND -> rememberVectorPainter(Icons.Rounded.Warning)
+            else -> painterResource(R.drawable.ic_car)
+        },
+        label = stringResource(
+            when (state) {
+                HomeState.READY -> R.string.ring_ready
+                HomeState.WAITING_HOTSPOT -> R.string.ring_connecting
+                HomeState.CONNECTED -> R.string.ring_connected
+                HomeState.NEEDS_TAP -> R.string.ring_needs_tap
+                HomeState.NOT_FOUND -> R.string.ring_not_found
             },
-            label = stringResource(
-                when (state) {
-                    HomeState.READY -> R.string.ring_ready
-                    HomeState.WAITING_HOTSPOT -> R.string.ring_connecting
-                    HomeState.CONNECTED -> R.string.ring_connected
-                    HomeState.NEEDS_TAP -> R.string.ring_needs_tap
-                    HomeState.NOT_FOUND -> R.string.ring_not_found
-                },
-            ),
-            caption = if (state == HomeState.NEEDS_TAP) stringResource(R.string.hero_tap) else null,
-            progress = when (state) {
-                HomeState.NEEDS_TAP -> 1f / 3
-                HomeState.READY, HomeState.NOT_FOUND -> 2f / 3
-                else -> 0f
-            },
-            spinning = state == HomeState.WAITING_HOTSPOT,
-            pulse = when (state) {
-                HomeState.NEEDS_TAP -> Pulse.INVITE
-                HomeState.READY -> Pulse.CALM
-                HomeState.WAITING_HOTSPOT -> Pulse.SEARCH
-                HomeState.NOT_FOUND -> Pulse.WARN
-                HomeState.CONNECTED -> Pulse.LIVE
-            },
-            done = state == HomeState.CONNECTED,
-            size = dial,
-        )
+        ),
+        caption = if (state == HomeState.NEEDS_TAP) stringResource(R.string.hero_tap) else null,
+        progress = when (state) {
+            HomeState.NEEDS_TAP -> 1f / 3
+            HomeState.READY, HomeState.NOT_FOUND -> 2f / 3
+            else -> 0f
+        },
+        spinning = state == HomeState.WAITING_HOTSPOT,
+        pulse = when (state) {
+            HomeState.NEEDS_TAP -> Pulse.INVITE
+            HomeState.READY -> Pulse.CALM
+            HomeState.WAITING_HOTSPOT -> Pulse.SEARCH
+            HomeState.NOT_FOUND -> Pulse.WARN
+            HomeState.CONNECTED -> Pulse.LIVE
+        },
+        done = state == HomeState.CONNECTED,
+        size = dial,
+    )
     }
-    Spacer(Modifier.height(Dash.Space.md))
+    Spacer(Modifier.height(Dash.Space.sm))
     val portsBusy = connection.hotspotStatus == HotspotStatus.PORTS_BUSY
     val title = when (state) {
-        HomeState.READY -> stringResource(R.string.home_ready_title)
+        HomeState.READY -> stringResource(R.string.home_hotspot_title)
         HomeState.NEEDS_TAP -> stringResource(R.string.home_needs_tap_title)
         HomeState.CONNECTED -> stringResource(R.string.ring_connected)
         HomeState.WAITING_HOTSPOT -> stringResource(R.string.home_hotspot_waiting_title)
@@ -390,7 +401,8 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
     }
     val subtitle = when (state) {
         HomeState.NEEDS_TAP -> stringResource(R.string.home_step_of, 1, stringResource(R.string.home_step_server_off))
-        HomeState.READY -> stringResource(R.string.home_step_of, 2, stringResource(R.string.home_step_hotspot))
+        // The cable needs no button and no hotspot: plugging in opens AA Bridge and connects.
+        HomeState.READY -> stringResource(R.string.home_ready_hint, carName)
         HomeState.NOT_FOUND -> stringResource(if (portsBusy) R.string.home_ports_busy_body else R.string.home_not_found_body)
         HomeState.WAITING_HOTSPOT -> when (connection.hotspotStatus) {
             HotspotStatus.SEARCHING -> stringResource(R.string.home_hotspot_searching)
@@ -408,9 +420,9 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
             else -> stringResource(R.string.home_connected_on, carName)
         }
     }
-    Text(title, style = MaterialTheme.typography.headlineMedium, color = Dash.Text, textAlign = TextAlign.Center)
-    Spacer(Modifier.height(Dash.Space.sm))
-    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Dash.Muted, textAlign = TextAlign.Center)
+    Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold), color = Dash.Text, textAlign = TextAlign.Center, maxLines = 2)
+    Spacer(Modifier.height(Dash.Space.xs))
+    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Dash.Muted, textAlign = TextAlign.Center, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     if (state == HomeState.WAITING_HOTSPOT) {
         // A head unit with a manual address field can be pointed straight at us.
         connection.hotspotAddress?.let {
@@ -418,39 +430,51 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
             Text(stringResource(R.string.home_hotspot_address, it), style = MaterialTheme.typography.bodySmall, color = Dash.Muted, textAlign = TextAlign.Center)
         }
     }
-    // The cable needs no button and no hotspot: plugging in opens AA Bridge and connects.
-    if (state == HomeState.READY || state == HomeState.NOT_FOUND) {
-        Spacer(Modifier.height(Dash.Space.md))
-        // What keeps the drive alive with the screen off comes first, before the holiday card and the tip.
-        when (rememberBackgroundFix()) {
-            BackgroundFix.BATTERY -> InfoNote(
-                painterResource(R.drawable.ic_power), stringResource(R.string.home_background_battery), Dash.Amber,
-            ) { BackgroundGuard.askUnrestricted(context) }
-            BackgroundFix.AUTOSTART -> InfoNote(
-                painterResource(R.drawable.ic_power), stringResource(R.string.home_background_autostart), Dash.Amber,
-            ) {
-                AppSettings.setAutostartOpened(context)
-                BackgroundGuard.openAutostart(context)
-            }
-            // On a holiday the tribute card takes the tip's place, until the driver closes it.
-            null -> if (!FestiveCard(festive)) InfoNote(painterResource(R.drawable.ic_usb), stringResource(R.string.home_usb_short))
-        }
-    }
     if (state == HomeState.CONNECTED) {
         val turn = connection.nextTurn
         val song = connection.nowPlaying
         when {
             turn?.road != null || turn?.distance != null -> {
-                Spacer(Modifier.height(Dash.Space.lg))
+                Spacer(Modifier.height(Dash.Space.md))
                 NowPlayingPill(rememberVectorPainter(Icons.Rounded.Place), turn?.road ?: turn?.distance ?: "", turn?.distance.takeIf { turn?.road != null }, playing = false, bars = false)
             }
             song != null && (song.title != null || song.artist != null) -> {
-                Spacer(Modifier.height(Dash.Space.lg))
+                Spacer(Modifier.height(Dash.Space.md))
                 NowPlayingPill(painterResource(R.drawable.ic_music_note), song.title ?: song.artist ?: "", song.artist.takeIf { song.title != null }, song.playing)
             }
         }
     }
-    Spacer(Modifier.height(Dash.Space.md))
+    Spacer(Modifier.height(Dash.Space.sm))
+    StepChips(steps, tone.start)
+    Spacer(Modifier.height(Dash.Space.sm))
+}
+
+private val DIAL = 160.dp
+/** Below this the dial says nothing a glance can read; the words carry the state alone. */
+private val MIN_DIAL = 64.dp
+
+/**
+ * What keeps a drive alive with the screen off, as a card with its button; true when shown. Read again
+ * each time Home comes back, so it goes once the driver has fixed it in Settings.
+ */
+@Composable
+private fun BackgroundNote(): Boolean {
+    val context = LocalContext.current
+    when (rememberBackgroundFix()) {
+        BackgroundFix.BATTERY -> ActionNote(
+            painterResource(R.drawable.ic_power), stringResource(R.string.home_background_title),
+            stringResource(R.string.home_background_body), stringResource(R.string.home_background_allow), Dash.Amber,
+        ) { BackgroundGuard.askUnrestricted(context) }
+        BackgroundFix.AUTOSTART -> ActionNote(
+            painterResource(R.drawable.ic_power), stringResource(R.string.home_background_title),
+            stringResource(R.string.home_background_autostart), stringResource(R.string.home_background_allow), Dash.Amber,
+        ) {
+            AppSettings.setAutostartOpened(context)
+            BackgroundGuard.openAutostart(context)
+        }
+        null -> return false
+    }
+    return true
 }
 
 /** What the phone still needs so its battery saver does not end a drive with the screen off. */
@@ -502,67 +526,17 @@ private fun homeSteps(state: HomeState, serverRunning: Boolean, noServer: Boolea
     return listOf(server, link, car)
 }
 
-/** Steps, the mode, the one action that moves things on, and the footer links. */
+/** The one action that moves things on, with the hotspot settings beside it; Send log lives on Status. */
 @Composable
-private fun HomeControls(
-    state: HomeState,
-    tone: Tone,
-    steps: List<Step>,
-    mode: AppSettings.CarMode,
-    askPhone: Boolean,
-    onAskPhone: () -> Unit,
-    onMode: (Int) -> Unit,
-    onNeedDonation: () -> Unit,
-) {
+private fun HomeActions(state: HomeState, askPhone: Boolean, onAskPhone: () -> Unit, onNeedDonation: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val idle = state == HomeState.READY || state == HomeState.NOT_FOUND
-    StepTrack(steps, tone, Modifier.padding(horizontal = Dash.Space.sm))
-    Spacer(Modifier.height(Dash.Space.md))
-    // Mode and picture share one row before connecting, so the dial above keeps its room.
-    val aa = stringResource(R.string.mode_aa)
-    val phone = stringResource(R.string.mode_phone)
-    val apps = stringResource(R.string.mode_apps)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dash.Space.sm)) {
-        SegmentedPicker(
-            listOf(
-                Segment(painterResource(R.drawable.ic_car), if (idle) stringResource(R.string.mode_aa_short) else aa, aa),
-                Segment(painterResource(R.drawable.ic_phone_android), if (idle) stringResource(R.string.mode_phone_short) else phone, phone),
-                Segment(painterResource(R.drawable.ic_apps), if (idle) stringResource(R.string.mode_apps_short) else apps, apps),
-            ),
-            // Same order as AppSettings.CarMode: AA, phone, apps.
-            selected = mode.ordinal,
-            onSelect = onMode,
-            modifier = Modifier.weight(1.25f),
-            height = 48.dp,
-            accent = tone.start,
-        )
-        if (idle) {
-            // Picture choice before connecting; it writes the Advanced video keys, read at the next connect.
-            var quality by remember { mutableStateOf(AppSettings.quality(context)) }
-            SegmentedPicker(
-                listOf(Segment(null, stringResource(R.string.quality_smooth)), Segment(null, stringResource(R.string.quality_clear))),
-                selected = if (quality == AppSettings.Quality.SMOOTH) 0 else 1,
-                onSelect = { i ->
-                    quality = if (i == 0) AppSettings.Quality.SMOOTH else AppSettings.Quality.CLEAR
-                    AppSettings.setQuality(context, quality)
-                },
-                modifier = Modifier.weight(1f),
-                height = 48.dp,
-            )
-        }
-    }
-    Spacer(Modifier.height(Dash.Space.md))
     // Cancelled the prompt: one tap asks again.
     if (askPhone) {
         GradientButton(stringResource(R.string.phone_screen_ask), Tone.Live, Dash.OnAccent, onClick = onAskPhone)
         Spacer(Modifier.height(Dash.Space.sm))
     }
-    // The main action, with Hotspot settings and Send log as icon buttons on either side.
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dash.Space.sm), verticalAlignment = Alignment.CenterVertically) {
-        if (idle || state == HomeState.WAITING_HOTSPOT) {
-            GlassIconButton(painterResource(R.drawable.ic_wifi), stringResource(R.string.home_hotspot_settings)) { openHotspotSettings(context) }
-        }
         val main = Modifier.weight(1f)
         when (state) {
             HomeState.NEEDS_TAP -> GradientButton(stringResource(R.string.open_aa), Tone.Alert, Dash.OnAmber, painterResource(R.drawable.ic_open_in_new), main) {
@@ -576,7 +550,50 @@ private fun HomeControls(
                 stopLink(context)
             }
         }
-        GlassIconButton(rememberVectorPainter(Icons.AutoMirrored.Rounded.Send), stringResource(R.string.home_send_logs)) { shareLogs(context, scope) }
+        if (idle || state == HomeState.WAITING_HOTSPOT) {
+            GlassIconButton(painterResource(R.drawable.ic_wifi), stringResource(R.string.home_hotspot_settings)) { openHotspotSettings(context) }
+        }
+    }
+}
+
+/** What the car shows, as three tiles; the apps without Android Auto get a dot while their service is off. */
+@Composable
+private fun HomeModes(mode: AppSettings.CarMode, tone: Tone, onMode: (AppSettings.CarMode) -> Unit) {
+    val context = LocalContext.current
+    val apps by dev.caraalink.appdisplay.AppDisplayClient.status.collectAsState()
+    LaunchedEffect(Unit) { dev.caraalink.appdisplay.AppDisplayClient.refresh(context) }
+    ModeTiles(
+        // Same order as AppSettings.CarMode: AA, phone, apps.
+        listOf(
+            ModeTile(painterResource(R.drawable.ic_car), stringResource(R.string.mode_aa)),
+            ModeTile(painterResource(R.drawable.ic_phone_android), stringResource(R.string.mode_phone)),
+            ModeTile(
+                painterResource(R.drawable.ic_apps), stringResource(R.string.mode_apps),
+                attention = mode == AppSettings.CarMode.APPS && apps != dev.caraalink.appdisplay.AppDisplayClient.Status.READY,
+            ),
+        ),
+        selected = mode.ordinal,
+        onSelect = { onMode(AppSettings.CarMode.entries[it]) },
+        accent = tone.start,
+    )
+}
+
+/** The picture before connecting; it writes the Advanced video keys, read at the next connect. */
+@Composable
+private fun QualityRow() {
+    val context = LocalContext.current
+    var quality by remember { mutableStateOf(AppSettings.quality(context)) }
+    SettingRow(stringResource(R.string.home_video_quality)) {
+        SegmentedPicker(
+            listOf(Segment(null, stringResource(R.string.quality_smooth)), Segment(null, stringResource(R.string.quality_clear))),
+            selected = if (quality == AppSettings.Quality.SMOOTH) 0 else 1,
+            onSelect = { i ->
+                quality = if (i == 0) AppSettings.Quality.SMOOTH else AppSettings.Quality.CLEAR
+                AppSettings.setQuality(context, quality)
+            },
+            modifier = Modifier.width(180.dp),
+            height = 44.dp,
+        )
     }
 }
 
@@ -597,7 +614,7 @@ fun SendLogsLink() {
 }
 
 /** Zips the logs off the main thread and opens the share sheet. */
-private fun shareLogs(context: Context, scope: kotlinx.coroutines.CoroutineScope) {
+internal fun shareLogs(context: Context, scope: kotlinx.coroutines.CoroutineScope) {
     scope.launch {
         runCatching { withContext(Dispatchers.IO) { DiagnosticLogger(context, "app").shareAllLogsIntent() } }
             .onSuccess { context.startActivity(Intent.createChooser(it, null)) }

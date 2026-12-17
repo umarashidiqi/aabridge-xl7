@@ -127,16 +127,11 @@ fun rememberSky(festive: FestiveDay?): DayPart? {
  * sky's word in bold ("Good night") with the day's line beside it. Nothing with the theme off.
  */
 @Composable
-fun GreetingCard(festive: FestiveDay?, sky: DayPart?) {
+fun GreetingLine(festive: FestiveDay?, sky: DayPart?) {
     if (festive == null && sky == null) return
-    val shape = RoundedCornerShape(16.dp)
+    // One line under the brand, not a card: Home's main action stays in sight on a short phone.
     Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(Dash.Tile.copy(alpha = 0.6f))
-            .border(1.dp, Dash.TileBorder, shape)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().padding(top = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (festive != null) {

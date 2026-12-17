@@ -655,4 +655,11 @@
     <string name="dash_videos_none">No videos on the phone yet.</string>
     <string name="dash_video_close">Close the video</string>
     <string name="car_apps_videos_allow">Allow the video list</string>
+    <string name="home_on_car_screen">On the car screen</string>
+    <string name="home_video_quality">Video quality</string>
+    <string name="home_hotspot_title">Turn on your hotspot</string>
+    <string name="home_ready_hint">The %1$s joins your phone\'s Wi-Fi. A USB data cable works too.</string>
+    <string name="home_background_title">Run in background</string>
+    <string name="home_background_body">So Android Auto won\'t drop with the screen off</string>
+    <string name="home_background_allow">Allow</string>
 </resources>

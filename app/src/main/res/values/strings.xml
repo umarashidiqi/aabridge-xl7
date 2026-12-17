@@ -650,4 +650,11 @@
     <string name="dash_videos_none">Belum ada video di HP.</string>
     <string name="dash_video_close">Tutup video</string>
     <string name="car_apps_videos_allow">Izinkan daftar video</string>
+    <string name="home_on_car_screen">Di layar mobil</string>
+    <string name="home_video_quality">Kualitas video</string>
+    <string name="home_hotspot_title">Nyalakan hotspot HP</string>
+    <string name="home_ready_hint">%1$s menyambung ke Wi-Fi HP. Kabel data USB juga bisa.</string>
+    <string name="home_background_title">Jalan di latar</string>
+    <string name="home_background_body">Supaya Android Auto tidak putus saat layar HP mati</string>
+    <string name="home_background_allow">Izinkan</string>
 </resources>

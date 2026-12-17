@@ -497,3 +497,176 @@ fun InfoNote(icon: Painter, text: String, tint: Color = Dash.Muted, onClick: (()
 }
 
 
+
+/**
+ * Something the driver should do, with the action spelled out on a pill (Home's background-running note):
+ * the icon in a tinted square, a bold title over a short reason, and the button on the right.
+ */
+@Composable
+fun ActionNote(icon: Painter, title: String, body: String, action: String, tint: Color, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(tint.copy(alpha = 0.07f))
+            .border(1.dp, tint.copy(alpha = 0.45f), shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(36.dp).background(tint.copy(alpha = 0.15f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Dash.Text, style = MaterialTheme.typography.labelLarge, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(body, color = Dash.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.width(Dash.Space.sm))
+        Box(
+            Modifier.clip(RoundedCornerShape(50)).background(tint).padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            Text(action, color = Dash.OnAmber, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/** The card that holds Home's dial, what is going on, the steps and the main action. */
+@Composable
+fun StatusCard(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Dash.Tile.copy(alpha = 0.85f))
+            .border(1.dp, Dash.TileBorder, shape)
+            .padding(horizontal = Dash.Space.md, vertical = Dash.Space.sm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        content = content,
+    )
+}
+
+/** "ON THE CAR SCREEN": a small spaced capital heading over a group. */
+@Composable
+fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text.uppercase(),
+        color = Dash.Muted,
+        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Sp)),
+        modifier = modifier.fillMaxWidth().padding(start = 4.dp, bottom = Dash.Space.sm),
+    )
+}
+
+/** One choice among [ModeTiles]: its icon, name, and a dot when it needs something first. */
+data class ModeTile(val icon: Painter, val label: String, val attention: Boolean = false)
+
+/**
+ * What the car shows, as square tiles: the chosen one outlined and lit in the accent, the others still
+ * readable at a glance (the mockup's dim grey was too faint for a dashboard).
+ */
+@Composable
+fun ModeTiles(tiles: List<ModeTile>, selected: Int, onSelect: (Int) -> Unit, accent: Color = Dash.Accent) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dash.Space.sm)) {
+        tiles.forEachIndexed { i, tile ->
+            val on = i == selected
+            val shape = RoundedCornerShape(18.dp)
+            Column(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 76.dp)
+                    .clip(shape)
+                    .background(if (on) accent.copy(alpha = 0.12f) else Dash.Tile.copy(alpha = 0.85f))
+                    .border(if (on) 1.5.dp else 1.dp, if (on) accent else Dash.TileBorder, shape)
+                    .clickable(role = Role.Tab) { onSelect(i) }
+                    .semantics { this.selected = on }
+                    .padding(vertical = 10.dp, horizontal = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Box {
+                    Box(
+                        Modifier.size(36.dp).background(
+                            if (on) Brush.linearGradient(listOf(accent, Dash.Teal)) else Brush.linearGradient(listOf(Dash.Track, Dash.Track)),
+                            RoundedCornerShape(10.dp),
+                        ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(tile.icon, contentDescription = null, tint = if (on) Dash.OnAccent else Dash.Text, modifier = Modifier.size(20.dp))
+                    }
+                    if (tile.attention) {
+                        Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(10.dp).background(Dash.Amber, CircleShape))
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    tile.label,
+                    color = if (on) Dash.Text else Dash.Text.copy(alpha = 0.8f),
+                    style = MaterialTheme.typography.labelMedium,
+                    textAlign = TextAlign.Center,
+                    // "Android Auto" and "Phone screen" wrap rather than lose their second word.
+                    maxLines = 2,
+                    lineHeight = androidx.compose.ui.unit.TextUnit(15f, androidx.compose.ui.unit.TextUnitType.Sp),
+                )
+            }
+        }
+    }
+}
+
+/** A labelled setting on one card row: the name on the left, the control on the right. */
+@Composable
+fun SettingRow(label: String, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Dash.Tile.copy(alpha = 0.85f))
+            .border(1.dp, Dash.TileBorder, shape)
+            .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = Dash.Text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        content()
+    }
+}
+
+/**
+ * Server → Hotspot → Car as small pills joined by short lines (Home's status card): a tick when done, a
+ * lit dot and an outline for the step in hand, a hollow dot for what comes later. A third of
+ * [StepTrack]'s height, so the dial keeps its room on one screen.
+ */
+@Composable
+fun StepChips(steps: List<Step>, accent: Color, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        steps.forEachIndexed { i, step ->
+            if (i > 0) Box(Modifier.width(10.dp).height(1.5.dp).background(Dash.TileBorder))
+            val shape = RoundedCornerShape(50)
+            val (ink, edge) = when (step.state) {
+                StepState.DONE -> accent to Color.Transparent
+                StepState.ACTIVE -> Dash.Text to accent
+                StepState.PENDING -> Dash.Muted to Color.Transparent
+            }
+            Row(
+                Modifier
+                    .clip(shape)
+                    .background(if (step.state == StepState.PENDING) Color.Transparent else Dash.Glass)
+                    .border(1.dp, if (edge == Color.Transparent) Dash.Hairline else edge, shape)
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                    .semantics(mergeDescendants = true) { stateDescription = step.status },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                when (step.state) {
+                    StepState.DONE -> Icon(Icons.Rounded.Check, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
+                    StepState.ACTIVE -> Box(Modifier.size(8.dp).background(accent, CircleShape))
+                    StepState.PENDING -> Box(Modifier.size(8.dp).border(1.5.dp, Dash.Muted, CircleShape))
+                }
+                Spacer(Modifier.width(6.dp))
+                Text(step.name, color = ink, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            }
+        }
+    }
+}

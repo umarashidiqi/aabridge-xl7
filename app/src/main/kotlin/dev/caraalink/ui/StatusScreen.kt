@@ -127,6 +127,10 @@ fun StatusScreen() {
                     UpkeepRow(statuses.getValue(kind), open == kind.key, { open = if (open == kind.key) null else kind.key }, changed)
                 }
             }
+            // Moved here from Home: a tester far away sends the logs over any chat app.
+            Box(Modifier.fillMaxWidth().padding(top = Dash.Space.md), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                SendLogsLink()
+            }
             Spacer(Modifier.height(Dash.Space.lg))
         }
     }
