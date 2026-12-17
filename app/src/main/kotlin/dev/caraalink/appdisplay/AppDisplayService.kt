@@ -37,6 +37,9 @@ class AppDisplayService : IAppDisplay.Stub() {
         val id = vd.display.displayId
         // A keyboard for Maps or Chrome search shows on the car, not on the phone.
         runCatching { setImePolicyLocal(id) }.onFailure { Log.w(TAG, "IME policy: $it") }
+        // Portrait-only apps (Facebook, Instagram) fill the landscape car screen instead of a narrow strip,
+        // with [fitToCar]. Only this display: it goes away with it.
+        run("wm", "set-ignore-orientation-request", "-d", id.toString(), "true")
         Log.i(TAG, "display $id at ${width}x$height/$dpi")
         return id
     }
@@ -55,9 +58,15 @@ class AppDisplayService : IAppDisplay.Stub() {
             ?.takeIf { (_, display) -> display != id }
             ?.let { (task, display) -> run("am", "display", "move-stack", task.toString(), id.toString()); "moved task $task from display $display; " }
             ?: ""
+        fitToCar(component.substringBefore('/'))
+        // NEW_TASK | NO_USER_ACTION: the app it covers is not "left by the user", so Maps navigating does
+        // not shrink into a floating picture-in-picture over the new one.
         return moved + run("am", "start", "--display", id.toString(), "--windowingMode", "1",
-            "-f", "0x10000000", "-n", component)
+            "-f", "0x10040000", "-n", component)
     }
+
+    override fun fitToCar(pkg: String): String =
+        run("am", "compat", "enable", "--no-kill", "OVERRIDE_ANY_ORIENTATION_TO_USER", pkg)
 
     override fun grantSecureSettings(pkg: String): String =
         run("pm", "grant", pkg, "android.permission.WRITE_SECURE_SETTINGS").ifEmpty { "ok" }

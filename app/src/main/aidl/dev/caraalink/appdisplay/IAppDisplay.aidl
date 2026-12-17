@@ -19,6 +19,11 @@ interface IAppDisplay {
     String topPackage() = 7;
     /** Lets [pkg] write secure settings (Wireless debugging on and off), so it can start this service again by itself after a restart. */
     String grantSecureSettings(String pkg) = 8;
+    /**
+     * Lets [pkg] take the car display's shape even when it asks for portrait. Applies to its activities made
+     * from then on, and only on a display that ignores orientation requests (the car's), never the phone's.
+     */
+    String fitToCar(String pkg) = 9;
     /** Stops the shell process (kept at Shizuku's old transaction number, so an old process still understands it). */
     void destroy() = 16777114;
 }

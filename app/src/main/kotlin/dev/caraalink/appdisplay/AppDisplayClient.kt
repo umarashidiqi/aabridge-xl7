@@ -124,14 +124,17 @@ object AppDisplayClient {
             }, 0)
         }
         service = IAppDisplay.Stub.asInterface(binder)
-        // Once, from the shell: lets AA Bridge turn Wireless debugging on by itself to start this again after a restart.
-        if (!canAutoStart(context)) {
-            val app = context.applicationContext
-            Thread({
-                val out = runCatching { IAppDisplay.Stub.asInterface(binder).grantSecureSettings(app.packageName) }.getOrElse { it.toString() }
+        val app = context.applicationContext
+        Thread({
+            val shell = IAppDisplay.Stub.asInterface(binder)
+            // Once, from the shell: lets AA Bridge turn Wireless debugging on by itself to start this again after a restart.
+            if (!canAutoStart(app)) {
+                val out = runCatching { shell.grantSecureSettings(app.packageName) }.getOrElse { it.toString() }
                 logger?.log("auto-start: ${if (canAutoStart(app)) "allowed" else "not allowed ($out)"}")
-            }, "grant").apply { isDaemon = true }.start()
-        }
+            }
+            // Now, not at launch: an app opened on the phone before it was fitted stays a portrait strip on the car.
+            for (pkg in carApps(app)) runCatching { shell.fitToCar(pkg) }.onFailure { logger?.log("fit $pkg: $it") }
+        }, "grant").apply { isDaemon = true }.start()
         _status.value = Status.READY
         _problem.value = null
         logger?.log("shell service ready")
