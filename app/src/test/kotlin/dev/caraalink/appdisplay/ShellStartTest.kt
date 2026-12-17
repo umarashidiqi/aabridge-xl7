@@ -9,9 +9,9 @@ class ShellStartTest {
     @Test
     fun theStartCommandNeverStopsItself() {
         val command = AppDisplayClient.startCommand("io.github.alimorgaan.aabridge", "abc123", "/data/app/x/base.apk")
-        // pkill -f would match this very command line, which names the process too, and kill the shell running it.
-        assertFalse(command, command.contains("pkill -f"))
-        assertTrue(command, command.startsWith("pkill aabridge_shell;"))
+        // An unanchored pkill -f would match this very command line, which names the process too, and kill
+        // the shell running it; a plain name match misses the process, whose name --nice-name does not change.
+        assertTrue(command, command.startsWith("pkill -f '^aabridge_shell';"))
         // Its own session, or adbd takes it down when the stream closes.
         assertTrue(command, command.contains("setsid nohup app_process"))
         assertTrue(command, command.contains("dev.caraalink.appdisplay.ShellMain 'io.github.alimorgaan.aabridge' 'abc123' '/data/app/x/base.apk'"))

@@ -30,6 +30,10 @@ import java.io.ByteArrayOutputStream
 
 /** Temporary: the split panel with sample data at a car screen's density, for a screenshot. */
 class PanelPreviewActivity : Activity() {
+    // The app's chosen language, as on the phone screens, so a screenshot matches them.
+    override fun attachBaseContext(newBase: android.content.Context) =
+        super.attachBaseContext(dev.caraalink.LocaleWrap.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val now = System.currentTimeMillis()

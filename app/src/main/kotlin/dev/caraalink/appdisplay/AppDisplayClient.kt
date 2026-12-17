@@ -175,8 +175,9 @@ object AppDisplayClient {
      */
     internal fun startCommand(pkg: String, token: String, apk: String): String {
         fun quote(s: String) = "'" + s.replace("'", "'\\''") + "'"
-        // By process name, not -f: this very command line holds the name too and would kill itself.
-        return "pkill $PROCESS_NAME; " +
+        // Anchored: --nice-name only renames argv[0], so a plain name match misses it, and an unanchored
+        // -f would also match this very command line (it holds the name) and kill the shell running it.
+        return "pkill -f '^$PROCESS_NAME'; " +
             // setsid: its own session, or adbd takes it down with the shell when the stream closes.
             "(CLASSPATH=${quote(apk)} setsid nohup app_process /system/bin --nice-name=$PROCESS_NAME " +
             "${ShellMain::class.java.name} ${quote(pkg)} ${quote(token)} ${quote(apk)} >/dev/null 2>&1 &)"
