@@ -55,6 +55,8 @@ class CarDisplay(
     private var appDisplayId = -1
     private var appWindow: AppCarPresentation? = null
     private var appWindowArgs: (() -> AppCarPresentation)? = null
+    /** The rail's way back to Android Auto, also taken when Back closes the last app. */
+    private var appOnClose: (() -> Unit)? = null
     @Volatile var showingApp = false
         private set
 
@@ -154,10 +156,29 @@ class CarDisplay(
             appDisplayId = id
             logger.log("app display $id made")
         }
-        appWindowArgs = { AppCarPresentation(context, display, service, apps, pkg, onClose, onSwitch) }
-        showAppWindow()
+        appOnClose = onClose
+        appWindowArgs = {
+            AppCarPresentation(
+                context, display, service, apps, pkg, onClose, onSwitch,
+                onBack = { appBack() },
+                onSurface = ::onAppSurface,
+            )
+        }
+        // Switching apps keeps the window: a new one blanked the display when the old one's surface went late.
+        appWindow?.setCurrent(pkg) ?: showAppWindow()
         showingApp = true
         onShown(appDisplayId)
+    }
+
+    /** Hands [window]'s surface to the shell's display, unless [window] has been replaced already. */
+    private fun onAppSurface(window: AppCarPresentation, surface: Surface?, w: Int, h: Int, dpi: Int) {
+        val app = appDisplay ?: return
+        if (window !== appWindow) {
+            if (surface == null) logger.log("app surface gone (stale window, ignored)")
+            return
+        }
+        logger.log(if (surface != null) "app surface ${w}x$h" else "app surface gone")
+        runCatching { app.setSurface(surface, w, h, dpi) }.onFailure { logger.log("app surface: $it") }
     }
 
     /** (Re)builds the app window on top; the shell's display and its apps carry on underneath. */
@@ -178,6 +199,7 @@ class CarDisplay(
         appWindow?.dismiss()
         appWindow = null
         appWindowArgs = null
+        appOnClose = null
         appDisplay = null
         appDisplayId = -1
         showingApp = false
@@ -216,8 +238,21 @@ class CarDisplay(
         main.postDelayed({ if (notice === view) { root.removeView(view); notice = null } }, NOTICE_MS)
     }
 
-    /** Back on the car's app, e.g. from the head unit's back key. */
-    fun appBack() = main.post { runCatching { appDisplay?.key(android.view.KeyEvent.KEYCODE_BACK) } }
+    /**
+     * Back in the car's app, from the rail or the head unit's key. Back on an app's first screen closes
+     * it and would leave the display empty, so then the car goes back to Android Auto.
+     */
+    fun appBack() = main.post {
+        val app = appDisplay ?: return@post
+        val close = appOnClose
+        Thread {
+            runCatching { app.key(android.view.KeyEvent.KEYCODE_BACK) }.onFailure { logger.log("back: $it") }
+            Thread.sleep(BACK_SETTLE_MS)
+            val top = runCatching { app.topPackage() }.getOrDefault("?")
+            logger.log("back: top now ${top.ifEmpty { "nothing" }}")
+            if (top.isEmpty()) main.post { if (appDisplay === app) close?.invoke() }
+        }.start()
+    }
 
     fun showStatus(screen: CarScreen) = main.post {
         this.screen = screen
@@ -347,6 +382,8 @@ class CarDisplay(
 
     companion object {
         private const val NOTICE_MS = 4_000L
+        /** Long enough for an app to finish after Back before the display is checked. */
+        private const val BACK_SETTLE_MS = 700L
     }
 
     fun release() = main.post {

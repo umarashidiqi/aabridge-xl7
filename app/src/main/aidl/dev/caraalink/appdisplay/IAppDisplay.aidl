@@ -15,6 +15,8 @@ interface IAppDisplay {
     oneway void motion(in MotionEvent event) = 4;
     oneway void key(int keyCode) = 5;
     void release() = 6;
+    /** The package on top of the display, or "" when nothing is left on it. */
+    String topPackage() = 7;
     /** Shizuku's own transaction for tearing the service down. */
     void destroy() = 16777114;
 }

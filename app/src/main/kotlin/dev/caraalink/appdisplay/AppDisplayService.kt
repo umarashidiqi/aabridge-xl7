@@ -59,6 +59,20 @@ class AppDisplayService : IAppDisplay.Stub() {
             "-f", "0x10000000", "-n", component)
     }
 
+    override fun topPackage(): String {
+        val id = synchronized(this) { display?.display?.displayId } ?: return ""
+        var onOurs = false
+        for (line in run("am", "stack", "list").lines()) {
+            val rootMatch = ROOT_TASK.find(line)
+            if (rootMatch != null) {
+                onOurs = rootMatch.groupValues[2].toInt() == id
+            } else if (onOurs) {
+                TASK.find(line)?.let { return it.groupValues[1] }
+            }
+        }
+        return ""
+    }
+
     /** The root task (and its display) holding [pkg]'s activities, from `am stack list`. */
     private fun rootTaskOf(pkg: String): Pair<Int, Int>? {
         var root: Pair<Int, Int>? = null
@@ -159,6 +173,7 @@ class AppDisplayService : IAppDisplay.Stub() {
         private const val SHELL = "com.android.shell"
         private const val INJECT_ASYNC = 0
         private val ROOT_TASK = Regex("""RootTask id=(\d+) .*displayId=(\d+)""")
+        private val TASK = Regex("""taskId=\d+: ([^/\s]+)/""")
         private const val FLAGS =
             DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC or
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY or

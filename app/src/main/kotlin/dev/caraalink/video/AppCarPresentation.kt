@@ -32,12 +32,19 @@ class AppCarPresentation(
     private val service: IAppDisplay,
     /** The apps on the rail, by package; [current] is highlighted. */
     private val apps: List<String>,
-    private val current: String,
+    private var current: String,
     private val onClose: () -> Unit,
+    /** Also for [current]: an app that closed itself opens again. */
     private val onSwitch: (String) -> Unit,
+    private val onBack: () -> Unit,
+    /**
+     * This window's surface for the shell's display, or null once it is gone. Through [CarDisplay], which
+     * drops a replaced window's late null: it would otherwise blank the display under the new window.
+     */
+    private val onSurface: (window: AppCarPresentation, surface: Surface?, width: Int, height: Int, dpi: Int) -> Unit,
 ) : Presentation(context, display) {
 
-    private val logger = dev.caraalink.diagnostics.DiagnosticLogger(context, "app-display")
+    private val railButtons = HashMap<String, ImageView>()
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,11 +54,11 @@ class AppCarPresentation(
         surface.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {}
             override fun surfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) {
-                runCatching { service.setSurface(holder.surface, w, h, dpi) }.onFailure { logger.log("surface: $it") }
+                onSurface(this@AppCarPresentation, holder.surface, w, h, dpi)
             }
             override fun surfaceDestroyed(holder: SurfaceHolder) {
                 // The apps keep running unseen until the next window brings a surface.
-                runCatching { service.setSurface(null as Surface?, 0, 0, dpi) }
+                onSurface(this@AppCarPresentation, null, 0, 0, dpi)
             }
         })
         surface.setOnTouchListener { _, ev ->
@@ -66,16 +73,14 @@ class AppCarPresentation(
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(0, dp(8), 0, dp(8))
             addView(railButton(null, R.drawable.ic_car, context.getString(R.string.apps_on_car_back), false) { onClose() })
-            addView(railButton(null, R.drawable.ic_arrow_back, context.getString(R.string.car_apps_back_key), false) {
-                runCatching { service.key(android.view.KeyEvent.KEYCODE_BACK) }
-            })
+            addView(railButton(null, R.drawable.ic_arrow_back, context.getString(R.string.car_apps_back_key), false) { onBack() })
             addView(View(context).apply { setBackgroundColor(Glass.EDGE) },
                 LinearLayout.LayoutParams(dp(40), dp(1)).apply { setMargins(0, dp(6), 0, dp(6)) })
             for (pkg in apps) {
                 val icon = runCatching { context.packageManager.getApplicationIcon(pkg) }.getOrNull()
                 addView(railButton(icon, R.drawable.ic_apps, dev.caraalink.appdisplay.AppDisplayClient.label(context, pkg), pkg == current) {
-                    if (pkg != current) onSwitch(pkg)
-                })
+                    onSwitch(pkg)
+                }.also { railButtons[pkg] = it })
             }
         }
         val root = LinearLayout(context).apply {
@@ -92,6 +97,15 @@ class AppCarPresentation(
         setContentView(root)
     }
 
+    /** Moves the highlight to [pkg] in place: rebuilding the window would drop the display's picture for a moment. */
+    fun setCurrent(pkg: String) {
+        current = pkg
+        railButtons.forEach { (p, button) -> button.background = railBackground(p == pkg) }
+    }
+
+    private fun railBackground(selected: Boolean) =
+        CardDrawable(dp(14).toFloat(), dp(if (selected) 2 else 1).toFloat(), edge = if (selected) Glass.GREEN else Glass.EDGE)
+
     private fun railButton(icon: android.graphics.drawable.Drawable?, glyph: Int, name: String, selected: Boolean, onClick: () -> Unit) =
         ImageView(context).apply {
             if (icon != null) setImageDrawable(icon) else {
@@ -101,7 +115,7 @@ class AppCarPresentation(
             contentDescription = name
             scaleType = ImageView.ScaleType.FIT_CENTER
             setPadding(dp(12), dp(12), dp(12), dp(12))
-            background = CardDrawable(dp(14).toFloat(), dp(if (selected) 2 else 1).toFloat(), edge = if (selected) Glass.GREEN else Glass.EDGE)
+            background = railBackground(selected)
             isClickable = true
             setOnClickListener { onClick() }
             layoutParams = LinearLayout.LayoutParams(dp(56), dp(56)).apply { setMargins(0, dp(4), 0, dp(4)) }
