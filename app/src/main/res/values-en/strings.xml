@@ -645,4 +645,6 @@
     <string name="apps_home">Home</string>
     <string name="apps_layout_next">Change the layout</string>
     <string name="car_apps_not_ready_title">The apps service is not running</string>
+    <string name="dash_now_playing">NOW PLAYING</string>
+    <string name="dash_nothing_playing">Nothing playing</string>
 </resources>

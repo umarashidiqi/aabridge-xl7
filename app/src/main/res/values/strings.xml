@@ -640,4 +640,6 @@
     <string name="apps_home">Beranda</string>
     <string name="apps_layout_next">Ganti tata letak</string>
     <string name="car_apps_not_ready_title">Layanan aplikasi belum jalan</string>
+    <string name="dash_now_playing">SEDANG DIPUTAR</string>
+    <string name="dash_nothing_playing">Tidak ada yang diputar</string>
 </resources>

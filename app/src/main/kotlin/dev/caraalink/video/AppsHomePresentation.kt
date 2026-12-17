@@ -44,6 +44,7 @@ class AppsHomePresentation(
     lateinit var surfaceView: AppSurfaceView
         private set
     private var rail: AppRail? = null
+    private var dashboard: DashboardLayout? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,7 +52,8 @@ class AppsHomePresentation(
         root = FrameLayout(context)
         root.addView(when (layout) {
             AppSettings.AppsLayout.PANEL -> panel()
-            else -> full()
+            AppSettings.AppsLayout.DASHBOARD -> DashboardLayout(context, surfaceView, apps, current, actions).also { dashboard = it }
+            AppSettings.AppsLayout.FULL -> full()
         }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
     }
@@ -142,6 +144,7 @@ class AppsHomePresentation(
     fun setCurrent(pkg: String) {
         current = pkg
         rail?.setCurrent(pkg)
+        dashboard?.setCurrent(pkg)
     }
 
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()

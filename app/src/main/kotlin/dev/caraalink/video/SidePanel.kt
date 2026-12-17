@@ -1116,7 +1116,7 @@ class SidePanel(
 
     private fun dp(v: Int) = dp(v.toFloat())
 
-    private companion object {
+    internal companion object {
         const val MAX_SQUEEZE = 4
         /** Phone apps on the dock beside Nearby; more than this and the last place opens the full list. */
         const val DOCK_APPS = 4
