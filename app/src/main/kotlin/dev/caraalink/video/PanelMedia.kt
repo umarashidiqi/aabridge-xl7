@@ -45,6 +45,26 @@ object PanelMedia {
         return "media extras: album_art=${after.art?.size ?: 0} bytes duration=${after.durationSec}s"
     }
 
+    @Volatile private var phoneCoverKey = 0
+
+    /**
+     * The same, from the phone's own media session (car/PhoneMedia.kt) when Android Auto is not running.
+     * [positionAtElapsed] is the session's elapsedRealtime of [positionSec].
+     */
+    fun fromPhone(durationSec: Int?, positionSec: Int?, positionAtElapsed: Long, cover: Bitmap?, coverKey: Int) {
+        extras = MediaExtras(durationSec = durationSec, positionSec = positionSec)
+        positionAt = if (positionAtElapsed > 0) positionAtElapsed else SystemClock.elapsedRealtime()
+        if (coverKey == phoneCoverKey) return
+        phoneCoverKey = coverKey
+        val scaled = cover?.let { c ->
+            val s = ART_PX.toFloat() / maxOf(c.width, c.height)
+            if (s >= 1f) c else Bitmap.createScaledBitmap(c, (c.width * s).toInt().coerceAtLeast(1), (c.height * s).toInt().coerceAtLeast(1), true)
+        }
+        art = scaled
+        artColor = scaled?.let(::average)
+        artVersion++
+    }
+
     /** Seconds into the song now, running on while it plays; null when the phone never said. */
     fun positionSec(playing: Boolean): Int? {
         val at = extras.positionSec ?: return null

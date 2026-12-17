@@ -219,6 +219,7 @@ class CarSession(
 
     private fun release() {
         released = true
+        dev.caraalink.car.PhoneMedia.stop()
         runCatching { context.getSystemService(android.os.PowerManager::class.java)?.removeThermalStatusListener(thermalListener) }
         dev.caraalink.diagnostics.PerfStats.endSession(context)
         aaWatchdog.removeCallbacksAndMessages(null)
@@ -633,6 +634,7 @@ class CarSession(
         stopOwnedProbe()
         AndroidAutoServer.cancelNeedsTap(context)
         display.leaveAppsHome()
+        dev.caraalink.car.PhoneMedia.stop()
         display.showStatus(CarScreen.PHONE_CONSENT)
         ConnectionStateHolder.update { it.copy(needsPhoneConsent = true) }
         onNeedsPhoneConsent?.invoke()
@@ -644,6 +646,7 @@ class CarSession(
         if (display.showingPhone) hidePhoneScreen()
         hideAppScreen()
         display.leaveAppsHome()
+        dev.caraalink.car.PhoneMedia.stop()
         ConnectionStateHolder.update { it.copy(needsPhoneConsent = false) }
         display.showStatus(CarScreen.STARTING)
         openAndroidAuto()
@@ -713,6 +716,8 @@ class CarSession(
             pollThread?.interrupt()
             stopOwnedProbe()
             AndroidAutoServer.cancelNeedsTap(context)
+            // Android Auto's media status is not there to say what plays: read the phone's own players.
+            dev.caraalink.car.PhoneMedia.start(context)
             val client = dev.caraalink.appdisplay.AppDisplayClient
             client.refresh(context)
             val target = pkg ?: appsCurrent ?: homeApp()

@@ -101,6 +101,7 @@ class AppDisplayProbeActivity : Activity() {
         // --es home full|panel|dashboard: the car without Android Auto in that layout, as CarSession opens it.
         val home = intent.getStringExtra("home")?.let { dev.caraalink.settings.AppSettings.appsLayoutOf(it) }
         var layout = home
+        if (home != null) Log.i(TAG, "phone media: ${dev.caraalink.car.PhoneMedia.start(this)}")
         val launch = { id: Int, target: String ->
             Log.i(TAG, "window display $id for $target")
             val c = AppDisplayClient.launchComponent(this, target)

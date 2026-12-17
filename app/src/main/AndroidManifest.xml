@@ -214,6 +214,15 @@
             android:name="dev.caraalink.appdisplay.ShellBinderProvider"
             android:authorities="${applicationId}.shell"
             android:exported="true" />
+        <!-- Lets the car without Android Auto read what plays on the phone (car/PhoneMedia.kt); no notification is read. -->
+        <service
+            android:name="dev.caraalink.car.MediaAccessService"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
         <!-- The Wireless debugging pairing code, typed into a notification. -->
         <receiver
             android:name="dev.caraalink.appdisplay.PairingCodeReceiver"

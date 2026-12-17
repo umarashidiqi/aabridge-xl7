@@ -92,6 +92,15 @@ fun CarAppsSettings() {
             DashLink(stringResource(R.string.car_apps_open_wireless_debugging)) { AppDisplayClient.openWirelessDebugging(context) }
         }
     }
+    // What plays on the phone, for the car without Android Auto: Android only shares it with a notification listener.
+    if (!dev.caraalink.car.PhoneMedia.granted(context)) {
+        Spacer(Modifier.height(Dash.Space.md))
+        Text(stringResource(R.string.car_apps_media_hint), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(Dash.Space.xs))
+        DashLink(stringResource(R.string.car_apps_media_allow)) {
+            context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
     Spacer(Modifier.height(Dash.Space.md))
     Text(stringResource(R.string.car_apps_pick), color = Dash.Text, style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(Dash.Space.xs))

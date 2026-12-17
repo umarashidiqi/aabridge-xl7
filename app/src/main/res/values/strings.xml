@@ -642,4 +642,7 @@
     <string name="car_apps_not_ready_title">Layanan aplikasi belum jalan</string>
     <string name="dash_now_playing">SEDANG DIPUTAR</string>
     <string name="dash_nothing_playing">Tidak ada yang diputar</string>
+    <string name="dash_media_needs_access">Izinkan akses notifikasi di HP</string>
+    <string name="car_apps_media_hint">Agar mode Tanpa AA bisa menampilkan lagu yang diputar, izinkan AA Bridge membaca pemutar media (akses notifikasi). Isi notifikasi tidak dibaca.</string>
+    <string name="car_apps_media_allow">Izinkan kartu musik</string>
 </resources>

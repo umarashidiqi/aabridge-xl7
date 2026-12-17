@@ -647,4 +647,7 @@
     <string name="car_apps_not_ready_title">The apps service is not running</string>
     <string name="dash_now_playing">NOW PLAYING</string>
     <string name="dash_nothing_playing">Nothing playing</string>
+    <string name="dash_media_needs_access">Allow notification access on the phone</string>
+    <string name="car_apps_media_hint">To show what is playing in the mode without Android Auto, let AA Bridge read media players (notification access). Notifications themselves are not read.</string>
+    <string name="car_apps_media_allow">Allow the music card</string>
 </resources>

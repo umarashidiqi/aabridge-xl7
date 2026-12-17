@@ -6,7 +6,6 @@ import android.content.res.ColorStateList
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -16,7 +15,6 @@ import android.widget.TextClock
 import android.widget.TextView
 import dev.caraalink.R
 import dev.caraalink.appdisplay.AppDisplayClient
-import dev.caraalink.link.CarKeys
 
 /**
  * The dashboard layout of the car without Android Auto, after the owner's head-unit mockup, scaled for
@@ -40,6 +38,7 @@ class DashboardLayout(
     private val weather = label(15f, Glass.SOFT, 600)
     private val weatherIcon = ImageView(context)
     private val dockTiles = HashMap<String, View>()
+    private var playButton: ImageView? = null
     /** The song or video, once known (car/PhoneMedia.kt); a plain line until then. Before init: the player uses it. */
     val nowPlaying = label(15f, Glass.TEXT, 700).apply {
         maxLines = 1
@@ -141,16 +140,16 @@ class DashboardLayout(
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            fun key(glyph: Int, code: Int) = addView(ImageView(context).apply {
+            fun key(glyph: Int, onClick: () -> Unit) = ImageView(context).apply {
                 setImageResource(glyph)
                 imageTintList = ColorStateList.valueOf(Glass.TEXT)
                 setPadding(dp(8), dp(8), dp(8), dp(8))
                 isClickable = true
-                setOnClickListener { CarKeys.press(context, code) }
-            }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { setMargins(dp(4), 0, dp(4), 0) })
-            key(R.drawable.ic_skip_previous, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
-            key(R.drawable.ic_play, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
-            key(R.drawable.ic_skip_next, KeyEvent.KEYCODE_MEDIA_NEXT)
+                setOnClickListener { onClick() }
+            }.also { addView(it, LinearLayout.LayoutParams(dp(40), dp(40)).apply { setMargins(dp(4), 0, dp(4), 0) }) }
+            key(R.drawable.ic_skip_previous) { dev.caraalink.car.PhoneMedia.previous(context) }
+            playButton = key(R.drawable.ic_play) { dev.caraalink.car.PhoneMedia.playPause(context) }
+            key(R.drawable.ic_skip_next) { dev.caraalink.car.PhoneMedia.next(context) }
         }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
     }
 
@@ -244,6 +243,11 @@ class DashboardLayout(
 
     private fun refresh() {
         val now = System.currentTimeMillis()
+        val playing = dev.caraalink.connection.ConnectionStateHolder.snapshot.nowPlaying
+        nowPlaying.text = playing?.line() ?: context.getString(
+            if (dev.caraalink.car.PhoneMedia.granted(context)) R.string.dash_nothing_playing else R.string.dash_media_needs_access,
+        )
+        playButton?.setImageResource(if (playing?.playing == true) R.drawable.ic_pause else R.drawable.ic_play)
         speedometer.setSpeed(dev.caraalink.car.DriveStats.speedKmh(now))
         date.text = android.text.format.DateFormat.format("EEEE, d MMMM", now)
         val w = dev.caraalink.car.PanelInfo.freshWeather(now)
