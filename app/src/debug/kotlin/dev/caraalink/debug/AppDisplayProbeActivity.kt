@@ -98,11 +98,31 @@ class AppDisplayProbeActivity : Activity() {
         val apps = AppDisplayClient.carApps(this)
         // The rail's switch opens the app for real, as CarSession does.
         lateinit var open: (String) -> Unit
+        // --es home full|panel|dashboard: the car without Android Auto in that layout, as CarSession opens it.
+        val home = intent.getStringExtra("home")?.let { dev.caraalink.settings.AppSettings.appsLayoutOf(it) }
+        var layout = home
+        val launch = { id: Int, target: String ->
+            Log.i(TAG, "window display $id for $target")
+            val c = AppDisplayClient.launchComponent(this, target)
+            if (id >= 0 && c != null) Thread { Log.i(TAG, "launch: ${runCatching { service.launch(c) }.getOrElse { it.toString() }}") }.start()
+        }
         open = { target ->
-            display.showApp(service, target, apps, onClose = { Log.i(TAG, "rail: close") }, onSwitch = { Log.i(TAG, "rail: switch $it"); open(it) }) { id ->
-                Log.i(TAG, "window display $id for $target")
-                val c = AppDisplayClient.launchComponent(this, target)
-                if (id >= 0 && c != null) Thread { Log.i(TAG, "launch: ${runCatching { service.launch(c) }.getOrElse { it.toString() }}") }.start()
+            if (layout != null) {
+                val actions = dev.caraalink.video.AppsHomePresentation.Actions(
+                    onApp = { Log.i(TAG, "home: app $it"); open(it) },
+                    onHome = { Log.i(TAG, "home: home"); open(apps.first()) },
+                    onBack = { Log.i(TAG, "home: back"); display.appBack() },
+                    onAndroidAuto = { Log.i(TAG, "home: android auto") },
+                    onNextLayout = {
+                        val all = dev.caraalink.settings.AppSettings.AppsLayout.entries
+                        layout = all[(all.indexOf(layout) + 1) % all.size]
+                        Log.i(TAG, "home: layout $layout")
+                        open(target)
+                    },
+                )
+                display.showAppsHome(service, layout!!, target, apps, actions) { id -> launch(id, target) }
+            } else {
+                display.showApp(service, target, apps, onClose = { Log.i(TAG, "rail: close") }, onSwitch = { Log.i(TAG, "rail: switch $it"); open(it) }) { id -> launch(id, target) }
             }
         }
         open(pkg)

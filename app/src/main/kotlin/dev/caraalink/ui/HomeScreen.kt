@@ -183,7 +183,7 @@ private fun setCarMode(context: Context, mode: AppSettings.CarMode) {
         context.startService(
             Intent(context, UsbLinkForegroundService::class.java)
                 .setAction(UsbLinkForegroundService.ACTION_SET_MODE)
-                .putExtra(UsbLinkForegroundService.EXTRA_MODE, if (mode == AppSettings.CarMode.PHONE) "phone" else "aa"),
+                .putExtra(UsbLinkForegroundService.EXTRA_MODE, mode.key),
         )
     }
 }
@@ -200,7 +200,9 @@ fun HomeScreen(
     val carConnected = connection.phase.isCarConnected()
     var mode by remember { mutableStateOf(AppSettings.carMode(context)) }
     val phoneMode = mode == AppSettings.CarMode.PHONE
-    val state = homeState(serverRunning, carConnected, connection.wireless, phoneMode)
+    // Only Android Auto needs its server: the phone screen and the apps without Android Auto do not.
+    val noServer = mode != AppSettings.CarMode.AA
+    val state = homeState(serverRunning, carConnected, connection.wireless, noServer)
     val askPrompt = rememberPhoneScreenPrompt()
     // Ask as soon as the car waits for it, or when the driver came here from the notification.
     LaunchedEffect(connection.needsPhoneConsent, askPhoneScreen) {
@@ -225,18 +227,18 @@ fun HomeScreen(
         if (festive != null) Spacer(Modifier.height(FestiveBand))
         HomeHeader(state, festive, sky)
         val statusPane: @Composable ColumnScope.() -> Unit = {
-            HomeStatus(state, tone, connection, phoneMode, festive)
+            HomeStatus(state, tone, connection, mode, festive)
         }
         val controlPane: @Composable ColumnScope.() -> Unit = {
             HomeControls(
                 state = state,
                 tone = tone,
-                steps = homeSteps(state, serverRunning, phoneMode, carConnected, connection),
-                phoneMode = phoneMode,
+                steps = homeSteps(state, serverRunning, noServer, carConnected, connection),
+                mode = mode,
                 askPhone = state == HomeState.CONNECTED && phoneMode && !connection.phoneScreen,
                 onAskPhone = askPrompt,
                 onMode = { i ->
-                    mode = if (i == 1) AppSettings.CarMode.PHONE else AppSettings.CarMode.AA
+                    mode = AppSettings.CarMode.entries[i]
                     setCarMode(context, mode)
                 },
                 onNeedDonation = onNeedDonation,
@@ -336,7 +338,7 @@ private fun AppTile() {
 
 /** The dial, what is going on in one line, and what Android Auto plays or where it navigates. */
 @Composable
-private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: ConnectionSnapshot, phoneMode: Boolean, festive: FestiveDay?) {
+private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: ConnectionSnapshot, mode: AppSettings.CarMode, festive: FestiveDay?) {
     val context = LocalContext.current
     val carName = AppSettings.carName(context)
     // The dial takes what the words and controls leave, up to 264 dp: on a short screen (or with a large
@@ -401,7 +403,8 @@ private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: Con
         }
         HomeState.CONNECTED -> when {
             connection.phoneScreen -> stringResource(R.string.home_phone_on, carName)
-            phoneMode -> stringResource(R.string.phone_screen_waiting_body)
+            mode == AppSettings.CarMode.PHONE -> stringResource(R.string.phone_screen_waiting_body)
+            mode == AppSettings.CarMode.APPS -> stringResource(R.string.home_apps_on, carName)
             else -> stringResource(R.string.home_connected_on, carName)
         }
     }
@@ -473,13 +476,13 @@ private fun backgroundFix(context: Context): BackgroundFix? = when {
 
 /** Server → Hotspot → Car as the driver sees them; the first one not done is the one to act on. */
 @Composable
-private fun homeSteps(state: HomeState, serverRunning: Boolean, phoneMode: Boolean, carConnected: Boolean, connection: ConnectionSnapshot): List<Step> {
+private fun homeSteps(state: HomeState, serverRunning: Boolean, noServer: Boolean, carConnected: Boolean, connection: ConnectionSnapshot): List<Step> {
     val usb = connection.link == dev.caraalink.connection.CarLink.USB
     val greeted = state == HomeState.WAITING_HOTSPOT && connection.hotspotStatus == HotspotStatus.GREETED
     val server = when {
         serverRunning -> Step(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server), stringResource(R.string.step_running), StepState.DONE)
-        // The phone screen mode does not use Android Auto, so a stopped server is no fault there.
-        phoneMode -> Step(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server), stringResource(R.string.step_not_needed), StepState.PENDING)
+        // Only Android Auto uses the server, so a stopped one is no fault in the other modes.
+        noServer -> Step(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server), stringResource(R.string.step_not_needed), StepState.PENDING)
         else -> Step(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server), stringResource(R.string.step_off), StepState.ACTIVE)
     }
     val linkIcon = painterResource(if (usb) R.drawable.ic_usb else R.drawable.ic_wifi)
@@ -505,7 +508,7 @@ private fun HomeControls(
     state: HomeState,
     tone: Tone,
     steps: List<Step>,
-    phoneMode: Boolean,
+    mode: AppSettings.CarMode,
     askPhone: Boolean,
     onAskPhone: () -> Unit,
     onMode: (Int) -> Unit,
@@ -519,13 +522,16 @@ private fun HomeControls(
     // Mode and picture share one row before connecting, so the dial above keeps its room.
     val aa = stringResource(R.string.mode_aa)
     val phone = stringResource(R.string.mode_phone)
+    val apps = stringResource(R.string.mode_apps)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dash.Space.sm)) {
         SegmentedPicker(
             listOf(
                 Segment(painterResource(R.drawable.ic_car), if (idle) stringResource(R.string.mode_aa_short) else aa, aa),
                 Segment(painterResource(R.drawable.ic_phone_android), if (idle) stringResource(R.string.mode_phone_short) else phone, phone),
+                Segment(painterResource(R.drawable.ic_apps), if (idle) stringResource(R.string.mode_apps_short) else apps, apps),
             ),
-            selected = if (phoneMode) 1 else 0,
+            // Same order as AppSettings.CarMode: AA, phone, apps.
+            selected = mode.ordinal,
             onSelect = onMode,
             modifier = Modifier.weight(1.25f),
             height = 48.dp,

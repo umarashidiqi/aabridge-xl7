@@ -59,6 +59,10 @@ object AppDisplayClient {
 
     fun isNavigation(pkg: String) = pkg in NAVIGATION
 
+    /** The driver's first navigation app, else Google Maps if it is on the phone: what stays on while driving. */
+    fun navigationApp(context: Context): String? = carApps(context).firstOrNull(::isNavigation)
+        ?: "com.google.android.apps.maps".takeIf { launchComponent(context, it) != null }
+
     private val _status = MutableStateFlow(Status.NOT_RUNNING)
     val status: StateFlow<Status> = _status.asStateFlow()
 

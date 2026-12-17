@@ -15,7 +15,11 @@ object AppSettings {
     enum class AaAudioRoute { BT_PREFERRED, DEVICE_ONLY, PHONE_DIRECT }
     enum class AaFillMode { FIT, FILL }
     /** What the car shows: Android Auto, or the phone's own screen. */
-    enum class CarMode { AA, PHONE }
+    /** What the car shows: Android Auto, the phone's own screen, or phone apps beside AA Bridge's own panels. */
+    enum class CarMode(val key: String) { AA("aa"), PHONE("phone"), APPS("apps") }
+
+    /** How the APPS mode lays the car screen out (video/AppsHomePresentation.kt). */
+    enum class AppsLayout(val key: String) { DASHBOARD("dashboard"), PANEL("panel"), FULL("full") }
 
     private fun prefs(context: Context) =
         PreferenceManager.getDefaultSharedPreferences(context)
@@ -268,10 +272,14 @@ object AppSettings {
             else -> AaAudioRoute.PHONE_DIRECT
         }
 
-    fun carMode(context: Context): CarMode =
-        if (prefs(context).getString("car_mode", "aa") == "phone") CarMode.PHONE else CarMode.AA
-    fun setCarMode(context: Context, mode: CarMode) =
-        prefs(context).edit().putString("car_mode", if (mode == CarMode.PHONE) "phone" else "aa").apply()
+    fun carMode(context: Context): CarMode = carModeOf(prefs(context).getString("car_mode", null))
+    fun setCarMode(context: Context, mode: CarMode) = prefs(context).edit().putString("car_mode", mode.key).apply()
+    /** The mode saved as [key]; Android Auto for anything unknown. */
+    fun carModeOf(key: String?): CarMode = CarMode.entries.firstOrNull { it.key == key } ?: CarMode.AA
+
+    fun appsLayout(context: Context): AppsLayout = appsLayoutOf(prefs(context).getString("apps_layout", null))
+    fun setAppsLayout(context: Context, layout: AppsLayout) = prefs(context).edit().putString("apps_layout", layout.key).apply()
+    fun appsLayoutOf(key: String?): AppsLayout = AppsLayout.entries.firstOrNull { it.key == key } ?: AppsLayout.DASHBOARD
 
     /** Phone apps on the car through the app's own shell service (appdisplay/). Off until the driver turns it on. */
     fun carAppsOn(context: Context): Boolean = prefs(context).getBoolean("car_apps_on", false)

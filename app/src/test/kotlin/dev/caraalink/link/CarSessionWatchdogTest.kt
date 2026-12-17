@@ -36,4 +36,11 @@ class CarSessionWatchdogTest {
         assertTrue(CarSession.lostServer(connectionActive = false, inactiveForMs = 30_000))
         assertFalse(CarSession.lostServer(connectionActive = true, inactiveForMs = 60_000))
     }
+
+    @Test
+    fun theCarWithoutAndroidAutoNeverReopensIt() {
+        // APPS mode: restarts and retries must not bring Android Auto back over the driver's apps.
+        assertFalse(CarSession.mayAutoOpenAa(released = false, screen = CarScreen.STARTING, appsMode = true))
+        assertFalse(CarSession.mayAutoOpenAa(released = false, screen = CarScreen.APPS_NOT_READY))
+    }
 }

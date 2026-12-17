@@ -639,4 +639,10 @@
     <string name="car_apps_pair_failed">That did not work. Make sure the pairing code box is still open, then type the code again.</string>
     <string name="car_apps_pair_code_hint">6-digit code</string>
     <string name="car_apps_pair_code_action">Enter code</string>
+    <string name="mode_apps">Without AA</string>
+    <string name="mode_apps_short">Apps</string>
+    <string name="home_apps_on">Phone apps on the %1$s, without Android Auto.</string>
+    <string name="apps_home">Home</string>
+    <string name="apps_layout_next">Change the layout</string>
+    <string name="car_apps_not_ready_title">The apps service is not running</string>
 </resources>

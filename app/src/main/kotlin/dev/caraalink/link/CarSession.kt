@@ -308,7 +308,7 @@ class CarSession(
             }
             // Gearhead tears down the previous session for ~2s after an exit; don't race it.
             Thread.sleep(2000)
-            if (!mayAutoOpenAa(released, display.screen)) {
+            if (!mayAutoOpenAa(released, display.screen, appsMode())) {
                 logger.log("openAndroidAuto: unplugged or closed while starting -- not opening")
                 openingAa = false
                 return@Thread
@@ -338,7 +338,7 @@ class CarSession(
 
     /** Server listening but every handshake failed: tell the driver, keep retrying. */
     private fun onAaNotResponding() {
-        if (!mayAutoOpenAa(released, display.screen)) return
+        if (!mayAutoOpenAa(released, display.screen, appsMode())) return
         logger.log("AA handshake retries used up -- server not responding")
         display.showStatus(CarScreen.NOT_RESPONDING)
         AndroidAutoServer.notifyNeedsTap(context, notResponding = true)
@@ -428,7 +428,7 @@ class CarSession(
                             logger.log("AA watchdog: no connection for ${now - inactiveSince}ms -- server lost")
                             inactiveSince = 0L
                             stopOwnedProbe()
-                            if (mayAutoOpenAa(released, display.screen)) openAndroidAuto()
+                            if (mayAutoOpenAa(released, display.screen, appsMode())) openAndroidAuto()
                             return
                         }
                         aaWatchdog.postDelayed(this, AA_WATCHDOG_CHECK_MS)
@@ -458,7 +458,7 @@ class CarSession(
                         dev.caraalink.diagnostics.PerfStats.aaReconnects++
                         watchdogRestartStreak++
                         stopOwnedProbe()
-                        if (mayAutoOpenAa(released, display.screen)) openAndroidAuto()
+                        if (mayAutoOpenAa(released, display.screen, appsMode())) openAndroidAuto()
                     } else if (staleMs < AA_WATCHDOG_CHECK_MS) {
                         // A frame actually arrived since the last tick -- the
                         // session is genuinely healthy again, not just early
@@ -483,7 +483,7 @@ class CarSession(
             aaWatchdog.removeCallbacks(aaWatchdogTick)
             stopOwnedProbe()
             // A warm restart needs a moment for gearhead to tear down the old session.
-            aaWatchdog.postDelayed({ if (mayAutoOpenAa(released, display.screen)) openAndroidAuto() }, 1500)
+            aaWatchdog.postDelayed({ if (mayAutoOpenAa(released, display.screen, appsMode())) openAndroidAuto() }, 1500)
         }
         val config = dev.caraalink.aa.AaServiceDiscovery.configFromSettings(context)
         val fillMode = dev.caraalink.settings.AppSettings.aaFillMode(context)
@@ -574,7 +574,11 @@ class CarSession(
         // First point the car display exists; once per session, since every CONFIG_CAPTURE lands here.
         if (!autoLaunchedAa) {
             autoLaunchedAa = true
-            if (opensAaFirst(AppSettings.carMode(context))) openAndroidAuto() else askForPhoneScreen()
+            when (AppSettings.carMode(context)) {
+                AppSettings.CarMode.AA -> openAndroidAuto()
+                AppSettings.CarMode.PHONE -> askForPhoneScreen()
+                AppSettings.CarMode.APPS -> openAppsHome()
+            }
         }
     }
 
@@ -603,6 +607,11 @@ class CarSession(
             return
         }
         if (key != MirrorControlChannel.KEY_HOME && key != MirrorControlChannel.KEY_BACK) return
+        // Without Android Auto: back stays inside the app, home goes to the home app.
+        if (display.showingAppsHome) {
+            if (key == MirrorControlChannel.KEY_BACK) display.appBack() else openAppsHome()
+            return
+        }
         // A phone app on the car: back stays inside the app, home returns to Android Auto.
         if (display.showingApp) {
             if (key == MirrorControlChannel.KEY_BACK) display.appBack() else hideAppScreen()
@@ -623,6 +632,7 @@ class CarSession(
         pollThread?.interrupt()
         stopOwnedProbe()
         AndroidAutoServer.cancelNeedsTap(context)
+        display.leaveAppsHome()
         display.showStatus(CarScreen.PHONE_CONSENT)
         ConnectionStateHolder.update { it.copy(needsPhoneConsent = true) }
         onNeedsPhoneConsent?.invoke()
@@ -633,6 +643,7 @@ class CarSession(
         if (released) return@post
         if (display.showingPhone) hidePhoneScreen()
         hideAppScreen()
+        display.leaveAppsHome()
         ConnectionStateHolder.update { it.copy(needsPhoneConsent = false) }
         display.showStatus(CarScreen.STARTING)
         openAndroidAuto()
@@ -643,6 +654,8 @@ class CarSession(
 
     /** Opens the phone app [pkg] on the car, on a display the shell owns (appdisplay/). */
     fun showAppScreen(pkg: String) {
+        // Without Android Auto the app takes the main area, not an overlay.
+        if (appsMode()) return openAppsHome(pkg)
         val client = dev.caraalink.appdisplay.AppDisplayClient
         val service = client.service
         val component = client.launchComponent(context, pkg)
@@ -667,6 +680,92 @@ class CarSession(
                 ConnectionStateHolder.update { it.copy(appScreen = pkg) }
             }.start()
         }
+    }
+
+    // ---- The car without Android Auto (AppSettings.CarMode.APPS) ----
+
+    private fun appsMode() = AppSettings.carMode(context) == AppSettings.CarMode.APPS
+
+    /** The app in the APPS mode's main area now. */
+    @Volatile private var appsCurrent: String? = null
+
+    /** The first of the driver's apps (Google Maps unless they chose otherwise): Home goes back to it. */
+    private fun homeApp(): String? = dev.caraalink.appdisplay.AppDisplayClient.carApps(context).firstOrNull()
+        ?: "com.google.android.apps.maps".takeIf { dev.caraalink.appdisplay.AppDisplayClient.launchComponent(context, it) != null }
+
+    /** Out of Android Auto or the phone screen into the APPS mode, while connected. */
+    fun switchToApps() = main.post {
+        if (released) return@post
+        if (display.showingPhone) hidePhoneScreen()
+        hideAppScreen()
+        ConnectionStateHolder.update { it.copy(needsPhoneConsent = false) }
+        openAppsHome()
+    }
+
+    /**
+     * The car without Android Auto: [pkg] (the home app by default) in the main area of the chosen layout.
+     * Android Auto stays shut. Until the apps service runs, the car says so, and it opens by itself once it does.
+     */
+    fun openAppsHome(pkg: String? = null) {
+        main.post {
+            if (released || !appsMode()) return@post
+            aaWatchdog.removeCallbacksAndMessages(null)
+            pollThread?.interrupt()
+            stopOwnedProbe()
+            AndroidAutoServer.cancelNeedsTap(context)
+            val client = dev.caraalink.appdisplay.AppDisplayClient
+            client.refresh(context)
+            val target = pkg ?: appsCurrent ?: homeApp()
+            val service = client.service
+            val component = target?.let { client.launchComponent(context, it) }
+            if (service == null || component == null) {
+                logger.log("apps home: not ready (service=${service != null}, app=$target)")
+                display.showStatus(CarScreen.APPS_NOT_READY)
+                main.removeCallbacks(appsRetry)
+                main.postDelayed(appsRetry, APPS_RETRY_MS)
+                return@post
+            }
+            appsCurrent = target
+            display.showAppsHome(service, AppSettings.appsLayout(context), target, client.carApps(context), appsActions) { id ->
+                if (id < 0) {
+                    logger.log("apps home $target: no display")
+                    return@showAppsHome
+                }
+                Thread {
+                    val out = runCatching { service.launch(component) }.getOrElse { "launch failed: $it" }
+                    logger.log("apps home $component on display $id: ${out.replace('\n', ' ')}")
+                    ConnectionStateHolder.update { it.copy(appScreen = target) }
+                }.start()
+            }
+        }
+    }
+
+    /** Waiting on the apps service: try again while the car still says it is not ready. */
+    private val appsRetry = Runnable {
+        if (!released && appsMode() && display.mode == CarDisplay.Mode.STATUS && display.screen == CarScreen.APPS_NOT_READY) openAppsHome()
+    }
+
+    private val appsActions: dev.caraalink.video.AppsHomePresentation.Actions by lazy {
+        dev.caraalink.video.AppsHomePresentation.Actions(
+            // Through the service, like the phone's buttons, so the driving guard sees every switch.
+            onApp = { sendToService(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP, it) },
+            onHome = { homeApp()?.let { openAppsHome(it) } },
+            onBack = { display.appBack() },
+            onAndroidAuto = {
+                context.startService(
+                    android.content.Intent(context, dev.caraalink.service.UsbLinkForegroundService::class.java)
+                        .setAction(dev.caraalink.service.UsbLinkForegroundService.ACTION_SET_MODE)
+                        .putExtra(dev.caraalink.service.UsbLinkForegroundService.EXTRA_MODE, AppSettings.CarMode.AA.key),
+                )
+            },
+            onNextLayout = {
+                val layouts = AppSettings.AppsLayout.entries
+                val next = layouts[(layouts.indexOf(AppSettings.appsLayout(context)) + 1) % layouts.size]
+                AppSettings.setAppsLayout(context, next)
+                logger.log("apps home: layout $next")
+                openAppsHome()
+            },
+        )
     }
 
     private fun sendToService(action: String, pkg: String?) {
@@ -817,6 +916,8 @@ class CarSession(
 
     companion object {
         private const val TAG = "CarSession"
+        /** How often the car checks again for the apps service while it says it is not ready. */
+        private const val APPS_RETRY_MS = 2_000L
         private const val APPSTATUS_BACKGROUND = 0x20030
         private const val MAX_PULL_QUEUE = 2
         private const val ENCODER_STALL_MS = 200L
@@ -839,8 +940,9 @@ class CarSession(
         internal fun opensAaFirst(mode: AppSettings.CarMode): Boolean = mode == AppSettings.CarMode.AA
 
         /** Automatic reopens (restarts, retries, polls) must not undo an unplug, a deliberate exit or the phone screen mode. */
-        internal fun mayAutoOpenAa(released: Boolean, screen: CarScreen): Boolean =
-            !released && screen != CarScreen.CLOSED && screen != CarScreen.PHONE_CONSENT
+        internal fun mayAutoOpenAa(released: Boolean, screen: CarScreen, appsMode: Boolean = false): Boolean =
+            !released && !appsMode && screen != CarScreen.CLOSED && screen != CarScreen.PHONE_CONSENT &&
+                screen != CarScreen.APPS_NOT_READY
 
         /** A still screen is fine while Android Auto answers pings; its clock still redraws every minute. */
         internal fun aaStalled(silentMs: Long, videoStaleMs: Long, silentLimitMs: Long): Boolean =

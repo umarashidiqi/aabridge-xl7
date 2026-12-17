@@ -111,7 +111,7 @@ class UsbLinkForegroundService : Service() {
                 },
             )
             ACTION_SET_MODE -> setMode(
-                if (intent.getStringExtra(EXTRA_MODE) == "phone") AppSettings.CarMode.PHONE else AppSettings.CarMode.AA,
+                AppSettings.carModeOf(intent.getStringExtra(EXTRA_MODE)),
             )
             ACTION_SHOW_APP -> intent.getStringExtra(EXTRA_PACKAGE)?.let { showApp(it) }
             ACTION_HIDE_APP -> {
@@ -177,7 +177,12 @@ class UsbLinkForegroundService : Service() {
                 if (dev.caraalink.appdisplay.AppDisplayClient.isNavigation(pkg)) return@post
                 phoneLog.log("app on the car: closed, car moving at $kmh km/h")
                 appGuard.stop()
-                session?.hideAppScreen()
+                // Without Android Auto there is nothing to fall back to but a map.
+                if (AppSettings.carMode(this) == AppSettings.CarMode.APPS) {
+                    dev.caraalink.appdisplay.AppDisplayClient.navigationApp(this)?.let { session?.openAppsHome(it) }
+                } else {
+                    session?.hideAppScreen()
+                }
                 // The driver is looking at the car, not the phone.
                 session?.carNotice(getString(R.string.car_apps_moving))
             }
@@ -203,12 +208,18 @@ class UsbLinkForegroundService : Service() {
         val s = session ?: return
         if (!s.canShowPhone) return
         phoneLog.log("mode: $mode")
-        if (mode == AppSettings.CarMode.AA) {
-            stopPhoneScreen("switched to Android Auto", askAgain = false)
-            cancelPhoneConsent()
-            s.switchToAa()
-        } else if (projection == null) {
-            s.askForPhoneScreen()
+        when (mode) {
+            AppSettings.CarMode.AA -> {
+                stopPhoneScreen("switched to Android Auto", askAgain = false)
+                cancelPhoneConsent()
+                s.switchToAa()
+            }
+            AppSettings.CarMode.APPS -> {
+                stopPhoneScreen("switched to apps without Android Auto", askAgain = false)
+                cancelPhoneConsent()
+                s.switchToApps()
+            }
+            AppSettings.CarMode.PHONE -> if (projection == null) s.askForPhoneScreen()
         }
     }
 

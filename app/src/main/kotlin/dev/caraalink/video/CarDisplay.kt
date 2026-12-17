@@ -25,7 +25,7 @@ class CarDisplay(
     private val context: Context,
     private val onOpenAa: () -> Unit,
 ) {
-    enum class Mode { STATUS, AA }
+    enum class Mode { STATUS, AA, APPS }
 
     private val main = Handler(Looper.getMainLooper())
     private val logger = DiagnosticLogger(context, "car-display")
@@ -59,6 +59,9 @@ class CarDisplay(
     private var appOnClose: (() -> Unit)? = null
     @Volatile var showingApp = false
         private set
+    /** The APPS mode's screen (no Android Auto), rebuilt by [showCurrent] like any other. */
+    private var appsHomeArgs: (() -> AppsHomePresentation)? = null
+    private var appsHomeLayout: dev.caraalink.settings.AppSettings.AppsLayout? = null
 
     private fun dpiFor(w: Int, h: Int) = (minOf(w, h) / 720f * 213).toInt().coerceIn(120, 320)
 
@@ -145,17 +148,7 @@ class CarDisplay(
         onShown: (Int) -> Unit,
     ) = main.post {
         val display = carDisplay?.display
-        if (display == null || phoneMirror != null) return@post onShown(-1)
-        if (appDisplay == null) {
-            val (w, h) = encoderSize
-            // Sized for the window's surface, which resizes it once laid out.
-            val id = runCatching { service.create(null, w, h, dpiFor(w, h)) }
-                .onFailure { logger.log("app display failed: $it") }.getOrDefault(-1)
-            if (id < 0) return@post onShown(-1)
-            appDisplay = service
-            appDisplayId = id
-            logger.log("app display $id made")
-        }
+        if (display == null || phoneMirror != null || !ensureAppDisplay(service)) return@post onShown(-1)
         appOnClose = onClose
         appWindowArgs = {
             AppCarPresentation(
@@ -170,11 +163,72 @@ class CarDisplay(
         onShown(appDisplayId)
     }
 
-    /** Hands [window]'s surface to the shell's display, unless [window] has been replaced already. */
-    private fun onAppSurface(window: AppCarPresentation, surface: Surface?, w: Int, h: Int, dpi: Int) {
+    /**
+     * The car without Android Auto: [pkg] in the main area of [layout], AA Bridge's controls around it.
+     * Switching apps or coming back to the same layout keeps the screen; a new layout rebuilds it.
+     * [onShown] gets the display id to open [pkg] on, or -1.
+     */
+    fun showAppsHome(
+        service: dev.caraalink.appdisplay.IAppDisplay,
+        layout: dev.caraalink.settings.AppSettings.AppsLayout,
+        pkg: String,
+        apps: List<String>,
+        actions: AppsHomePresentation.Actions,
+        onShown: (Int) -> Unit,
+    ) = main.post {
+        val display = carDisplay?.display
+        if (display == null || phoneMirror != null || !ensureAppDisplay(service)) return@post onShown(-1)
+        // Back that empties the display opens the home app again rather than leaving a black screen.
+        appOnClose = actions.onHome
+        appsHomeArgs = { AppsHomePresentation(context, display, service, layout, apps, pkg, actions, ::onAppSurface) }
+        val home = presentation as? AppsHomePresentation
+        if (mode == Mode.APPS && home != null && appsHomeLayout == layout) {
+            home.setCurrent(pkg)
+        } else {
+            appsHomeLayout = layout
+            mode = Mode.APPS
+            showCurrent()
+        }
+        onShown(appDisplayId)
+    }
+
+    /** Out of the APPS mode (to Android Auto or the phone screen): its apps close with the display. */
+    fun leaveAppsHome() = main.post {
+        if (appsHomeArgs == null) return@post
+        appsHomeArgs = null
+        appsHomeLayout = null
+        if (mode == Mode.APPS) {
+            mode = Mode.STATUS
+            showCurrent()
+        }
+        releaseAppDisplay()
+    }
+
+    val showingAppsHome: Boolean get() = appsHomeArgs != null
+
+    /** The shell's display the apps run on, made once and shared by the overlay and the APPS mode. */
+    private fun ensureAppDisplay(service: dev.caraalink.appdisplay.IAppDisplay): Boolean {
+        if (appDisplay != null) return true
+        val (w, h) = encoderSize
+        // Sized for the surface it is shown in, which resizes it once laid out.
+        val id = runCatching { service.create(null, w, h, dpiFor(w, h)) }
+            .onFailure { logger.log("app display failed: $it") }.getOrDefault(-1)
+        if (id < 0) return false
+        appDisplay = service
+        appDisplayId = id
+        logger.log("app display $id made")
+        return true
+    }
+
+    /** The view whose surface the shell's display draws into now: the overlay's, else the APPS screen's. */
+    private fun currentAppSurface(): AppSurfaceView? =
+        appWindow?.surfaceView ?: (presentation as? AppsHomePresentation)?.surfaceView
+
+    /** Hands [view]'s surface to the shell's display, unless [view] has been replaced already. */
+    private fun onAppSurface(view: AppSurfaceView, surface: Surface?, w: Int, h: Int, dpi: Int) {
         val app = appDisplay ?: return
-        if (window !== appWindow) {
-            if (surface == null) logger.log("app surface gone (stale window, ignored)")
+        if (view !== currentAppSurface()) {
+            if (surface == null) logger.log("app surface gone (stale view, ignored)")
             return
         }
         logger.log(if (surface != null) "app surface ${w}x$h" else "app surface gone")
@@ -195,16 +249,22 @@ class CarDisplay(
 
     /** Back to Android Auto (or the status screen) after [showApp]; the apps close with their display. */
     fun hideApp() = main.post {
-        val app = appDisplay ?: return@post
+        if (appWindow == null && appWindowArgs == null) return@post
         appWindow?.dismiss()
         appWindow = null
         appWindowArgs = null
+        showingApp = false
+        // The APPS mode shares the display; it keeps it.
+        if (appsHomeArgs == null) releaseAppDisplay()
+        presentation?.window?.decorView?.invalidate()
+    }
+
+    private fun releaseAppDisplay() {
+        val app = appDisplay ?: return
         appOnClose = null
         appDisplay = null
         appDisplayId = -1
-        showingApp = false
         runCatching { app.release() }
-        presentation?.window?.decorView?.invalidate()
         logger.log("app display off the car")
     }
 
@@ -293,6 +353,7 @@ class CarDisplay(
         presentation?.dismiss()
         presentation = try {
             when {
+                mode == Mode.APPS && appsHomeArgs != null -> appsHomeArgs!!()
                 mode == Mode.AA && aaVideoSize != null -> aaPresentation(display)
                 else -> {
                     mode = Mode.STATUS
@@ -390,6 +451,8 @@ class CarDisplay(
         appWindow?.dismiss()
         appWindow = null
         appWindowArgs = null
+        appsHomeArgs = null
+        appsHomeLayout = null
         runCatching { appDisplay?.release() }
         appDisplay = null
         showingApp = false

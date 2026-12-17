@@ -634,4 +634,10 @@
     <string name="car_apps_pair_failed">Gagal. Pastikan kotak kode pemasangan masih terbuka, lalu ketik kodenya lagi.</string>
     <string name="car_apps_pair_code_hint">Kode 6 angka</string>
     <string name="car_apps_pair_code_action">Masukkan kode</string>
+    <string name="mode_apps">Tanpa AA</string>
+    <string name="mode_apps_short">Apps</string>
+    <string name="home_apps_on">Aplikasi HP tampil di %1$s, tanpa Android Auto.</string>
+    <string name="apps_home">Beranda</string>
+    <string name="apps_layout_next">Ganti tata letak</string>
+    <string name="car_apps_not_ready_title">Layanan aplikasi belum jalan</string>
 </resources>
