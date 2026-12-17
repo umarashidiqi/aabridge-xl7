@@ -113,4 +113,52 @@
         <item>Tap ☆ while a station plays to keep it in Favourites.</item>
         <item>Sound goes over the car\'s Bluetooth like any other music, and uses the phone\'s mobile data (about 30–60 MB an hour, depending on the station).</item>
     </string-array>
+
+    <!-- Settings → Guides → Screen without AA -->
+    <string name="guide_apps">Screen without AA</string>
+    <string name="guide_apps_hint">Phone apps right on the car screen, without Android Auto</string>
+    <string name="guide_apps_intro">The Without AA mode shows phone apps (YouTube, Maps, Chrome and others) right on the car screen in AA Bridge\'s own layout. The phone screen stays free to use.</string>
+    <string name="guide_apps_setup">SETUP (ONCE, AT HOME)</string>
+    <string name="guide_apps_setup_caption">This is how it looks when setup is done: the green \"Service ready\" and your apps ticked.</string>
+    <string name="guide_apps_drive">IN THE CAR</string>
+    <string name="guide_apps_home_caption">Pick Without AA on Home before connecting to the car.</string>
+    <string name="guide_apps_screen">THE CAR SCREEN</string>
+    <string name="guide_apps_screen_caption">The numbers in the picture match the list below it.</string>
+    <string name="guide_apps_two">TWO APPS AT ONCE</string>
+    <string name="guide_apps_two_caption">YouTube on the big screen, Chrome in the small panel.</string>
+    <string name="guide_apps_restart">AFTER THE PHONE RESTARTS</string>
+    <string name="guide_apps_safety">For safety, turn on \"Limit the phone screen while driving\" (Settings → Advanced): while the car moves, only navigation apps stay open.</string>
+    <string-array name="guide_apps_setup_steps">
+        <item>Connect the phone to your home Wi-Fi (not the phone\'s hotspot).</item>
+        <item>Open Settings → Android Auto display. Under Phone apps on the car, pick Show.</item>
+        <item>If asked, turn on Developer options: tap Open About phone, then tap Build number 7 times.</item>
+        <item>Tap Pair. In Wireless debugging, pick \"Pair device with pairing code\", then type its 6 digits into the AA Bridge notification.</item>
+        <item>Wait for the green \"Service ready\". Wireless debugging may be turned off again.</item>
+        <item>Tick the apps you want on the car. The top one opens first.</item>
+        <item>Optional: tap Allow the music card and Allow the video list, so the phone\'s songs and videos show on the car.</item>
+    </string-array>
+    <string-array name="guide_apps_drive_steps">
+        <item>On Home, under On the car screen, pick Without AA.</item>
+        <item>Connect to the car as usual (hotspot or data cable).</item>
+        <item>The car screen shows your first app straight away. Touch and swipe right on the car screen, as on the phone.</item>
+    </string-array>
+    <string-array name="guide_apps_screen_steps">
+        <item>Left rail: the clock and your apps. Tap an icon to open it on the big screen. Scroll the rail when there are many.</item>
+        <item>Back, change the layout (Dashboard → App + panel → Full screen), and switch to Android Auto.</item>
+        <item>⟳ reopens the app when it hangs or goes black. ⛶ enlarges the app; tap again to go back.</item>
+        <item>The app that is open.</item>
+        <item>Speed, this drive\'s time and distance, and the next prayer (when turned on).</item>
+        <item>What plays on the phone, with previous, play/pause and next.</item>
+        <item>Tabs: Videos (the phone\'s videos), Apps (all your apps), and the small panel.</item>
+    </string-array>
+    <string-array name="guide_apps_two_steps">
+        <item>The small panel on the right shows the navigation app (Maps or Waze) by itself, so the map stays in sight while you watch or browse.</item>
+        <item>Hold an app icon on the left rail to put it in the small panel, for example Chrome.</item>
+        <item>When the small panel\'s app is opened on the big screen, the panel says so. As soon as another app opens on the big screen, it goes back to the small panel by itself.</item>
+    </string-array>
+    <string-array name="guide_apps_restart_steps">
+        <item>The service starts by itself once the phone joins the Wi-Fi used for pairing. After that it keeps running, also on the hotspot in the car.</item>
+        <item>If it has not: connect the phone to Wi-Fi, turn on Wireless debugging, then tap Start the service in Settings → Android Auto display.</item>
+        <item>If the service is not running in the car, the car screen says so, and Android Auto still works.</item>
+    </string-array>
 </resources>

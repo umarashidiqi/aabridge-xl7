@@ -44,7 +44,7 @@ import dev.caraalink.settings.SettingsActivity
 import dev.caraalink.ui.theme.Dash
 
 /** The guides reachable from Settings. */
-enum class Guide { CONNECT, FERMATA, RADIO, FAQ }
+enum class Guide { CONNECT, APPS, FERMATA, RADIO, FAQ }
 
 private const val FERMATA_RELEASES = "https://github.com/AndreyPavlenko/Fermata/releases/latest"
 
@@ -53,6 +53,7 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
     val context = LocalContext.current
     val title = when (guide) {
         Guide.CONNECT -> R.string.guide_connect
+        Guide.APPS -> R.string.guide_apps
         Guide.FERMATA -> R.string.guide_fermata
         Guide.RADIO -> R.string.guide_radio
         Guide.FAQ -> R.string.guide_faq
@@ -66,6 +67,24 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
                 StepSection(R.string.guide_usb, R.array.guide_usb_steps)
                 StepSection(R.string.guide_drive, R.array.guide_drive_steps)
                 StepSection(R.string.guide_phone_mode, R.array.guide_phone_steps)
+            }
+            Guide.APPS -> {
+                Tile { Text(stringResource(R.string.guide_apps_intro), color = Dash.Text, style = MaterialTheme.typography.bodyLarge) }
+                StepSection(R.string.guide_apps_setup, R.array.guide_apps_setup_steps) {
+                    Shot(R.drawable.guide_apps_setup, R.string.guide_apps_setup_caption)
+                }
+                StepSection(R.string.guide_apps_drive, R.array.guide_apps_drive_steps) {
+                    Shot(R.drawable.guide_apps_home, R.string.guide_apps_home_caption)
+                }
+                StepSection(R.string.guide_apps_screen, R.array.guide_apps_screen_steps, before = {
+                    Shot(R.drawable.guide_apps_dashboard, R.string.guide_apps_screen_caption)
+                    Spacer(Modifier.height(12.dp))
+                })
+                StepSection(R.string.guide_apps_two, R.array.guide_apps_two_steps) {
+                    Shot(R.drawable.guide_apps_small, R.string.guide_apps_two_caption)
+                }
+                StepSection(R.string.guide_apps_restart, R.array.guide_apps_restart_steps)
+                Notice(R.string.guide_apps_safety)
             }
             Guide.FERMATA -> {
                 Notice(R.string.guide_fermata_safety)
@@ -132,10 +151,16 @@ private fun Tile(content: @Composable ColumnScope.() -> Unit) {
 
 /** A titled list of numbered steps, with optional buttons under it. */
 @Composable
-private fun StepSection(title: Int, steps: Int, actions: (@Composable ColumnScope.() -> Unit)? = null) {
+private fun StepSection(
+    title: Int,
+    steps: Int,
+    before: (@Composable ColumnScope.() -> Unit)? = null,
+    actions: (@Composable ColumnScope.() -> Unit)? = null,
+) {
     Tile {
         Text(stringResource(title), color = Dash.Accent, style = MaterialTheme.typography.labelSmall)
         Spacer(Modifier.height(12.dp))
+        before?.invoke(this)
         stringArrayResource(steps).forEachIndexed { i, step ->
             Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.Top) {
                 Box(
@@ -153,6 +178,20 @@ private fun StepSection(title: Int, steps: Int, actions: (@Composable ColumnScop
             actions()
         }
     }
+}
+
+/** A screenshot from the phone or the car, full width with rounded corners, and a line under it. */
+@Composable
+private fun Shot(image: Int, caption: Int) {
+    val shape = RoundedCornerShape(12.dp)
+    androidx.compose.foundation.Image(
+        painter = androidx.compose.ui.res.painterResource(image),
+        contentDescription = stringResource(caption),
+        contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
+        modifier = Modifier.fillMaxWidth().clip(shape).border(1.dp, Dash.TileBorder, shape),
+    )
+    Spacer(Modifier.height(6.dp))
+    Text(stringResource(caption), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

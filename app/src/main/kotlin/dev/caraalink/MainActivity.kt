@@ -34,7 +34,7 @@ import dev.caraalink.ui.StatusScreen
 import dev.caraalink.ui.startHotspot
 import dev.caraalink.ui.theme.AaBridgeTheme
 
-enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_FERMATA, GUIDE_RADIO, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE, LOGS, TRIP_BOOK, STATUS, CHANGELOG }
+enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_APPS, GUIDE_FERMATA, GUIDE_RADIO, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE, LOGS, TRIP_BOOK, STATUS, CHANGELOG }
 
 /** The phone app: one Compose activity. */
 class MainActivity : ComponentActivity() {
@@ -221,6 +221,7 @@ class MainActivity : ComponentActivity() {
                                     fromSettings = true
                                     screen = when (guide) {
                                         Guide.CONNECT -> Screen.GUIDE_CONNECT
+                                        Guide.APPS -> Screen.GUIDE_APPS
                                         Guide.FERMATA -> Screen.GUIDE_FERMATA
                                         Guide.RADIO -> Screen.GUIDE_RADIO
                                         Guide.FAQ -> Screen.GUIDE_FAQ
@@ -237,6 +238,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     Screen.GUIDE_CONNECT -> GuideScreen(Guide.CONNECT, onBack = back)
+                    Screen.GUIDE_APPS -> GuideScreen(Guide.APPS, onBack = back)
                     Screen.GUIDE_FERMATA -> GuideScreen(Guide.FERMATA, onBack = back)
                     Screen.GUIDE_RADIO -> GuideScreen(Guide.RADIO, onBack = back)
                     Screen.GUIDE_FAQ -> GuideScreen(Guide.FAQ, onBack = back)

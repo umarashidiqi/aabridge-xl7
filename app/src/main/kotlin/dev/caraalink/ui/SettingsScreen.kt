@@ -130,6 +130,9 @@ fun SettingsScreen(
             SettingsRow(painterResource(R.drawable.ic_wifi), stringResource(R.string.guide_connect), stringResource(R.string.guide_connect_hint)) {
                 onGuide(Guide.CONNECT)
             }
+            SettingsRow(painterResource(R.drawable.ic_grid), stringResource(R.string.guide_apps), stringResource(R.string.guide_apps_hint)) {
+                onGuide(Guide.APPS)
+            }
             SettingsRow(rememberVectorPainter(Icons.Rounded.PlayArrow), stringResource(R.string.guide_fermata), stringResource(R.string.guide_fermata_hint)) {
                 onGuide(Guide.FERMATA)
             }

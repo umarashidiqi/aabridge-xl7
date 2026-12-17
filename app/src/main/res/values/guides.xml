@@ -113,4 +113,52 @@
         <item>Ketuk ☆ saat stasiun diputar untuk menyimpannya di Favorit.</item>
         <item>Suara lewat Bluetooth mobil seperti musik lain, dan memakai kuota data HP (sekitar 30–60 MB per jam, tergantung stasiun).</item>
     </string-array>
+
+    <!-- Settings → Guides → Layar Tanpa AA -->
+    <string name="guide_apps">Layar Tanpa AA</string>
+    <string name="guide_apps_hint">Aplikasi HP langsung di layar mobil, tanpa Android Auto</string>
+    <string name="guide_apps_intro">Mode Tanpa AA menampilkan aplikasi HP (YouTube, Maps, Chrome, dan lainnya) langsung di layar mobil dengan tampilan AA Bridge sendiri. Layar HP tetap bebas dipakai.</string>
+    <string name="guide_apps_setup">PERSIAPAN (SEKALI SAJA, DI RUMAH)</string>
+    <string name="guide_apps_setup_caption">Seperti ini kalau persiapan sudah selesai: tulisan hijau \"Layanan siap\" dan aplikasi pilihan Anda dicentang.</string>
+    <string name="guide_apps_drive">DI MOBIL</string>
+    <string name="guide_apps_home_caption">Pilih Tanpa AA di Beranda sebelum menyambung ke mobil.</string>
+    <string name="guide_apps_screen">MENGENAL LAYAR DI MOBIL</string>
+    <string name="guide_apps_screen_caption">Angka di gambar sesuai dengan penjelasan di bawahnya.</string>
+    <string name="guide_apps_two">DUA APLIKASI SEKALIGUS</string>
+    <string name="guide_apps_two_caption">YouTube di layar besar, Chrome di panel kecil.</string>
+    <string name="guide_apps_restart">SETELAH HP RESTART</string>
+    <string name="guide_apps_safety">Demi keselamatan, nyalakan \"Batasi layar HP saat berjalan\" (Pengaturan → Lanjutan): saat mobil melaju, hanya aplikasi navigasi yang tetap terbuka.</string>
+    <string-array name="guide_apps_setup_steps">
+        <item>Sambungkan HP ke Wi-Fi rumah (bukan hotspot HP).</item>
+        <item>Buka Pengaturan → Tampilan Android Auto. Di bagian Aplikasi HP di mobil, pilih Tampilkan.</item>
+        <item>Kalau diminta, nyalakan Opsi pengembang: ketuk Buka Tentang ponsel, lalu ketuk Nomor build 7 kali.</item>
+        <item>Ketuk Pasangkan. Di layar Wireless debugging, pilih \"Pasangkan perangkat dengan kode pemasangan\", lalu ketik 6 angka kodenya di notifikasi AA Bridge.</item>
+        <item>Tunggu tulisan hijau \"Layanan siap\". Wireless debugging boleh dimatikan lagi.</item>
+        <item>Centang aplikasi yang ingin muncul di mobil. Yang paling atas dibuka lebih dulu.</item>
+        <item>Opsional: ketuk Izinkan kartu musik dan Izinkan daftar video, supaya lagu dan video HP tampil di mobil.</item>
+    </string-array>
+    <string-array name="guide_apps_drive_steps">
+        <item>Di Beranda, bagian Di layar mobil, pilih Tanpa AA.</item>
+        <item>Sambungkan ke mobil seperti biasa (hotspot atau kabel data).</item>
+        <item>Layar mobil langsung menampilkan aplikasi pertama Anda. Sentuh dan geser langsung di layar mobil, seperti di HP.</item>
+    </string-array>
+    <string-array name="guide_apps_screen_steps">
+        <item>Rel kiri: jam dan aplikasi Anda. Ketuk ikon untuk membukanya di layar besar. Geser rel kalau aplikasinya banyak.</item>
+        <item>Kembali, ganti tampilan (Dashboard → Aplikasi + panel → Layar penuh), dan pindah ke Android Auto.</item>
+        <item>⟳ membuka ulang aplikasi kalau macet atau layarnya hitam. ⛶ memperbesar aplikasi; ketuk lagi untuk kembali.</item>
+        <item>Aplikasi yang sedang dibuka.</item>
+        <item>Kecepatan, lama dan jarak perjalanan, serta waktu salat berikutnya (kalau diaktifkan).</item>
+        <item>Lagu yang diputar di HP, dengan tombol sebelumnya, putar/jeda, dan berikutnya.</item>
+        <item>Tab Video (video di HP), Aplikasi (semua aplikasi Anda), dan panel kecil.</item>
+    </string-array>
+    <string-array name="guide_apps_two_steps">
+        <item>Panel kecil di kanan otomatis menampilkan aplikasi navigasi (Maps atau Waze), jadi peta tetap terlihat saat menonton atau browsing.</item>
+        <item>Tekan lama ikon aplikasi di rel kiri untuk menaruhnya di panel kecil, misalnya Chrome.</item>
+        <item>Kalau aplikasi panel kecil dibuka di layar besar, panel kecil memberi keterangan. Begitu aplikasi lain dibuka di layar besar, ia kembali sendiri ke panel kecil.</item>
+    </string-array>
+    <string-array name="guide_apps_restart_steps">
+        <item>Layanan menyala sendiri begitu HP tersambung ke Wi-Fi yang dulu dipakai untuk memasangkan. Setelah itu tetap jalan, juga saat memakai hotspot di mobil.</item>
+        <item>Kalau belum menyala: sambungkan HP ke Wi-Fi, nyalakan Wireless debugging, lalu ketuk Jalankan layanan di Pengaturan → Tampilan Android Auto.</item>
+        <item>Kalau layanan belum jalan saat di mobil, layar mobil memberi tahu, dan Android Auto tetap bisa dipakai.</item>
+    </string-array>
 </resources>
