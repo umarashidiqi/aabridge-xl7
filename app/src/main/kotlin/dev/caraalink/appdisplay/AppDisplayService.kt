@@ -74,6 +74,8 @@ class AppDisplayService : IAppDisplay.Stub() {
             "-f", "0x10040000", "-n", component)
     }
 
+    override fun forceStop(pkg: String): String = run("am", "force-stop", pkg).ifEmpty { "ok" }
+
     override fun fitToCar(pkg: String): String =
         run("am", "compat", "enable", "--no-kill", "OVERRIDE_ANY_ORIENTATION_TO_USER", pkg)
 

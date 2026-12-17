@@ -33,6 +33,8 @@ interface IAppDisplay {
     oneway void motionIn(int slot, in MotionEvent event) = 13;
     void releaseIn(int slot) = 14;
     String topPackageIn(int slot) = 15;
+    /** Closes [pkg] altogether (`am force-stop`), to open it fresh after it hung. */
+    String forceStop(String pkg) = 16;
     /** Stops the shell process (kept at Shizuku's old transaction number, so an old process still understands it). */
     void destroy() = 16777114;
 }

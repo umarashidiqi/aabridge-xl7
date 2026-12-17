@@ -779,6 +779,17 @@ class CarSession(
         }
     }
 
+    /** The main area's app closed and opened again, for one that hangs or stays black. */
+    private fun reloadApp() {
+        val pkg = appsCurrent ?: return
+        val service = dev.caraalink.appdisplay.AppDisplayClient.service ?: return
+        Thread {
+            val out = runCatching { service.forceStop(pkg) }.getOrElse { it.toString() }
+            logger.log("apps home: reload $pkg ($out)")
+            main.post { openAppsHome(pkg) }
+        }.start()
+    }
+
     /** Waiting on the apps service: try again while the car still says it is not ready. */
     private val appsRetry = Runnable {
         if (!released && appsMode() && display.mode == CarDisplay.Mode.STATUS && display.screen == CarScreen.APPS_NOT_READY) openAppsHome()
@@ -789,6 +800,7 @@ class CarSession(
             // Through the service, like the phone's buttons, so the driving guard sees every switch.
             onApp = { sendToService(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP, it) },
             onSideApp = { sendToService(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP, it, side = true) },
+            onReload = { reloadApp() },
             onHome = { homeApp()?.let { openAppsHome(it) } },
             onBack = { display.appBack() },
             onAndroidAuto = {

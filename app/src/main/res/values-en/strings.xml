@@ -654,6 +654,13 @@
     <string name="dash_videos_need_access">Allow video access on the phone: Settings → Android Auto display → Phone apps on the car.</string>
     <string name="dash_videos_none">No videos on the phone yet.</string>
     <string name="dash_video_close">Close the video</string>
+    <string name="dash_reload">Reopen the app</string>
+    <string name="dash_enlarge">Enlarge</string>
+    <string name="dash_shrink">Shrink</string>
+    <string name="dash_kind_video">Video</string>
+    <string name="dash_kind_navigation">Navigation</string>
+    <string name="dash_kind_app">App</string>
+    <string name="dash_stops_moving">stops by itself when the car moves</string>
     <string name="dash_side_in_main">%1$s is on the big screen. Open another app there and %1$s comes back here.</string>
     <string name="dash_side_refused">While the car moves, the small panel is for navigation only</string>
     <string name="car_apps_videos_allow">Allow the video list</string>

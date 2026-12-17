@@ -649,6 +649,13 @@
     <string name="dash_videos_need_access">Izinkan akses video di HP: Pengaturan → Tampilan Android Auto → Aplikasi HP di mobil.</string>
     <string name="dash_videos_none">Belum ada video di HP.</string>
     <string name="dash_video_close">Tutup video</string>
+    <string name="dash_reload">Buka ulang aplikasi</string>
+    <string name="dash_enlarge">Perbesar</string>
+    <string name="dash_shrink">Perkecil</string>
+    <string name="dash_kind_video">Video</string>
+    <string name="dash_kind_navigation">Navigasi</string>
+    <string name="dash_kind_app">Aplikasi</string>
+    <string name="dash_stops_moving">berhenti otomatis saat mobil melaju</string>
     <string name="dash_side_in_main">%1$s sedang di layar besar. Buka aplikasi lain di sana, dan %1$s kembali ke sini.</string>
     <string name="dash_side_refused">Saat mobil berjalan, panel kecil hanya untuk navigasi</string>
     <string name="car_apps_videos_allow">Izinkan daftar video</string>

@@ -43,6 +43,8 @@ class AppsHomePresentation(
         val onNextLayout: () -> Unit,
         /** [pkg] in the dashboard's small panel (a dock tile held down, or the panel showing its app). */
         val onSideApp: (pkg: String) -> Unit = {},
+        /** Close the app in the main area and open it again, for one that hangs or stays black. */
+        val onReload: () -> Unit = {},
     )
 
     lateinit var surfaceView: AppSurfaceView

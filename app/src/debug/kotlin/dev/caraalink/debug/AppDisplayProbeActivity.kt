@@ -123,6 +123,10 @@ class AppDisplayProbeActivity : Activity() {
                             }.start()
                         }
                     },
+                    onReload = {
+                        Log.i(TAG, "home: reload $target")
+                        Thread { service.forceStop(target); main.post { open(target) } }.start()
+                    },
                     onNextLayout = {
                         val all = dev.caraalink.settings.AppSettings.AppsLayout.entries
                         layout = all[(all.indexOf(layout) + 1) % all.size]

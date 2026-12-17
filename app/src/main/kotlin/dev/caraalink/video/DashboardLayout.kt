@@ -17,10 +17,11 @@ import dev.caraalink.R
 import dev.caraalink.appdisplay.AppDisplayClient
 
 /**
- * The dashboard layout of the car without Android Auto, after the owner's head-unit mockup, scaled for
- * a 1024x600 screen: a rail of controls on the left; a top row with the clock, date and weather, the
- * speed dial and what is playing; the phone app in the middle with a column beside it ([side]); and a
- * dock of the driver's apps along the bottom. Looks from [Glass]. Refreshes once a second while shown.
+ * The dashboard layout of the car without Android Auto, after the owner's head-unit redesign, scaled for a
+ * 1024x600 screen: a full-height rail on the left (clock, the driver's apps, back / layout / Android Auto);
+ * the phone app in a card with its name, reload and enlarge; and a column on the right with the speed and
+ * this drive, what is playing, and tabs for the phone's videos, the apps and the small panel ([side]).
+ * Looks from [Glass]. Refreshes once a second while shown.
  */
 @SuppressLint("ViewConstructor")
 class DashboardLayout(
@@ -34,14 +35,37 @@ class DashboardLayout(
     sideApp: String?,
 ) : FrameLayout(context) {
 
-    private val speedometer = Speedometer(context)
-    private val date = label(15f, Glass.MUTED, 600)
-    private val weather = label(15f, Glass.SOFT, 600)
-    private val weatherIcon = ImageView(context)
-    private val dockTiles = HashMap<String, View>()
-    private var playButton: ImageView? = null
     // Before init, which builds the layout from them.
+    private val speedometer = Speedometer(context)
+    private val date = label(13f, Glass.MUTED, 600).apply { gravity = Gravity.CENTER }
+    private val railTiles = HashMap<String, View>()
+    private val railMarks = HashMap<String, View>()
+    private val tripLine = label(20f, Glass.TEXT, 800).apply { maxLines = 1 }
+    private val prayerPill = label(12f, Glass.AMBER, 700).apply {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+    }
+    private val appIconView = ImageView(context)
+    private val appName = label(17f, Glass.TEXT, 800).apply { maxLines = 1 }
+    private val appHint = label(13f, Glass.MUTED, 600).apply {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+    }
+    private val cover = ImageView(context)
+    private val songTitle = label(15f, Glass.TEXT, 800).apply {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+    }
+    private val songArtist = label(12f, Glass.MUTED, 600).apply {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+    }
+    private val progress = GlassProgress(context, dp(4).toFloat())
+    private var playButton: ImageView? = null
+    private var coverVersion = -1
     private val mainArea = FrameLayout(context)
+    private lateinit var rightColumn: View
+    private lateinit var enlargeButton: ImageView
     private val sideBody = FrameLayout(context)
     private val videoTab = label(14f, Glass.TEXT, 700)
     private val appsTab = label(14f, Glass.TEXT, 700)
@@ -60,12 +84,6 @@ class DashboardLayout(
         gravity = Gravity.CENTER
         visibility = GONE
     }
-    /** The song or video, once known (car/PhoneMedia.kt); a plain line until then. Before init: the player uses it. */
-    val nowPlaying = label(15f, Glass.TEXT, 700).apply {
-        maxLines = 1
-        ellipsize = TextUtils.TruncateAt.END
-        setText(R.string.dash_nothing_playing)
-    }
     private var current = current
 
     private val tick = object : Runnable {
@@ -79,139 +97,242 @@ class DashboardLayout(
         setBackgroundColor(SidePanel.BACKGROUND)
         addView(GlassBackdrop(context), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         val gap = dp(8)
-        val content = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(gap, gap, gap, gap)
-            addView(topRow(gap), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(TOP_DP)))
-            addView(middle(gap), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = gap })
-            addView(dock(gap), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(DOCK_DP)).apply { topMargin = gap })
-        }
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(rail(), LinearLayout.LayoutParams(dp(RAIL_DP), LayoutParams.MATCH_PARENT))
-            addView(content, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+            setPadding(gap, gap, gap, gap)
+            addView(card(rail()), LinearLayout.LayoutParams(dp(RAIL_DP), LayoutParams.MATCH_PARENT))
+            addView(appCard(), LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { marginStart = gap })
+            rightColumn = column(gap)
+            addView(rightColumn, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, SIDE_WEIGHT).apply { marginStart = gap })
         }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        setCurrentLook(current)
+        markRail(current)
+        startSide()
         refresh()
     }
 
-    // ---- Left rail ----
+    // ---- Left rail: the clock, the driver's apps, back / layout / Android Auto ----
 
     private fun rail() = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
-        setBackgroundColor(AppRail.RAIL_BACKGROUND)
-        setPadding(0, dp(8), 0, dp(8))
-        fun button(glyph: Int, name: Int, onClick: () -> Unit) = addView(ImageView(context).apply {
-            setImageResource(glyph)
-            imageTintList = ColorStateList.valueOf(Glass.TEXT)
-            contentDescription = context.getString(name)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            background = CardDrawable(dp(14).toFloat(), dp(1).toFloat())
-            isClickable = true
-            setOnClickListener { onClick() }
-        }, LinearLayout.LayoutParams(dp(52), dp(52)).apply { setMargins(0, dp(4), 0, dp(4)) })
-        button(R.drawable.ic_home, R.string.apps_home, actions.onHome)
-        button(R.drawable.ic_arrow_back, R.string.car_apps_back_key, actions.onBack)
-        button(R.drawable.ic_site_video, R.string.dash_videos) { showSide(TAB_VIDEOS) }
-        button(R.drawable.ic_layout, R.string.apps_layout_next, actions.onNextLayout)
-        button(R.drawable.ic_car, R.string.mode_aa, actions.onAndroidAuto)
-    }
-
-    // ---- Top row: clock and weather, speed, what is playing ----
-
-    private fun topRow(gap: Int) = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        addView(card(LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), 0, dp(16), 0)
-            addView(TextClock(context).apply {
-                format12Hour = "HH:mm"
-                format24Hour = "HH:mm"
-                textSize = 44f
-                setTextColor(Glass.TEXT)
-                typeface = Glass.font(context, 700)
-                includeFontPadding = false
-            })
-            addView(View(context).apply { setBackgroundColor(Glass.EDGE) },
-                LinearLayout.LayoutParams(dp(1), LayoutParams.MATCH_PARENT).apply { setMargins(dp(16), dp(16), dp(16), dp(16)) })
+        setPadding(0, dp(12), 0, dp(8))
+        addView(TextClock(context).apply {
+            format12Hour = "HH:mm"
+            format24Hour = "HH:mm"
+            textSize = 21f
+            setTextColor(Glass.TEXT)
+            typeface = Glass.font(context, 800)
+            includeFontPadding = false
+        })
+        addView(date, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(3) })
+        addView(View(context).apply { setBackgroundColor(Glass.EDGE) },
+            LinearLayout.LayoutParams(dp(36), dp(1)).apply { setMargins(0, dp(8), 0, dp(4)) })
+        addView(android.widget.ScrollView(context).apply {
+            isVerticalScrollBarEnabled = false
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(date)
-                addView(LinearLayout(context).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    addView(weatherIcon, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(6) })
-                    addView(weather)
-                }, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
-            }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-        }), LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
-        addView(card(speedometer.apply { setPadding(dp(6), dp(6), dp(6), dp(6)) }),
-            LinearLayout.LayoutParams(dp(TOP_DP + 16), LayoutParams.MATCH_PARENT).apply { marginStart = gap })
-        addView(card(player()), LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, SIDE_WEIGHT).apply { marginStart = gap })
-    }
-
-    /** What is playing on the phone, with previous / play-pause / next sent as media keys. */
-    private fun player() = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(12), dp(8), dp(12), dp(8))
-        addView(label(12f, Glass.MUTED, 600).apply { setText(R.string.dash_now_playing) })
-        addView(nowPlaying)
-        addView(LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            fun key(glyph: Int, onClick: () -> Unit) = ImageView(context).apply {
-                setImageResource(glyph)
-                imageTintList = ColorStateList.valueOf(Glass.TEXT)
-                setPadding(dp(8), dp(8), dp(8), dp(8))
-                isClickable = true
-                setOnClickListener { onClick() }
-            }.also { addView(it, LinearLayout.LayoutParams(dp(40), dp(40)).apply { setMargins(dp(4), 0, dp(4), 0) }) }
-            key(R.drawable.ic_skip_previous) { dev.caraalink.car.PhoneMedia.previous(context) }
-            playButton = key(R.drawable.ic_play) { player?.toggle() ?: dev.caraalink.car.PhoneMedia.playPause(context) }
-            key(R.drawable.ic_skip_next) { dev.caraalink.car.PhoneMedia.next(context) }
-        }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
-    }
-
-    // ---- Middle: the phone app and the side column ----
-
-    private fun middle(gap: Int) = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        addView(mainArea.apply {
-            background = CardDrawable(dp(16).toFloat(), dp(1).toFloat())
-            clipToOutline = true
-            outlineProvider = object : android.view.ViewOutlineProvider() {
-                override fun getOutline(view: View, outline: android.graphics.Outline) =
-                    outline.setRoundRect(0, 0, view.width, view.height, dp(16).toFloat())
-            }
-            addView(app, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-            addView(notice, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
-                setMargins(dp(24), dp(24), dp(24), dp(24))
+                apps.forEach { pkg -> addView(railApp(pkg)) }
             })
-        }, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
-        addView(card(LinearLayout(context).apply {
+        }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        fun button(glyph: Int, name: Int, accent: Boolean = false, onClick: () -> Unit) = addView(ImageView(context).apply {
+            setImageResource(glyph)
+            imageTintList = ColorStateList.valueOf(if (accent) android.graphics.Color.rgb(28, 20, 48) else Glass.TEXT)
+            contentDescription = context.getString(name)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(13), dp(11), dp(13), dp(11))
+            background = if (accent) GreenDrawable(dp(14).toFloat()) else CardDrawable(dp(14).toFloat(), 0f, fill = Glass.alpha(Glass.TEXT, 14))
+            isClickable = true
+            setOnClickListener { onClick() }
+        }, LinearLayout.LayoutParams(dp(56), dp(46)).apply { setMargins(0, dp(6), 0, 0) })
+        button(R.drawable.ic_arrow_back, R.string.car_apps_back_key, onClick = actions.onBack)
+        button(R.drawable.ic_grid, R.string.apps_layout_next, onClick = actions.onNextLayout)
+        button(R.drawable.ic_car, R.string.mode_aa, accent = true, onClick = actions.onAndroidAuto)
+    }
+
+    /** One of the driver's apps: a tap opens it in the middle, held down it goes to the small panel. */
+    private fun railApp(pkg: String) = FrameLayout(context).apply {
+        val mark = View(context).apply {
+            background = GreenDrawable(dp(2).toFloat())
+            visibility = INVISIBLE
+        }
+        addView(mark, LayoutParams(dp(4), dp(26), Gravity.START or Gravity.CENTER_VERTICAL))
+        val tile = FrameLayout(context).apply {
+            isClickable = true
+            contentDescription = AppDisplayClient.label(context, pkg)
+            setOnClickListener { actions.onApp(pkg) }
+            setOnLongClickListener { actions.onSideApp(pkg); true }
+            addView(ImageView(context).apply { appIcon(pkg)?.let(::setImageDrawable) },
+                LayoutParams(dp(34), dp(34), Gravity.CENTER))
+        }
+        addView(tile, LayoutParams(dp(54), dp(54), Gravity.CENTER))
+        railTiles[pkg] = tile
+        railMarks[pkg] = mark
+        layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(60))
+    }
+
+    // ---- The app card: its name, reload and enlarge, then the app ----
+
+    private fun appCard() = FrameLayout(context).apply {
+        background = CardDrawable(dp(18).toFloat(), dp(1).toFloat())
+        addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
-                setPadding(dp(8), dp(8), dp(8), 0)
-                fun tab(view: TextView, which: Int) = addView(view.apply {
-                    gravity = Gravity.CENTER
-                    maxLines = 1
-                    ellipsize = TextUtils.TruncateAt.END
-                    setPadding(dp(4), dp(8), dp(4), dp(8))
-                    isClickable = true
-                    setOnClickListener { showSide(which) }
-                }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-                videoTab.setText(R.string.dash_videos)
-                appsTab.setText(R.string.car_apps_tile)
-                tab(videoTab, TAB_VIDEOS)
-                tab(appsTab, TAB_APPS)
-                tab(sideTab, TAB_SIDE)
-            })
-            addView(sideBody, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
-        }), LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, SIDE_WEIGHT).apply { marginStart = gap })
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), 0, dp(10), 0)
+                addView(appIconView, LinearLayout.LayoutParams(dp(30), dp(30)))
+                addView(appName, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = dp(10) })
+                addView(appHint, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
+                addView(headerButton(R.drawable.ic_refresh, R.string.dash_reload) { actions.onReload() })
+                enlargeButton = headerButton(R.drawable.ic_fullscreen, R.string.dash_enlarge) { toggleEnlarged() }
+                addView(enlargeButton)
+            }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(HEADER_DP)))
+            addView(View(context).apply { setBackgroundColor(Glass.EDGE) }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(1)))
+            addView(mainArea.apply {
+                clipToOutline = true
+                outlineProvider = object : android.view.ViewOutlineProvider() {
+                    override fun getOutline(view: View, outline: android.graphics.Outline) =
+                        outline.setRoundRect(0, -dp(18), view.width, view.height, dp(18).toFloat())
+                }
+                addView(app, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+                addView(notice, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
+                    setMargins(dp(24), dp(24), dp(24), dp(24))
+                })
+            }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    }
+
+    private fun headerButton(glyph: Int, name: Int, onClick: () -> Unit) = ImageView(context).apply {
+        setImageResource(glyph)
+        imageTintList = ColorStateList.valueOf(Glass.TEXT)
+        contentDescription = context.getString(name)
+        setPadding(dp(9), dp(9), dp(9), dp(9))
+        background = CardDrawable(dp(12).toFloat(), 0f, fill = Glass.alpha(Glass.TEXT, 14))
+        isClickable = true
+        setOnClickListener { onClick() }
+        layoutParams = LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginStart = dp(8) }
+    }
+
+    /** The app across the right-hand column too, until pressed again; not kept. */
+    private fun toggleEnlarged() {
+        val enlarge = rightColumn.visibility == VISIBLE
+        rightColumn.visibility = if (enlarge) GONE else VISIBLE
+        enlargeButton.setImageResource(if (enlarge) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen)
+        enlargeButton.contentDescription = context.getString(if (enlarge) R.string.dash_shrink else R.string.dash_enlarge)
+    }
+
+    /** The card's head for [pkg]: its icon and name, what kind of app, and whether it stops when the car moves. */
+    private fun setCurrentLook(pkg: String) {
+        appIcon(pkg)?.let(appIconView::setImageDrawable)
+        appName.text = AppDisplayClient.label(context, pkg)
+        val nav = AppDisplayClient.isNavigation(pkg)
+        val kind = when {
+            nav -> R.string.dash_kind_navigation
+            isVideoApp(pkg) -> R.string.dash_kind_video
+            else -> R.string.dash_kind_app
+        }
+        val guarded = !nav && dev.caraalink.settings.AppSettings.limitPhoneWhileDriving(context)
+        appHint.text = context.getString(kind) + if (guarded) " · " + context.getString(R.string.dash_stops_moving) else ""
+    }
+
+    private fun isVideoApp(pkg: String) = runCatching {
+        context.packageManager.getApplicationInfo(pkg, 0).category == android.content.pm.ApplicationInfo.CATEGORY_VIDEO
+    }.getOrDefault(false)
+
+    // ---- Right-hand column: speed and this drive, what is playing, the tabs ----
+
+    private fun column(gap: Int) = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(card(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(6), dp(12), dp(6))
+            addView(speedometer, LinearLayout.LayoutParams(dp(SPEED_DP), dp(SPEED_DP)))
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(tripLine)
+                addView(prayerPill.apply {
+                    setPadding(dp(10), dp(4), dp(10), dp(4))
+                    background = CardDrawable(dp(14).toFloat(), dp(1).toFloat(), fill = Glass.alpha(Glass.AMBER, 22), edge = Glass.alpha(Glass.AMBER, 110))
+                }, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+            }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(8) })
+        }), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(SPEED_DP + 12)))
+        addView(card(media()), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(MEDIA_DP)).apply { topMargin = gap })
+        addView(card(tabs()), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = gap })
+    }
+
+    /** What is playing on the phone (or the dashboard's own video), with previous / play-pause / next. */
+    private fun media() = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(12), dp(10), dp(12), dp(8))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(cover.apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                background = CardDrawable(dp(10).toFloat(), dp(1).toFloat())
+                clipToOutline = true
+                outlineProvider = object : android.view.ViewOutlineProvider() {
+                    override fun getOutline(view: View, outline: android.graphics.Outline) =
+                        outline.setRoundRect(0, 0, view.width, view.height, dp(10).toFloat())
+                }
+            }, LinearLayout.LayoutParams(dp(42), dp(42)))
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(label(10f, Glass.MUTED, 700).apply {
+                    setText(R.string.dash_now_playing)
+                    letterSpacing = 0.12f
+                })
+                addView(songTitle, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(3) })
+                addView(songArtist, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
+            }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
+        })
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(progress, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) })
+            fun key(glyph: Int, big: Boolean, onClick: () -> Unit) = ImageView(context).apply {
+                setImageResource(glyph)
+                imageTintList = ColorStateList.valueOf(if (big) android.graphics.Color.rgb(28, 20, 48) else Glass.TEXT)
+                val pad = dp(if (big) 10 else 9)
+                setPadding(pad, pad, pad, pad)
+                background = if (big) GreenDrawable(dp(22).toFloat()) else CardDrawable(dp(18).toFloat(), 0f, fill = Glass.alpha(Glass.TEXT, 14))
+                isClickable = true
+                setOnClickListener { onClick() }
+            }.also { addView(it, LinearLayout.LayoutParams(dp(if (big) 42 else 34), dp(if (big) 42 else 34)).apply { marginStart = dp(6) }) }
+            key(R.drawable.ic_skip_previous, false) { dev.caraalink.car.PhoneMedia.previous(context) }
+            playButton = key(R.drawable.ic_play, true) { player?.toggle() ?: dev.caraalink.car.PhoneMedia.playPause(context) }
+            key(R.drawable.ic_skip_next, false) { dev.caraalink.car.PhoneMedia.next(context) }
+        }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+    }
+
+    /** Video | Apps | the small panel's app, as a segmented control over its body. */
+    private fun tabs() = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            background = CardDrawable(dp(14).toFloat(), 0f, fill = Glass.alpha(android.graphics.Color.BLACK, 70))
+            fun tab(view: TextView, which: Int) = addView(view.apply {
+                gravity = Gravity.CENTER
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(dp(4), dp(7), dp(4), dp(7))
+                isClickable = true
+                setOnClickListener { showSide(which) }
+            }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            videoTab.setText(R.string.dash_videos)
+            appsTab.setText(R.string.car_apps_tile)
+            tab(videoTab, TAB_VIDEOS)
+            tab(appsTab, TAB_APPS)
+            tab(sideTab, TAB_SIDE)
+        }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { setMargins(dp(6), dp(6), dp(6), dp(2)) })
+        addView(sideBody, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+    }
+
+    /** The tab to start on: the small panel's app (navigation) when there is one, else videos or the apps. */
+    private fun startSide() {
         sidePanel.apply {
             clipToOutline = true
             outlineProvider = object : android.view.ViewOutlineProvider() {
@@ -222,7 +343,6 @@ class DashboardLayout(
             addView(sideNote, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         }
         updateSide()
-        // The small panel's app (navigation) when there is one; else videos when the phone lets us read them, else the apps.
         when {
             sideApp != null -> {
                 showSide(TAB_SIDE)
@@ -244,11 +364,13 @@ class DashboardLayout(
             else -> sidePanel
         }
         sideBody.addView(body, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
-            if (which == TAB_SIDE) setMargins(dp(6), dp(2), dp(6), dp(6))
+            if (which == TAB_SIDE) setMargins(dp(6), dp(4), dp(6), dp(6))
         })
-        videoTab.setTextColor(if (which == TAB_VIDEOS) Glass.GREEN_TEXT else Glass.MUTED)
-        appsTab.setTextColor(if (which == TAB_APPS) Glass.GREEN_TEXT else Glass.MUTED)
-        sideTab.setTextColor(if (which == TAB_SIDE) Glass.GREEN_TEXT else Glass.MUTED)
+        for ((view, tab) in listOf(videoTab to TAB_VIDEOS, appsTab to TAB_APPS, sideTab to TAB_SIDE)) {
+            val on = tab == which
+            view.setTextColor(if (on) Glass.TEXT else Glass.MUTED)
+            view.background = if (on) CardDrawable(dp(11).toFloat(), 0f, fill = Glass.alpha(Glass.GREEN, 70)) else null
+        }
     }
 
     /** The third tab's name and the panel's note, for [sideApp] beside [current]. */
@@ -262,7 +384,7 @@ class DashboardLayout(
         sideNote.visibility = if (pkg == current) VISIBLE else GONE
     }
 
-    /** The driver held a dock tile (or the car put a map there): [pkg] now in the small panel, shown. */
+    /** The driver held an app (or the car put a map there): [pkg] now in the small panel, shown. */
     fun setSideApp(pkg: String) {
         sideApp = pkg
         updateSide()
@@ -406,60 +528,27 @@ class DashboardLayout(
         })
     }
 
-    // ---- Bottom dock ----
-
-    private fun dock(gap: Int) = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        // The rest are in the side column.
-        apps.take(DOCK_APPS).forEachIndexed { i, pkg ->
-            addView(dockTile(appIcon(pkg), R.drawable.ic_apps, AppDisplayClient.label(context, pkg), pkg == current,
-                onLongClick = { actions.onSideApp(pkg) }) { actions.onApp(pkg) }
-                .also { dockTiles[pkg] = it },
-                LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { if (i > 0) marginStart = gap })
-        }
-    }
-
-    private fun dockTile(
-        icon: android.graphics.drawable.Drawable?, glyph: Int, name: String, selected: Boolean,
-        onLongClick: (() -> Unit)? = null, onClick: () -> Unit,
-    ) =
-        LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            background = tileBackground(selected)
-            isClickable = true
-            contentDescription = name
-            setOnClickListener { onClick() }
-            // Held down: that app in the small panel instead.
-            onLongClick?.let { long -> setOnLongClickListener { long(); true } }
-            addView(ImageView(context).apply {
-                if (icon != null) setImageDrawable(icon) else {
-                    setImageResource(glyph)
-                    imageTintList = ColorStateList.valueOf(Glass.TEXT)
-                }
-            }, LinearLayout.LayoutParams(dp(28), dp(28)))
-            addView(label(14f, Glass.TEXT, 600).apply {
-                text = name
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-            }, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
-        }
-
-    private fun tileBackground(selected: Boolean) =
-        CardDrawable(dp(14).toFloat(), dp(if (selected) 2 else 1).toFloat(), edge = if (selected) Glass.GREEN else Glass.EDGE)
-
-    /** The app now in the middle, outlined on the dock. */
+    /** The app now in the middle: its head, and its mark on the rail. */
     fun setCurrent(pkg: String) {
-        // An app picked on the dock or rail replaces the video.
+        // An app picked on the rail replaces the video.
         closePlayer()
         val was = current
         current = pkg
-        dockTiles.forEach { (p, tile) -> tile.background = tileBackground(p == pkg) }
+        setCurrentLook(pkg)
+        markRail(pkg)
         updateSide()
         // The small panel's app went to the middle and the middle has moved on: back to the panel with it.
         val small = sideApp
         if (small != null && was == small && pkg != small) actions.onSideApp(small)
     }
+
+    private fun markRail(pkg: String) {
+        railTiles.forEach { (p, tile) -> tile.background = if (p == pkg) railSelected() else null }
+        railMarks.forEach { (p, mark) -> mark.visibility = if (p == pkg) VISIBLE else INVISIBLE }
+    }
+
+    private fun railSelected() =
+        CardDrawable(dp(16).toFloat(), dp(2).toFloat(), fill = Glass.alpha(Glass.TEXT, 16), edge = Glass.alpha(Glass.GREEN_TEXT, 170))
 
     // ---- Refresh ----
 
@@ -472,30 +561,79 @@ class DashboardLayout(
                 closePlayer()
                 showNotice(R.string.car_apps_moving)
             } else {
-                nowPlaying.text = video.videoTitle
+                songTitle.text = video.videoTitle
+                songArtist.setText(R.string.dash_videos)
                 playButton?.setImageResource(if (video.isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
+                progress.fraction = 0f
             }
         }
-        if (player == null) {
-            val playing = dev.caraalink.connection.ConnectionStateHolder.snapshot.nowPlaying
-            nowPlaying.text = playing?.line() ?: context.getString(
+        if (player == null) showPhoneMedia()
+        speedometer.setSpeed(dev.caraalink.car.DriveStats.speedKmh(now))
+        date.text = android.text.format.DateFormat.format("EEE d", now)
+        val minutes = dev.caraalink.car.DriveStats.elapsedMs(now) / 60_000
+        val km = dev.caraalink.car.DriveStats.meters / 1000.0
+        tripLine.text = android.text.SpannableStringBuilder().apply {
+            append(PanelFormat.duration(minutes))
+            unit(" " + context.getString(R.string.panel_unit_min))
+            append("  ·  ")
+            append(String.format(java.util.Locale.getDefault(), "%.1f", km))
+            unit(" km")
+        }
+        showPrayer(now)
+    }
+
+    private fun android.text.SpannableStringBuilder.unit(text: String) {
+        val start = length
+        append(text)
+        setSpan(android.text.style.RelativeSizeSpan(0.6f), start, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        setSpan(android.text.style.ForegroundColorSpan(Glass.MUTED), start, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    private fun showPhoneMedia() {
+        val playing = dev.caraalink.connection.ConnectionStateHolder.snapshot.nowPlaying
+        if (playing?.title.isNullOrBlank()) {
+            songTitle.text = context.getString(
                 if (dev.caraalink.car.PhoneMedia.granted(context)) R.string.dash_nothing_playing else R.string.dash_media_needs_access,
             )
-            playButton?.setImageResource(if (playing?.playing == true) R.drawable.ic_pause else R.drawable.ic_play)
-        }
-        speedometer.setSpeed(dev.caraalink.car.DriveStats.speedKmh(now))
-        date.text = android.text.format.DateFormat.format("EEEE, d MMMM", now)
-        val w = dev.caraalink.car.PanelInfo.freshWeather(now)
-        if (w == null) {
-            weather.visibility = GONE
-            weatherIcon.visibility = GONE
+            songArtist.text = ""
         } else {
-            weather.visibility = VISIBLE
-            weatherIcon.visibility = VISIBLE
-            weather.text = "${Math.round(w.tempC)}° ${context.getString(SidePanel.SKY_NAMES.getValue(w.sky))}"
-            weatherIcon.setImageResource(SidePanel.SKY_ICONS.getValue(w.sky))
-            weatherIcon.imageTintList = ColorStateList.valueOf(Glass.AMBER)
+            songTitle.text = playing?.title
+            songArtist.text = playing?.artist.orEmpty()
         }
+        playButton?.setImageResource(if (playing?.playing == true) R.drawable.ic_pause else R.drawable.ic_play)
+        val total = PanelMedia.extras.durationSec
+        val at = PanelMedia.positionSec(playing?.playing == true)
+        progress.fraction = if (total != null && at != null && total > 0) at.toFloat() / total else 0f
+        val version = if (playing?.title.isNullOrBlank()) -2 else PanelMedia.artVersion
+        if (version != coverVersion) {
+            coverVersion = version
+            val art = PanelMedia.art?.takeIf { version >= 0 }
+            if (art != null) {
+                cover.setImageBitmap(art)
+                cover.imageTintList = null
+                cover.setPadding(0, 0, 0, 0)
+            } else {
+                cover.setImageResource(R.drawable.ic_music_note)
+                cover.imageTintList = ColorStateList.valueOf(Glass.GREEN_TEXT)
+                cover.setPadding(dp(10), dp(10), dp(10), dp(10))
+            }
+        }
+    }
+
+    /** "Asar 15:02 · 1j 27m" under this drive, when the driver turned prayer times on (as the side panel shows it). */
+    private fun showPrayer(now: Long) {
+        val lat = dev.caraalink.car.DriveStats.lastLat
+        val lon = dev.caraalink.car.DriveStats.lastLon
+        val next = if (!dev.caraalink.settings.AppSettings.panelPrayer(context) || lat == null || lon == null) null
+        else runCatching { dev.caraalink.car.PrayerTimes.next(now, lat, lon) }.getOrNull()
+        if (next == null) {
+            prayerPill.visibility = GONE
+            return
+        }
+        val name = context.getString(SidePanel.PRAYER_NAMES.getValue(next.prayer))
+        val at = android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(next.atMillis))
+        prayerPill.text = "☾  $name $at · " + PanelFormat.left(next.minutesLeft, context.getString(R.string.panel_unit_hour))
+        prayerPill.visibility = VISIBLE
     }
 
     override fun onAttachedToWindow() {
@@ -512,7 +650,7 @@ class DashboardLayout(
     // ---- Parts ----
 
     private fun card(child: View) = FrameLayout(context).apply {
-        background = CardDrawable(dp(16).toFloat(), dp(1).toFloat())
+        background = CardDrawable(dp(18).toFloat(), dp(1).toFloat())
         addView(child, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
@@ -528,12 +666,12 @@ class DashboardLayout(
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
 
     companion object {
-        const val RAIL_DP = 64
-        const val TOP_DP = 96
-        const val DOCK_DP = 60
-        /** The right-hand column's share against the middle's 1f: about 30% of the width. */
-        const val SIDE_WEIGHT = 0.42f
-        const val DOCK_APPS = 6
+        const val RAIL_DP = 76
+        const val HEADER_DP = 54
+        const val SPEED_DP = 84
+        const val MEDIA_DP = 112
+        /** The right-hand column's share against the app card's 1f: about 30% of the width. */
+        const val SIDE_WEIGHT = 0.46f
         /** ParkedRule.STOP_LIMIT_MPS (2.8 m/s) in km/h: above this the guard stops a video. */
         const val MOVING_KMH = 10
         private const val TAB_VIDEOS = 0
