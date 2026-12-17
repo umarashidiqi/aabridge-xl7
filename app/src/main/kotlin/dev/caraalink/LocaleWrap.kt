@@ -19,6 +19,21 @@ object LocaleWrap {
         else -> null
     }
 
+    /**
+     * For a car screen (a Presentation): its context comes from the car display's own configuration, which
+     * drops a wrapped language, so the language is set on its resources once, before its views are made.
+     */
+    fun applyTo(context: Context) {
+        val lang = PreferenceManager.getDefaultSharedPreferences(context).getString("app_lang", "system")
+        val locale = localeFor(lang) ?: return
+        val res = context.resources
+        if (res.configuration.locales[0] == locale) return
+        val config = Configuration(res.configuration)
+        config.setLocale(locale)
+        @Suppress("DEPRECATION")
+        res.updateConfiguration(config, res.displayMetrics)
+    }
+
     fun wrap(base: Context): Context {
         val lang = PreferenceManager.getDefaultSharedPreferences(base).getString("app_lang", "system")
         val locale = localeFor(lang) ?: return base

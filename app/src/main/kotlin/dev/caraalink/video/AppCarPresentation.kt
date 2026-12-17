@@ -36,6 +36,7 @@ class AppCarPresentation(
     private var rail: AppRail? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        dev.caraalink.LocaleWrap.applyTo(context)
         super.onCreate(savedInstanceState)
         surfaceView = AppSurfaceView(context, service, onSurface)
         val rail = AppRail(

@@ -637,7 +637,7 @@ class SidePanel(
         val kmh = dev.caraalink.car.DriveStats.speedKmh(now)
         speed.text = kmh?.toString() ?: "–"
         arc.kmh = kmh ?: 0
-        date.text = android.text.format.DateFormat.format("EEEE, d MMMM", now)
+        date.text = java.text.SimpleDateFormat("EEEE, d MMMM", carLocale()).format(java.util.Date(now))
         refreshValues()
         showTurn(ConnectionStateHolder.snapshot.nextTurn)
         val lat = dev.caraalink.car.DriveStats.lastLat
@@ -653,7 +653,7 @@ class SidePanel(
         val minutes = dev.caraalink.car.DriveStats.elapsedMs(now) / 60_000
         durationValue.text = valueWithUnit(PanelFormat.duration(minutes), context.getString(if (minutes < 60) R.string.panel_unit_min else R.string.panel_unit_hour))
         val km = dev.caraalink.car.DriveStats.meters / 1000.0
-        distanceValue.text = valueWithUnit(String.format(java.util.Locale.getDefault(), "%.1f", km), "km")
+        distanceValue.text = valueWithUnit(String.format(carLocale(), "%.1f", km), "km")
     }
 
     private fun valueWithUnit(value: String, unit: String): CharSequence = SpannableStringBuilder(value).apply {
@@ -777,7 +777,10 @@ class SidePanel(
         }
     }
 
-    private fun km(meters: Int) = String.format(java.util.Locale.getDefault(), "%.1f km", meters / 1000.0)
+    private fun km(meters: Int) = String.format(carLocale(), "%.1f km", meters / 1000.0)
+
+    /** The app's language (LocaleWrap), not the phone's: dates and decimals as the words around them. */
+    private fun carLocale(): java.util.Locale = context.resources.configuration.locales[0]
 
     /** The cover when the phone sent one for a song, a note in a teal square otherwise; the backdrop takes its colour. */
     private fun showArt(hasSong: Boolean) {

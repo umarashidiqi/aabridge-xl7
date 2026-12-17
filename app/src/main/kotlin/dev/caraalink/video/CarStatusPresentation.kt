@@ -30,6 +30,7 @@ class CarStatusPresentation(
 ) : Presentation(context, display) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        dev.caraalink.LocaleWrap.applyTo(context)
         super.onCreate(savedInstanceState)
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL

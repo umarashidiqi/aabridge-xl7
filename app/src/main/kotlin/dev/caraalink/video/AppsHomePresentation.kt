@@ -56,6 +56,7 @@ class AppsHomePresentation(
     private var dashboard: DashboardLayout? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        dev.caraalink.LocaleWrap.applyTo(context)
         super.onCreate(savedInstanceState)
         surfaceView = AppSurfaceView(context, service, onSurface)
         root = FrameLayout(context)

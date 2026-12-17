@@ -92,7 +92,7 @@ class AppDisplayProbeActivity : Activity() {
             last?.close()
             last = image
         }, main)
-        val display = dev.caraalink.video.CarDisplay(this) {}
+        val display = dev.caraalink.video.CarDisplay(dev.caraalink.LocaleWrap.wrap(this)) {}
         display.attach(reader.surface, w, h)
         display.showStatus(dev.caraalink.video.CarScreen.STARTING)
         val apps = AppDisplayClient.carApps(this)

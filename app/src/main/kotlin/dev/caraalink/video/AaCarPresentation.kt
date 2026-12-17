@@ -64,6 +64,7 @@ class AaCarPresentation(
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
+        dev.caraalink.LocaleWrap.applyTo(context)
         super.onCreate(savedInstanceState)
         root = FrameLayout(context).apply { setBackgroundColor(Color.BLACK) }
         val area = FrameLayout(context)

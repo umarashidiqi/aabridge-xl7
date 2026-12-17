@@ -43,7 +43,8 @@ class DashboardLayout(
     private val tripLine = label(20f, Glass.TEXT, 800).apply { maxLines = 1 }
     private val prayerPill = label(12f, Glass.AMBER, 700).apply {
         maxLines = 1
-        ellipsize = TextUtils.TruncateAt.END
+        // Shrinks to fit the narrow column rather than cutting the time off.
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 8, 12, 1, TypedValue.COMPLEX_UNIT_SP)
     }
     private val appIconView = ImageView(context)
     private val appName = label(17f, Glass.TEXT, 800).apply { maxLines = 1 }
@@ -253,9 +254,10 @@ class DashboardLayout(
                 orientation = LinearLayout.VERTICAL
                 addView(tripLine)
                 addView(prayerPill.apply {
-                    setPadding(dp(10), dp(4), dp(10), dp(4))
+                    setPadding(dp(8), 0, dp(8), 0)
+                    gravity = Gravity.CENTER_VERTICAL
                     background = CardDrawable(dp(14).toFloat(), dp(1).toFloat(), fill = Glass.alpha(Glass.AMBER, 22), edge = Glass.alpha(Glass.AMBER, 110))
-                }, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+                }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(24)).apply { topMargin = dp(6) })
             }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(8) })
         }), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(SPEED_DP + 12)))
         addView(card(media()), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(MEDIA_DP)).apply { topMargin = gap })
@@ -569,14 +571,14 @@ class DashboardLayout(
         }
         if (player == null) showPhoneMedia()
         speedometer.setSpeed(dev.caraalink.car.DriveStats.speedKmh(now))
-        date.text = android.text.format.DateFormat.format("EEE d", now)
+        date.text = java.text.SimpleDateFormat("EEE d", carLocale()).format(java.util.Date(now))
         val minutes = dev.caraalink.car.DriveStats.elapsedMs(now) / 60_000
         val km = dev.caraalink.car.DriveStats.meters / 1000.0
         tripLine.text = android.text.SpannableStringBuilder().apply {
             append(PanelFormat.duration(minutes))
             unit(" " + context.getString(R.string.panel_unit_min))
             append("  ·  ")
-            append(String.format(java.util.Locale.getDefault(), "%.1f", km))
+            append(String.format(carLocale(), "%.1f", km))
             unit(" km")
         }
         showPrayer(now)
@@ -660,6 +662,9 @@ class DashboardLayout(
         typeface = Glass.font(context, weight)
         includeFontPadding = false
     }
+
+    /** The app's language (LocaleWrap), not the phone's: dates and decimals as the words around them. */
+    private fun carLocale(): java.util.Locale = context.resources.configuration.locales[0]
 
     private fun appIcon(pkg: String) = runCatching { context.packageManager.getApplicationIcon(pkg) }.getOrNull()
 
