@@ -119,6 +119,17 @@ fun CarAppsSettings() {
         Spacer(Modifier.height(Dash.Space.xs))
         DashLink(stringResource(R.string.car_apps_videos_allow)) { askVideos.launch(dev.caraalink.car.VideoLibrary.permission) }
     }
+    // The Radio tab's "Songs on the phone" reads the phone's music.
+    var songs by remember { mutableStateOf(dev.caraalink.car.MusicLibrary.granted(context)) }
+    val askSongs = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { songs = it }
+    if (!songs) {
+        Spacer(Modifier.height(Dash.Space.xs))
+        DashLink(stringResource(R.string.car_apps_songs_allow)) { askSongs.launch(dev.caraalink.car.MusicLibrary.permission) }
+    }
+    Spacer(Modifier.height(Dash.Space.md))
+    NavShortcuts()
     Spacer(Modifier.height(Dash.Space.md))
     Text(stringResource(R.string.car_apps_pick), color = Dash.Text, style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(Dash.Space.xs))
@@ -145,5 +156,38 @@ fun CarAppsSettings() {
                 Text(name, color = Dash.Text, style = MaterialTheme.typography.bodyLarge)
             }
         }
+    }
+}
+
+/** Home and Work for the dashboard's buttons above the map; saved as typed, blank hides the button. */
+@Composable
+private fun NavShortcuts() {
+    val context = LocalContext.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    Text(stringResource(R.string.car_apps_nav_title), color = Dash.Text, style = MaterialTheme.typography.titleSmall)
+    Spacer(Modifier.height(Dash.Space.xs))
+    Text(stringResource(R.string.car_apps_nav_hint), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
+    for ((label, read, write) in listOf(
+        Triple(R.string.car_apps_nav_home, dev.caraalink.settings.AppSettings::navHome, dev.caraalink.settings.AppSettings::setNavHome),
+        Triple(R.string.car_apps_nav_work, dev.caraalink.settings.AppSettings::navWork, dev.caraalink.settings.AppSettings::setNavWork),
+    )) {
+        var value by remember { mutableStateOf(read(context)) }
+        Spacer(Modifier.height(Dash.Space.sm))
+        androidx.compose.material3.OutlinedTextField(
+            value = value,
+            onValueChange = { value = it.take(200); write(context, value) },
+            singleLine = true,
+            label = { Text(stringResource(label), color = Dash.Muted) },
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focus.clearFocus() }),
+            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Dash.Accent,
+                unfocusedBorderColor = Dash.Accent.copy(alpha = 0.35f),
+                focusedTextColor = Dash.Text,
+                unfocusedTextColor = Dash.Text,
+                cursorColor = Dash.Accent,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

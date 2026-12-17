@@ -161,4 +161,11 @@
         <item>If it has not: connect the phone to Wi-Fi, turn on Wireless debugging, then tap Start the service in Settings → Android Auto display.</item>
         <item>If the service is not running in the car, the car screen says so, and Android Auto still works.</item>
     </string-array>
+    <string name="guide_apps_radio">RADIO, SONGS AND SHORTCUTS</string>
+    <string-array name="guide_apps_radio_steps">
+        <item>The Radio tab on the right: pick Favourites, Popular, Christmas songs or Songs on the phone, then tap a station or a song to play it.</item>
+        <item>Tap ☆ on the playing station\'s row to keep it in Favourites.</item>
+        <item>Songs on the phone show once you tap Allow songs on the phone in the settings. The steering wheel\'s next/previous move between songs.</item>
+        <item>Fill in Home address and Work address in the settings, and Home and Work buttons show above the map. Tap one to navigate straight away.</item>
+    </string-array>
 </resources>

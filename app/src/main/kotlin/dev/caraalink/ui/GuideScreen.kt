@@ -83,6 +83,7 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
                 StepSection(R.string.guide_apps_two, R.array.guide_apps_two_steps) {
                     Shot(R.drawable.guide_apps_small, R.string.guide_apps_two_caption)
                 }
+                StepSection(R.string.guide_apps_radio, R.array.guide_apps_radio_steps)
                 StepSection(R.string.guide_apps_restart, R.array.guide_apps_restart_steps)
                 Notice(R.string.guide_apps_safety)
             }

@@ -37,6 +37,8 @@ interface IAppDisplay {
     String forceStop(String pkg) = 16;
     /** The app on top of [slot]'s display has hidden the system bars: its own full screen (a YouTube video). */
     boolean immersiveIn(int slot) = 17;
+    /** Opens [uri] in [pkg] on [slot]'s display (navigation to an address), moving the app there first. */
+    String viewIn(int slot, String uri, String pkg) = 18;
     /** Stops the shell process (kept at Shizuku's old transaction number, so an old process still understands it). */
     void destroy() = 16777114;
 }

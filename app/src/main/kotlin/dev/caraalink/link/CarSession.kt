@@ -780,6 +780,28 @@ class CarSession(
         }
     }
 
+    /**
+     * Turn-by-turn to [address] in the navigation app: in the small panel, or in the main area when the map
+     * is there now. Navigation is always allowed while moving, so it does not go through the driving guard.
+     */
+    private fun navigateTo(address: String) = main.post {
+        if (released || !appsMode()) return@post
+        val client = dev.caraalink.appdisplay.AppDisplayClient
+        val service = client.service ?: return@post
+        val nav = client.navigationApp(context) ?: return@post
+        val uri = client.navigationUri(nav, address)
+        fun go(slot: Int) = Thread {
+            val out = runCatching { service.viewIn(slot, uri, nav) }.getOrElse { "failed: $it" }
+            logger.log("apps navigate (slot $slot): ${out.replace('\n', ' ')}")
+        }.start()
+        if (appsCurrent == nav) return@post go(0)
+        display.showSideApp(service, nav) { id ->
+            if (id < 0) return@showSideApp go(0)
+            sideApp = nav
+            go(1)
+        }
+    }
+
     /** The main area's app closed and opened again, for one that hangs or stays black. */
     private fun reloadApp() {
         val pkg = appsCurrent ?: return
@@ -802,6 +824,7 @@ class CarSession(
             onApp = { sendToService(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP, it) },
             onSideApp = { sendToService(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP, it, side = true) },
             onReload = { reloadApp() },
+            onNavigate = { navigateTo(it) },
             onHome = { homeApp()?.let { openAppsHome(it) } },
             onBack = { display.appBack() },
             onAndroidAuto = {

@@ -81,6 +81,17 @@ class AppDisplayService : IAppDisplay.Stub() {
 
     override fun forceStop(pkg: String): String = run("am", "force-stop", pkg).ifEmpty { "ok" }
 
+    override fun viewIn(slot: Int, uri: String, pkg: String): String {
+        val id = idOf(slot) ?: return "no display"
+        val moved = rootTaskOf(pkg)
+            ?.takeIf { (_, display) -> display != id }
+            ?.let { (task, display) -> run("am", "display", "move-stack", task.toString(), id.toString()); "moved task $task from display $display; " }
+            ?: ""
+        fitToCar(pkg)
+        return moved + run("am", "start", "--display", id.toString(), "--windowingMode", "1",
+            "-f", "0x10040000", "-a", "android.intent.action.VIEW", "-d", uri, pkg)
+    }
+
     override fun fitToCar(pkg: String): String =
         run("am", "compat", "enable", "--no-kill", "OVERRIDE_ANY_ORIENTATION_TO_USER", pkg)
 

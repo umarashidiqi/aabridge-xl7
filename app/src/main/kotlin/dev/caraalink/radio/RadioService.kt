@@ -54,6 +54,9 @@ class RadioService : MediaLibraryService() {
 
     private fun logger() = DiagnosticLogger(this, "radio")
 
+    // Folder names in the app's language (Settings → Language), for Android Auto and the dashboard alike.
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(dev.caraalink.LocaleWrap.wrap(newBase))
+
     override fun onCreate() {
         super.onCreate()
         store = RadioStore(this)
@@ -108,6 +111,8 @@ class RadioService : MediaLibraryService() {
         folder(FOLDER_TRAFFIC, R.string.radio_traffic),
         folder(FOLDER_CATEGORIES, R.string.radio_categories),
         folder(FOLDER_RECENT, R.string.radio_recent),
+        // The phone's own music, once the driver let AA Bridge read it.
+        folder(FOLDER_SONGS, R.string.radio_songs).takeIf { dev.caraalink.car.MusicLibrary.granted(this) },
     )
 
     /** Lists that change slowly, kept for a few hours so Android Auto opens them at once. */
@@ -127,6 +132,7 @@ class RadioService : MediaLibraryService() {
         parentId == FOLDER_CATEGORIES -> categoryFolders()
         parentId == FOLDER_FAVORITES -> stations(store.favorites())
         parentId == FOLDER_RECENT -> stations(store.recents())
+        parentId == FOLDER_SONGS -> with(dev.caraalink.car.MusicLibrary) { list(this@RadioService).map { it.toMediaItem() } }
         parentId == FOLDER_POPULAR -> stations(popular())
         parentId == FOLDER_CHRISTMAS -> stations(cached(FOLDER_CHRISTMAS) { client.christmas() })
         parentId == FOLDER_TRAFFIC -> stations(cached(FOLDER_TRAFFIC) { client.trafficAndNews() })
@@ -333,8 +339,11 @@ class RadioService : MediaLibraryService() {
             mediaItems: MutableList<MediaItem>,
         ): ListenableFuture<MutableList<MediaItem>> = io.submit<MutableList<MediaItem>> {
             mediaItems.mapNotNull { item ->
+                val song = dev.caraalink.car.MusicLibrary.idOf(item.mediaId)
                 when {
                     item.localConfiguration != null -> item
+                    // A song keeps the title the browser sent; only its file is filled in.
+                    song != null -> item.buildUpon().setUri(dev.caraalink.car.MusicLibrary.uriOf(song)).build()
                     item.mediaId.isNotEmpty() -> stationFor(item.mediaId)?.toMediaItem()
                     else -> item.requestMetadata.searchQuery?.let { q ->
                         runCatching { client.search(q, limit = 1) }.getOrNull()?.firstOrNull()
@@ -362,6 +371,7 @@ class RadioService : MediaLibraryService() {
         private const val FOLDER_POPULAR = "folder:popular"
         private const val FOLDER_CATEGORIES = "folder:categories"
         private const val FOLDER_RECENT = "folder:recent"
+        private const val FOLDER_SONGS = "folder:songs"
         private const val TAG_PREFIX = "tag:"
         private const val FOLDER_CHRISTMAS = "folder:christmas"
         private const val FOLDER_TRAFFIC = "folder:traffic"
@@ -377,7 +387,7 @@ class RadioService : MediaLibraryService() {
             "rock" to R.string.radio_cat_rock,
         )
 
-        private const val FAVORITE_ACTION = "dev.caraalink.radio.FAVORITE"
+        internal const val FAVORITE_ACTION = "dev.caraalink.radio.FAVORITE"
         private val FAVORITE_COMMAND = SessionCommand(FAVORITE_ACTION, Bundle.EMPTY)
 
         // Android Auto's browse hints (androidx.media.utils.MediaConstants).

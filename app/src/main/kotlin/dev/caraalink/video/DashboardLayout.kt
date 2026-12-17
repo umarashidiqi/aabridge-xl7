@@ -71,6 +71,10 @@ class DashboardLayout(
     private val videoTab = label(14f, Glass.TEXT, 700)
     private val appsTab = label(14f, Glass.TEXT, 700)
     private val sideTab = label(14f, Glass.TEXT, 700)
+    private val radioTab = label(14f, Glass.TEXT, 700)
+    /** Home and Work above the small panel, when the driver saved them; navigation goes to the panel. */
+    private val navRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    private val sideColumn = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var sideApp = sideApp
     /** The small panel's app is in the middle now: the panel says so instead of a black square. */
     private val sideNote = label(13f, Glass.MUTED, 600).apply {
@@ -320,14 +324,17 @@ class DashboardLayout(
                 gravity = Gravity.CENTER
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
-                setPadding(dp(4), dp(7), dp(4), dp(7))
+                setPadding(dp(2), dp(7), dp(2), dp(7))
                 isClickable = true
                 setOnClickListener { showSide(which) }
             }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
             videoTab.setText(R.string.dash_videos)
             appsTab.setText(R.string.car_apps_tile)
+            radioTab.setText(R.string.radio_label)
+            for (t in listOf(videoTab, appsTab, radioTab, sideTab)) t.textSize = 13f
             tab(videoTab, TAB_VIDEOS)
             tab(appsTab, TAB_APPS)
+            tab(radioTab, TAB_RADIO)
             tab(sideTab, TAB_SIDE)
         }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { setMargins(dp(6), dp(6), dp(6), dp(2)) })
         addView(sideBody, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
@@ -344,6 +351,8 @@ class DashboardLayout(
             addView(side, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             addView(sideNote, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         }
+        sideColumn.addView(navRow, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        sideColumn.addView(sidePanel, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         updateSide()
         when {
             sideApp != null -> {
@@ -363,12 +372,13 @@ class DashboardLayout(
         val body = when (which) {
             TAB_VIDEOS -> videoList()
             TAB_APPS -> appList()
-            else -> sidePanel
+            TAB_RADIO -> RadioTab(context)
+            else -> sideColumn
         }
         sideBody.addView(body, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
             if (which == TAB_SIDE) setMargins(dp(6), dp(4), dp(6), dp(6))
         })
-        for ((view, tab) in listOf(videoTab to TAB_VIDEOS, appsTab to TAB_APPS, sideTab to TAB_SIDE)) {
+        for ((view, tab) in listOf(videoTab to TAB_VIDEOS, appsTab to TAB_APPS, radioTab to TAB_RADIO, sideTab to TAB_SIDE)) {
             val on = tab == which
             view.setTextColor(if (on) Glass.TEXT else Glass.MUTED)
             view.background = if (on) CardDrawable(dp(11).toFloat(), 0f, fill = Glass.alpha(Glass.GREEN, 70)) else null
@@ -384,6 +394,37 @@ class DashboardLayout(
         sideTab.text = name
         sideNote.text = context.getString(R.string.dash_side_in_main, name)
         sideNote.visibility = if (pkg == current) VISIBLE else GONE
+        showNavButtons(pkg)
+    }
+
+    /** Home and Work, when saved and the small panel holds a navigation app. */
+    private fun showNavButtons(pkg: String) {
+        navRow.removeAllViews()
+        if (!AppDisplayClient.isNavigation(pkg)) return
+        val places = listOf(
+            R.drawable.ic_home to (R.string.dash_nav_home to dev.caraalink.settings.AppSettings.navHome(context)),
+            R.drawable.ic_work to (R.string.dash_nav_work to dev.caraalink.settings.AppSettings.navWork(context)),
+        ).filter { (_, p) -> p.second.isNotBlank() }
+        places.forEachIndexed { i, (glyph, p) ->
+            val (name, address) = p
+            navRow.addView(LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(6), dp(8), dp(6))
+                background = CardDrawable(dp(12).toFloat(), dp(1).toFloat())
+                isClickable = true
+                contentDescription = address
+                setOnClickListener { actions.onNavigate(address) }
+                addView(ImageView(context).apply {
+                    setImageResource(glyph)
+                    imageTintList = ColorStateList.valueOf(Glass.GREEN_TEXT)
+                }, LinearLayout.LayoutParams(dp(16), dp(16)))
+                addView(label(13f, Glass.TEXT, 700).apply { setText(name) },
+                    LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = dp(6) })
+            }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply {
+                setMargins(if (i == 0) 0 else dp(6), 0, 0, dp(6))
+            })
+        }
     }
 
     /** The driver held an app (or the car put a map there): [pkg] now in the small panel, shown. */
@@ -682,5 +723,6 @@ class DashboardLayout(
         private const val TAB_VIDEOS = 0
         private const val TAB_APPS = 1
         private const val TAB_SIDE = 2
+        private const val TAB_RADIO = 3
     }
 }

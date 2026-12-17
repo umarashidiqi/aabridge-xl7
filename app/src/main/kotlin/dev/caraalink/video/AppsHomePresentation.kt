@@ -45,6 +45,8 @@ class AppsHomePresentation(
         val onSideApp: (pkg: String) -> Unit = {},
         /** Close the app in the main area and open it again, for one that hangs or stays black. */
         val onReload: () -> Unit = {},
+        /** Turn-by-turn to a saved address (Home, Work) in the navigation app. */
+        val onNavigate: (address: String) -> Unit = {},
     )
 
     lateinit var surfaceView: AppSurfaceView

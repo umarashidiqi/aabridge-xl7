@@ -291,6 +291,12 @@ object AppSettings {
     fun setAppsLayout(context: Context, layout: AppsLayout) = prefs(context).edit().putString("apps_layout", layout.key).apply()
     fun appsLayoutOf(key: String?): AppsLayout = AppsLayout.entries.firstOrNull { it.key == key } ?: AppsLayout.DASHBOARD
 
+    /** Saved destinations for the dashboard's Home and Work buttons; blank: no button. */
+    fun navHome(context: Context): String = prefs(context).getString("nav_home", null).orEmpty()
+    fun setNavHome(context: Context, address: String) = prefs(context).edit().putString("nav_home", address.trim()).apply()
+    fun navWork(context: Context): String = prefs(context).getString("nav_work", null).orEmpty()
+    fun setNavWork(context: Context, address: String) = prefs(context).edit().putString("nav_work", address.trim()).apply()
+
     /** The app in the dashboard's small panel, as the driver last picked it; null: the navigation app. */
     fun appsSideApp(context: Context): String? = prefs(context).getString("apps_side_app", null)
     fun setAppsSideApp(context: Context, pkg: String) = prefs(context).edit().putString("apps_side_app", pkg).apply()

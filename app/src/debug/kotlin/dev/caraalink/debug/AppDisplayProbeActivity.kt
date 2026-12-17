@@ -123,6 +123,14 @@ class AppDisplayProbeActivity : Activity() {
                             }.start()
                         }
                     },
+                    onNavigate = { address ->
+                        Log.i(TAG, "home: navigate $address")
+                        val nav = AppDisplayClient.navigationApp(this) ?: return@Actions
+                        display.showSideApp(service, nav) { id ->
+                            val slot = if (id >= 0) 1 else 0
+                            Thread { Log.i(TAG, "navigate: ${service.viewIn(slot, AppDisplayClient.navigationUri(nav, address), nav)}") }.start()
+                        }
+                    },
                     onReload = {
                         Log.i(TAG, "home: reload $target")
                         Thread { service.forceStop(target); main.post { open(target) } }.start()

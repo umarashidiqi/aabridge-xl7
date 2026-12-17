@@ -36,6 +36,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- The dashboard's video list in the car without Android Auto (car/VideoLibrary.kt). -->
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <!-- The Radio tab's and Android Auto Radio's "Songs on the phone" (car/MusicLibrary.kt). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
