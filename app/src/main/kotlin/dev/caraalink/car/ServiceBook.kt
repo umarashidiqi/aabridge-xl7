@@ -102,6 +102,50 @@ object ServiceBook {
 
     fun stnkDueMs(context: Context): Long? = dueMs(context, Kind.STNK)
 
+    /** The kilometres counted when a part was last done; null until recorded. */
+    fun lastDoneOdoM(context: Context, kind: Kind): Long? =
+        lastDoneMs(context, kind)?.let { prefs(context).getLong("svc_${kind.key}_m", 0L) }
+
+    /** When a part comes due next: the date, the odometer, either null when not tracked. */
+    data class Next(val atMs: Long?, val atOdoM: Long?)
+
+    fun next(lastMs: Long, lastOdoM: Long, everyKm: Int, everyMonths: Int): Next = Next(
+        atMs = everyMonths.takeIf { it > 0 }?.let { addMonths(lastMs, it) },
+        atOdoM = everyKm.takeIf { it > 0 }?.let { lastOdoM + it * 1000L },
+    )
+
+    /** Everything stored for [kind], so a quick "done" on the Status tab can be taken back. */
+    fun snapshot(context: Context, kind: Kind): Map<String, Any?> =
+        prefs(context).all.filterKeys { it.startsWith("svc_${kind.key}_") }
+
+    fun restore(context: Context, kind: Kind, snapshot: Map<String, Any?>) {
+        val p = prefs(context)
+        val edit = p.edit()
+        p.all.keys.filter { it.startsWith("svc_${kind.key}_") }.forEach { edit.remove(it) }
+        snapshot.forEach { (k, v) ->
+            when (v) {
+                is Long -> edit.putLong(k, v)
+                is Int -> edit.putInt(k, v)
+                is Boolean -> edit.putBoolean(k, v)
+                is Float -> edit.putFloat(k, v)
+                is String -> edit.putString(k, v)
+            }
+        }
+        edit.apply()
+    }
+
+    /** How many are late, soon, fine and not set yet: the Status tab's ring. */
+    data class Counts(val late: Int, val soon: Int, val ok: Int, val unset: Int) {
+        val attention: Int get() = late + soon
+    }
+
+    fun counts(statuses: Collection<Status>): Counts = Counts(
+        late = statuses.count { it.late },
+        soon = statuses.count { it.due && !it.late },
+        ok = statuses.count { it.set && !it.due },
+        unset = statuses.count { !it.set },
+    )
+
     fun status(context: Context, kind: Kind, nowMs: Long): Status {
         val p = prefs(context)
         if (kind.dated) return datedStatus(kind, dueMs(context, kind), nowMs)

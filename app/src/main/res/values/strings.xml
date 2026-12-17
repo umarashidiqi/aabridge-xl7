@@ -657,4 +657,25 @@
     <string name="home_background_title">Jalan di latar</string>
     <string name="home_background_body">Supaya Android Auto tidak putus saat layar HP mati</string>
     <string name="home_background_allow">Izinkan</string>
+    <string name="status_undo">Batalkan</string>
+    <string name="status_group_due">Perlu diurus</string>
+    <string name="status_footer">Pengingat muncul di notifikasi dan di layar mobil saat mendekati waktunya.</string>
+    <string name="status_odo_short">tercatat AA Bridge</string>
+    <string name="status_needs_attention">perlu\nperhatian</string>
+    <string name="status_empty_short">Belum diisi</string>
+    <string name="status_legend_late">Terlambat</string>
+    <string name="status_legend_soon">Segera</string>
+    <string name="status_legend_ok">Aman</string>
+    <string name="status_legend_unset">Belum diisi</string>
+    <string name="status_pill_renewed">Sudah perpanjang</string>
+    <string name="status_pill_serviced">Sudah servis</string>
+    <string name="status_pill_changed">Sudah ganti</string>
+    <string name="status_tile_unset">Belum diisi · ketuk untuk mencatat</string>
+    <string name="status_valid_until_short">Berlaku s.d. %1$s</string>
+    <string name="status_last">Terakhir</string>
+    <string name="status_next">Berikutnya</string>
+    <string name="status_first_wins">Mana yang lebih dulu tercapai, itu yang diingatkan.</string>
+    <string name="status_due_on">Jatuh tempo</string>
+    <string name="status_valid_until">Berlaku s.d.</string>
+    <string name="status_left">Sisa</string>
 </resources>

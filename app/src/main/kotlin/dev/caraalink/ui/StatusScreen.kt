@@ -3,6 +3,25 @@ package dev.caraalink.ui
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -80,187 +99,508 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * The Status tab: every part and paper of the car at a glance, how far each is from due, and
- * a tap on a row to record it done or set its date. Free for everyone, like the trip book.
+ * The Status tab: every part and paper of the car at a glance (a ring of how many are late, soon, fine
+ * or not set), what needs doing now with a one-tap "done", and a tile for each that opens its sheet to
+ * record it or set how often. Free for everyone, like the trip book.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatusScreen() {
     val context = LocalContext.current
-    // Bumped after a row changes, so every figure on the page is read again.
+    // Bumped after a change, so every figure on the page is read again.
     var version by remember { mutableIntStateOf(0) }
     val now = remember(version) { System.currentTimeMillis() }
     val statuses = remember(version) { ServiceBook.Kind.entries.associateWith { ServiceBook.status(context, it, now) } }
     val odoKm = remember(version) { TripLog.odometerMeters(context) / 1000.0 }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     val changed: () -> Unit = { version++; UpkeepChanges.version++ }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val saved = stringResource(R.string.service_saved)
+    val undo = stringResource(R.string.status_undo)
+    // A quick "done" from the list, which a stray tap must be able to take back.
+    val quickDone: (ServiceBook.Kind) -> Unit = { kind ->
+        val before = ServiceBook.snapshot(context, kind)
+        ServiceBook.markDone(context, kind, System.currentTimeMillis())
+        changed()
+        scope.launch {
+            if (snackbar.showSnackbar(saved, actionLabel = undo, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
+                ServiceBook.restore(context, kind, before)
+                changed()
+            }
+        }
+    }
 
     Surface(Modifier.fillMaxSize().dashGlow(Dash.GlowIdle), color = Color.Transparent, contentColor = Dash.Text) {
-        Column(
-            Modifier.fillMaxSize().systemBarsPadding()
-                .wrapContentWidth(androidx.compose.ui.Alignment.CenterHorizontally).widthIn(max = 640.dp)
-                .verticalScroll(rememberScrollState()),
-        ) {
-            Column(Modifier.padding(start = 28.dp, end = 28.dp, top = Dash.Space.md, bottom = Dash.Space.xs)) {
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.fillMaxSize().systemBarsPadding()
+                    .wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 640.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+            ) {
+                Header(odoKm)
+                Summary(statuses.values.toList())
+                val due = statuses.values.filter { it.due }.sortedWith(ServiceBook.URGENCY)
+                if (due.isNotEmpty()) {
+                    SectionTitle(R.string.status_group_due)
+                    due.forEach { s ->
+                        DueCard(s, onDone = { quickDone(s.kind) }, onOpen = { open = s.kind.key })
+                        Spacer(Modifier.height(10.dp))
+                    }
+                }
+                SectionTitle(R.string.status_group_parts)
+                TileGrid(ServiceBook.PARTS.map { statuses.getValue(it) }) { open = it.key }
+                SectionTitle(R.string.status_group_papers)
+                TileGrid(ServiceBook.PAPERS.map { statuses.getValue(it) }) { open = it.key }
                 Text(
-                    stringResource(R.string.status_title),
-                    color = Dash.Text,
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                )
-                Text(
-                    AppSettings.carName(context) + "  •  " + stringResource(R.string.status_odo, String.format(Locale.getDefault(), "%,.0f", odoKm)),
+                    stringResource(R.string.status_footer),
                     color = Dash.Muted,
                     style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = Dash.Space.lg, start = 8.dp, end = 8.dp),
                 )
+                // Moved here from Home: a tester far away sends the logs over any chat app.
+                Box(Modifier.fillMaxWidth().padding(top = Dash.Space.xs), contentAlignment = Alignment.Center) { SendLogsLink() }
+                Spacer(Modifier.height(Dash.Space.lg))
             }
-            Summary(statuses.values.toList())
-            GroupLabel(R.string.status_group_parts)
-            Group {
-                ServiceBook.PARTS.forEachIndexed { i, kind ->
-                    if (i > 0) HorizontalDivider(color = Dash.Hairline)
-                    UpkeepRow(statuses.getValue(kind), open == kind.key, { open = if (open == kind.key) null else kind.key }, changed)
-                }
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp)) { data ->
+                Snackbar(data, containerColor = Dash.Tile, contentColor = Dash.Text, actionColor = Dash.Accent)
             }
-            GroupLabel(R.string.status_group_papers)
-            Group {
-                ServiceBook.PAPERS.forEachIndexed { i, kind ->
-                    if (i > 0) HorizontalDivider(color = Dash.Hairline)
-                    UpkeepRow(statuses.getValue(kind), open == kind.key, { open = if (open == kind.key) null else kind.key }, changed)
-                }
-            }
-            // Moved here from Home: a tester far away sends the logs over any chat app.
-            Box(Modifier.fillMaxWidth().padding(top = Dash.Space.md), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                SendLogsLink()
-            }
-            Spacer(Modifier.height(Dash.Space.lg))
+        }
+    }
+    val openKind = ServiceBook.Kind.entries.firstOrNull { it.key == open }
+    if (openKind != null) {
+        // Keyed on the version: a change builds the sheet's figures afresh.
+        key(version) {
+            UpkeepSheet(statuses.getValue(openKind), onChanged = changed, onClose = { open = null })
         }
     }
 }
 
-/** How many due items the summary lists before "show more". */
-private const val SUMMARY_SHOWN = 3
+/** "Status mobil" and the car on the left; the odometer AA Bridge has counted on the right. */
+@Composable
+private fun Header(odoKm: Double) {
+    val context = LocalContext.current
+    Row(Modifier.fillMaxWidth().padding(top = Dash.Space.md, bottom = Dash.Space.md, start = 8.dp, end = 8.dp), verticalAlignment = Alignment.Bottom) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.status_title), color = Dash.Text, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold))
+            Text(AppSettings.carName(context), color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(String.format(appLocale(context), "%,.0f", odoKm), color = Dash.Text, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold))
+                Text(" km", color = Dash.Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 2.dp))
+            }
+            Text(stringResource(R.string.status_odo_short), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
 
-/**
- * "All good", or "7 need attention" with how many are late, then the most urgent few as tidy
- * rows (name left, what is left right) and the rest behind "show more". Before anything is set,
- * how to start.
- */
+private val Late = Dash.Danger
+private val Soon = Dash.Amber
+private val Unset = Color(0xFF52525B)
+
+/** The ring of late, soon, fine and not set, the count that needs attention in the middle, and a legend. */
 @Composable
 private fun Summary(statuses: List<ServiceBook.Status>) {
-    val context = LocalContext.current
-    val due = statuses.filter { it.due }.sortedWith(ServiceBook.URGENCY)
-    val late = due.count { it.late }
-    var all by rememberSaveable { mutableStateOf(false) }
-    val (title, color) = when {
-        due.isNotEmpty() -> pluralStringResource(R.plurals.status_attention, due.size, due.size) to (if (late > 0) Dash.Danger else Dash.Amber)
-        statuses.none { it.set } -> stringResource(R.string.status_empty) to Dash.Muted
-        else -> stringResource(R.string.status_all_good) to Dash.Accent
-    }
-    val subtitle = when {
-        due.isNotEmpty() -> listOfNotNull(
-            late.takeIf { it > 0 }?.let { stringResource(R.string.status_late_n, it) },
-            (due.size - late).takeIf { it > 0 }?.let { stringResource(R.string.status_soon_n, it) },
-        ).joinToString("  ·  ")
-        statuses.none { it.set } -> stringResource(R.string.status_empty_hint)
-        else -> stringResource(R.string.status_all_good_hint)
-    }
-    Group {
-        Row(Modifier.padding(16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.14f)), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                Icon(if (due.isEmpty()) Icons.Rounded.CheckCircle else Icons.Rounded.Warning, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
+    val c = ServiceBook.counts(statuses)
+    val ok = Dash.Accent
+    Card {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
+                val parts = listOf(c.late to Late, c.soon to Soon, c.ok to ok, c.unset to Unset).filter { it.first > 0 }
+                val total = parts.sumOf { it.first }.coerceAtLeast(1)
+                Canvas(Modifier.fillMaxSize().padding(6.dp)) {
+                    val stroke = 10.dp.toPx()
+                    val gap = if (parts.size > 1) 10f else 0f
+                    var start = -90f
+                    parts.forEach { (n, color) ->
+                        val sweep = 360f * n / total
+                        drawArc(
+                            color, start + gap / 2, (sweep - gap).coerceAtLeast(1f), useCenter = false,
+                            topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
+                            size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = StrokeCap.Round),
+                        )
+                        start += sweep
+                    }
+                }
+                // Inside the ring's stroke, so a two-word label never touches it.
+                Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (c.attention > 0) {
+                        Text(c.attention.toString(), color = if (c.late > 0) Late else Soon, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold))
+                        Text(stringResource(R.string.status_needs_attention), color = Dash.Muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                    } else {
+                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = if (c.unset == statuses.size) Dash.Muted else ok, modifier = Modifier.size(28.dp))
+                        Text(
+                            stringResource(if (c.unset == statuses.size) R.string.status_empty_short else R.string.status_all_good),
+                            color = Dash.Muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center,
+                        )
+                    }
+                }
             }
             Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, color = color, style = MaterialTheme.typography.titleSmall)
-                Text(subtitle, color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-        if (due.isNotEmpty()) {
-            HorizontalDivider(color = Dash.Hairline)
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                (if (all) due else due.take(SUMMARY_SHOWN)).forEach { s ->
-                    val tint = if (s.late) Dash.Danger else Dash.Amber
-                    Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Box(Modifier.size(8.dp).background(tint, androidx.compose.foundation.shape.CircleShape))
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            stringResource(ServiceBook.nameRes(s.kind)),
-                            color = Dash.Text,
-                            style = MaterialTheme.typography.bodyMedium,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(UpkeepReminderReceiver.left(context, s), color = tint, style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                    }
-                }
-                if (due.size > SUMMARY_SHOWN) {
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(10.dp)).clickable { all = !all },
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            if (all) stringResource(R.string.status_show_less) else stringResource(R.string.status_show_more, due.size - SUMMARY_SHOWN),
-                            color = Dash.Accent,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        Icon(if (all) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = Dash.Accent)
-                    }
-                }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LegendRow(Late, R.string.status_legend_late, c.late)
+                LegendRow(Soon, R.string.status_legend_soon, c.soon)
+                LegendRow(ok, R.string.status_legend_ok, c.ok)
+                LegendRow(Unset, R.string.status_legend_unset, c.unset)
             }
         }
     }
 }
 
-/** One part or paper: what is left, a bar of it, and when open, the buttons to update it. */
 @Composable
-private fun UpkeepRow(status: ServiceBook.Status, expanded: Boolean, onToggle: () -> Unit, onChanged: () -> Unit) {
-    val context = LocalContext.current
-    val kind = status.kind
-    val color = when {
-        status.late -> Dash.Danger
-        status.due -> Dash.Amber
-        status.set -> Dash.Accent
-        else -> Dash.Muted
+private fun LegendRow(color: Color, label: Int, count: Int) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(9.dp).background(color, CircleShape))
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(label), color = Dash.Text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(count.toString(), color = Dash.Text, style = MaterialTheme.typography.titleSmall)
     }
-    val months = if (kind.dated) kind.defaultMonths else ServiceBook.everyMonths(context, kind)
-    val fraction = ServiceBook.leftFraction(status, if (kind.dated) 0 else ServiceBook.everyKm(context, kind), months)
-    Column {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(onClick = onToggle).padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+}
+
+/** The colour of where [s] stands: late, soon, fine, or not set yet. */
+private fun toneOf(s: ServiceBook.Status, ok: Color): Color = when {
+    s.late -> Late
+    s.due -> Soon
+    s.set -> ok
+    else -> Dash.Muted
+}
+
+/** One thing to do now, tinted by how late it is, with its "done" on a pill; the rest of the card opens its sheet. */
+@Composable
+private fun DueCard(s: ServiceBook.Status, onDone: () -> Unit, onOpen: () -> Unit) {
+    val tone = toneOf(s, Dash.Accent)
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(tone.copy(alpha = 0.08f)).border(1.dp, tone.copy(alpha = 0.5f), shape)
+            .clickable(onClick = onOpen).padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        KindBadge(s.kind, tone)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(ServiceBook.nameRes(s.kind)), color = Dash.Text, style = MaterialTheme.typography.titleSmall, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(statusLine(s), color = tone, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+        }
+        Spacer(Modifier.width(8.dp))
+        Box(
+            Modifier.clip(RoundedCornerShape(50)).background(tone).clickable(role = Role.Button, onClick = onDone)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.12f)), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                Icon(kindIcon(kind), contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
-            }
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(ServiceBook.nameRes(kind)), color = Dash.Text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                Text(statusLine(status), color = if (status.due) color else Dash.Muted, style = MaterialTheme.typography.bodyMedium)
-                if (fraction != null) {
-                    Spacer(Modifier.height(6.dp))
-                    LinearProgressIndicator(
-                        progress = { fraction },
-                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
-                        color = color,
-                        trackColor = Dash.Track,
-                        strokeCap = StrokeCap.Round,
-                    )
-                }
-            }
-            Spacer(Modifier.width(8.dp))
-            Icon(if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = Dash.Muted)
+            Text(stringResource(quickDoneLabel(s.kind)), color = Dash.OnAmber, style = MaterialTheme.typography.labelLarge)
         }
-        AnimatedVisibility(expanded) {
-            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-                // Keyed on the status: a change builds the editor afresh, its dates read again.
-                key(status) {
-                    if (kind.dated) PaperEditor(kind, onChanged) else PartEditor(kind, onChanged)
-                }
+    }
+}
+
+private fun quickDoneLabel(kind: ServiceBook.Kind): Int = when (kind) {
+    ServiceBook.Kind.STNK -> R.string.service_stnk_paid
+    ServiceBook.Kind.PLATE, ServiceBook.Kind.INSURANCE, ServiceBook.Kind.SIM -> R.string.status_pill_renewed
+    ServiceBook.Kind.SERVICE -> R.string.status_pill_serviced
+    else -> R.string.status_pill_changed
+}
+
+/** The kind's icon on a small square in its status colour. */
+@Composable
+private fun KindBadge(kind: ServiceBook.Kind, tone: Color, size: androidx.compose.ui.unit.Dp = 40.dp) {
+    Box(Modifier.size(size).clip(RoundedCornerShape(12.dp)).background(tone.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+        Icon(kindIcon(kind), contentDescription = null, tint = tone, modifier = Modifier.size(size * 0.5f))
+    }
+}
+
+/** Two tiles to a row. */
+@Composable
+private fun TileGrid(statuses: List<ServiceBook.Status>, onOpen: (ServiceBook.Kind) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        statuses.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { s -> UpkeepTile(s, Modifier.weight(1f).fillMaxHeight()) { onOpen(s.kind) } }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
+}
+
+/** One part or paper: its icon, name, where it stands and a bar of what is left; a tap opens its sheet. */
+@Composable
+private fun UpkeepTile(s: ServiceBook.Status, modifier: Modifier, onOpen: () -> Unit) {
+    val context = LocalContext.current
+    val tone = toneOf(s, Dash.Accent)
+    val shape = RoundedCornerShape(20.dp)
+    val kind = s.kind
+    val fraction = ServiceBook.leftFraction(s, if (kind.dated) 0 else ServiceBook.everyKm(context, kind), if (kind.dated) kind.defaultMonths else ServiceBook.everyMonths(context, kind))
+    Column(
+        modifier.clip(shape).background(Dash.Tile).border(1.dp, if (s.due) tone.copy(alpha = 0.6f) else Dash.TileBorder, shape)
+            .clickable(onClick = onOpen).padding(14.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            KindBadge(kind, if (s.set) tone else Dash.Muted, 36.dp)
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Dash.Muted)
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(ServiceBook.nameRes(kind)), color = Dash.Text, style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(4.dp))
+        Text(tileLine(s), color = if (s.due) tone else Dash.Muted, style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.weight(1f).heightIn(min = 10.dp))
+        LinearProgressIndicator(
+            progress = { fraction ?: 0f },
+            modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
+            color = tone,
+            trackColor = Dash.Track,
+            strokeCap = StrokeCap.Round,
+        )
+    }
+}
+
+/** A paper far from due shows the date on it; everything else, what is left ([statusLine]). */
+@Composable
+private fun tileLine(s: ServiceBook.Status): String {
+    val context = LocalContext.current
+    if (!s.set) return stringResource(R.string.status_tile_unset)
+    if (s.kind.dated && !s.due) {
+        ServiceBook.dueMs(context, s.kind)?.let { due ->
+            return stringResource(if (s.kind == ServiceBook.Kind.STNK) R.string.service_stnk_date else R.string.status_valid_until_short, shortDate(context, due))
+        }
+    }
+    return statusLine(s)
+}
+
+@Composable
+private fun SectionTitle(text: Int) {
+    Text(
+        stringResource(text).uppercase(),
+        color = Dash.Muted,
+        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Sp)),
+        modifier = Modifier.padding(start = 6.dp, top = Dash.Space.lg, bottom = Dash.Space.sm),
+    )
+}
+
+@Composable
+private fun Card(content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(Dash.Tile).border(1.dp, Dash.TileBorder, shape), content = content)
+}
+
+/**
+ * The sheet a tile opens: where the part or paper stands (last and next, with a bar), how often for a
+ * part, and recording it done today or on a day picked.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun UpkeepSheet(s: ServiceBook.Status, onChanged: () -> Unit, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val kind = s.kind
+    val tone = toneOf(s, Dash.Accent)
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Color(0xFF111614),
+        contentColor = Dash.Text,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = Dash.ControlBorder) },
+    ) {
+        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                KindBadge(kind, if (s.set) tone else Dash.Muted, 48.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(ServiceBook.nameRes(kind)), color = Dash.Text, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold))
+                    Text(statusLine(s), color = if (s.set) tone else Dash.Muted, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
+                }
+                Box(
+                    Modifier.size(40.dp).clip(CircleShape).background(Dash.Glass).clickable(role = Role.Button, onClick = onClose),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.fest_close), tint = Dash.Muted) }
+            }
+            Spacer(Modifier.height(16.dp))
+            if (kind.dated) PaperSheetBody(s, tone, onChanged) else PartSheetBody(s, tone, onChanged)
+        }
+    }
+}
+
+/** Last and next for a part, with the bar; then how often and the buttons. */
+@Composable
+private fun ColumnScope.PartSheetBody(s: ServiceBook.Status, tone: Color, onChanged: () -> Unit) {
+    val context = LocalContext.current
+    val kind = s.kind
+    var everyKm by remember { mutableIntStateOf(ServiceBook.everyKm(context, kind)) }
+    var everyMonths by remember { mutableIntStateOf(ServiceBook.everyMonths(context, kind)) }
+    val last = ServiceBook.lastDoneMs(context, kind)
+    val lastOdo = ServiceBook.lastDoneOdoM(context, kind)
+    if (last != null && lastOdo != null) {
+        val next = ServiceBook.next(last, lastOdo, everyKm, everyMonths)
+        InfoBox(
+            fraction = ServiceBook.leftFraction(s, everyKm, everyMonths),
+            tone = tone,
+            left = Triple(stringResource(R.string.status_last), shortDate(context, last), kmText(context, lastOdo)),
+            right = Triple(stringResource(R.string.status_next), next.atMs?.let { shortDate(context, it) } ?: "–", next.atOdoM?.let { kmText(context, it) }),
+        )
+        Spacer(Modifier.height(18.dp))
+    }
+    val kmChoices = KM_CHOICES[kind]
+    if (kmChoices != null) {
+        // 0 is "Tidak": only months count.
+        val options = kmChoices + 0
+        SheetLabel(R.string.service_every_km)
+        PillChoices(
+            options.map { if (it == 0) stringResource(R.string.service_km_off) else String.format(appLocale(context), "%,d", it) },
+            options.indexOf(everyKm),
+        ) { i ->
+            everyKm = options[i]
+            ServiceBook.setEvery(context, kind, everyKm, everyMonths)
+            onChanged()
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+    val monthChoices = MONTH_CHOICES.getValue(kind)
+    SheetLabel(R.string.service_every_months)
+    PillChoices(monthChoices.map { stringResource(R.string.service_months, it) }, monthChoices.indexOf(everyMonths)) { i ->
+        everyMonths = monthChoices[i]
+        ServiceBook.setEvery(context, kind, everyKm, everyMonths)
+        onChanged()
+    }
+    if (kmChoices != null && everyKm > 0) {
+        Spacer(Modifier.height(10.dp))
+        Text(stringResource(R.string.status_first_wins), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
+    }
+    Spacer(Modifier.height(20.dp))
+    GradientButton(
+        stringResource(if (kind == ServiceBook.Kind.SERVICE) R.string.service_service_done else R.string.service_done_today),
+        Tone.Live, Dash.OnAccent,
+    ) {
+        ServiceBook.markDone(context, kind, System.currentTimeMillis())
+        Toast.makeText(context, R.string.service_saved, Toast.LENGTH_SHORT).show()
+        onChanged()
+    }
+    Spacer(Modifier.height(10.dp))
+    // Done before AA Bridge was installed: the day is known, the kilometres since are not, so they count from now.
+    var picking by remember { mutableStateOf(false) }
+    OutlineButton(stringResource(R.string.service_done_on)) { picking = true }
+    if (picking) {
+        UpkeepDatePicker(last ?: System.currentTimeMillis(), pastOnly = true, onDismiss = { picking = false }) { picked ->
+            picking = false
+            ServiceBook.markDone(context, kind, System.currentTimeMillis(), atMs = picked)
+            onChanged()
+        }
+    }
+}
+
+/** The date on a paper and the days to it; then "paid" or "renewed", and picking the date. */
+@Composable
+private fun ColumnScope.PaperSheetBody(s: ServiceBook.Status, tone: Color, onChanged: () -> Unit) {
+    val context = LocalContext.current
+    val kind = s.kind
+    val due = ServiceBook.dueMs(context, kind)
+    if (due != null) {
+        InfoBox(
+            fraction = ServiceBook.leftFraction(s, 0, kind.defaultMonths),
+            tone = tone,
+            left = Triple(stringResource(if (kind == ServiceBook.Kind.STNK) R.string.status_due_on else R.string.status_valid_until), shortDate(context, due), null),
+            right = Triple(stringResource(R.string.status_left), statusLine(s), null),
+        )
+        Spacer(Modifier.height(20.dp))
+        GradientButton(stringResource(if (kind == ServiceBook.Kind.STNK) R.string.service_stnk_paid else R.string.service_renewed), Tone.Live, Dash.OnAccent) {
+            ServiceBook.markDone(context, kind, System.currentTimeMillis())
+            Toast.makeText(context, R.string.service_saved, Toast.LENGTH_SHORT).show()
+            onChanged()
+        }
+        Spacer(Modifier.height(10.dp))
+    } else {
+        Text(stringResource(R.string.service_dated_unset), color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(16.dp))
+    }
+    var picking by remember { mutableStateOf(false) }
+    OutlineButton(stringResource(if (kind == ServiceBook.Kind.STNK) R.string.service_stnk_set else R.string.service_set_date)) { picking = true }
+    if (picking) {
+        UpkeepDatePicker(due ?: System.currentTimeMillis(), pastOnly = false, onDismiss = { picking = false }) { picked ->
+            picking = false
+            ServiceBook.setDue(context, kind, picked)
+            onChanged()
+        }
+    }
+}
+
+/** The bar of what is left, then two columns: a small capital label, a date, and a figure under it. */
+@Composable
+private fun InfoBox(fraction: Float?, tone: Color, left: Triple<String, String, String?>, right: Triple<String, String, String?>) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(Dash.Tile).border(1.dp, Dash.TileBorder, shape).padding(16.dp)) {
+        LinearProgressIndicator(
+            progress = { fraction ?: 0f },
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+            color = tone,
+            trackColor = Dash.Track,
+            strokeCap = StrokeCap.Round,
+        )
+        Spacer(Modifier.height(14.dp))
+        Row {
+            InfoColumn(left, Alignment.Start, Modifier.weight(1f))
+            InfoColumn(right, Alignment.End, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun InfoColumn(v: Triple<String, String, String?>, align: Alignment.Horizontal, modifier: Modifier) {
+    Column(modifier, horizontalAlignment = align) {
+        Text(v.first.uppercase(), color = Dash.Muted, style = MaterialTheme.typography.labelSmall.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(1f, androidx.compose.ui.unit.TextUnitType.Sp)))
+        Spacer(Modifier.height(2.dp))
+        Text(v.second, color = Dash.Text, style = MaterialTheme.typography.titleSmall)
+        v.third?.let { Text(it, color = Dash.Muted, style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+@Composable
+private fun SheetLabel(text: Int) {
+    Text(stringResource(text), color = Dash.Text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
+}
+
+/** Equal pills in a row, the chosen one outlined in the accent. */
+@Composable
+private fun PillChoices(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEachIndexed { i, label ->
+            val on = i == selected
+            val shape = RoundedCornerShape(14.dp)
+            Box(
+                Modifier.weight(1f).heightIn(min = 44.dp).clip(shape)
+                    .background(if (on) Dash.Accent.copy(alpha = 0.14f) else Dash.Tile)
+                    .border(if (on) 1.5.dp else 1.dp, if (on) Dash.Accent else Dash.TileBorder, shape)
+                    .clickable(role = Role.RadioButton) { onSelect(i) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, color = if (on) Dash.Text else Dash.Text.copy(alpha = 0.75f), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun OutlineButton(text: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape).border(1.dp, Dash.TileBorder, shape).clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, color = Dash.Text, style = MaterialTheme.typography.labelLarge) }
+}
+
+/** "19.620 km" in the phone's grouping. */
+private fun kmText(context: android.content.Context, odoM: Long): String = String.format(appLocale(context), "%,d km", odoM / 1000)
+
+/** "14 Mar 2029" in the app's own language. */
+private fun shortDate(context: android.content.Context, ms: Long): String =
+    DateFormat.getDateInstance(DateFormat.MEDIUM, appLocale(context)).format(Date(ms))
+
+/**
+ * The app's own language for dates and numbers ("5.000 km" in Indonesian), which may differ from the
+ * phone's. The legacy "in" tag gets English month names and grouping; "id-ID" gets Indonesian.
+ */
+private fun appLocale(context: android.content.Context): Locale {
+    val chosen = dev.caraalink.LocaleWrap.localeFor(AppSettings.appLang(context)) ?: Locale.getDefault()
+    return if (chosen.language == "in" || chosen.language == "id") Locale.forLanguageTag("id-ID") else chosen
 }
 
 private val KM_CHOICES = mapOf(
@@ -279,98 +619,6 @@ private val MONTH_CHOICES = mapOf(
 /** Bumped when any part or paper changes, so the Status tab's dot in the bottom bar is read again. */
 object UpkeepChanges {
     var version by mutableIntStateOf(0)
-}
-
-/** A part: how often (km and months), when it was last done, and "done today". */
-@Composable
-private fun ColumnScope.PartEditor(kind: ServiceBook.Kind, onChanged: () -> Unit) {
-    val context = LocalContext.current
-    var everyKm by remember { mutableIntStateOf(ServiceBook.everyKm(context, kind)) }
-    var everyMonths by remember { mutableIntStateOf(ServiceBook.everyMonths(context, kind)) }
-    val kmChoices = KM_CHOICES[kind]
-    if (kmChoices != null) {
-        Text(stringResource(R.string.service_every_km), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
-        Spacer(Modifier.height(6.dp))
-        ChoiceRow(
-            kmChoices.map { String.format(Locale.getDefault(), "%,d", it) },
-            selected = kmChoices.indexOf(everyKm),
-            onSelect = { i ->
-                everyKm = kmChoices[i]
-                ServiceBook.setEvery(context, kind, everyKm, everyMonths)
-                onChanged()
-            },
-        )
-        Spacer(Modifier.height(12.dp))
-    }
-    val monthChoices = MONTH_CHOICES.getValue(kind)
-    Text(stringResource(R.string.service_every_months), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
-    Spacer(Modifier.height(6.dp))
-    ChoiceRow(
-        monthChoices.map { stringResource(R.string.service_months, it) },
-        selected = monthChoices.indexOf(everyMonths),
-        onSelect = { i ->
-            everyMonths = monthChoices[i]
-            ServiceBook.setEvery(context, kind, everyKm, everyMonths)
-            onChanged()
-        },
-    )
-    ServiceBook.lastDoneMs(context, kind)?.let { last ->
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.service_last_done, longDate(context, last)), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
-    }
-    Spacer(Modifier.height(12.dp))
-    val doneLabel = when (kind) {
-        ServiceBook.Kind.OIL -> R.string.service_oil_done
-        ServiceBook.Kind.SERVICE -> R.string.service_service_done
-        else -> R.string.service_done_today
-    }
-    GlowButton(stringResource(doneLabel), {
-        ServiceBook.markDone(context, kind, System.currentTimeMillis())
-        Toast.makeText(context, R.string.service_saved, Toast.LENGTH_SHORT).show()
-        onChanged()
-    }, Modifier.fillMaxWidth())
-    // Done before AA Bridge was installed: the day is known, the kilometres since are not,
-    // so they count from now.
-    var picking by remember { mutableStateOf(false) }
-    DashLink(stringResource(R.string.service_done_on), Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally)) { picking = true }
-    if (picking) {
-        UpkeepDatePicker(ServiceBook.lastDoneMs(context, kind) ?: System.currentTimeMillis(), pastOnly = true, onDismiss = { picking = false }) { picked ->
-            picking = false
-            ServiceBook.markDone(context, kind, System.currentTimeMillis(), atMs = picked)
-            onChanged()
-        }
-    }
-}
-
-/** A paper: the date on it, "paid" or "renewed" (moves it on), and picking the date. */
-@Composable
-private fun ColumnScope.PaperEditor(kind: ServiceBook.Kind, onChanged: () -> Unit) {
-    val context = LocalContext.current
-    val due = ServiceBook.dueMs(context, kind)
-    if (due != null) {
-        Text(
-            stringResource(if (kind == ServiceBook.Kind.STNK) R.string.service_stnk_date else R.string.service_valid_until, longDate(context, due)),
-            color = Dash.Muted,
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Spacer(Modifier.height(12.dp))
-        GlowButton(stringResource(if (kind == ServiceBook.Kind.STNK) R.string.service_stnk_paid else R.string.service_renewed), {
-            ServiceBook.markDone(context, kind, System.currentTimeMillis())
-            Toast.makeText(context, R.string.service_saved, Toast.LENGTH_SHORT).show()
-            onChanged()
-        }, Modifier.fillMaxWidth())
-    }
-    var picking by remember { mutableStateOf(false) }
-    DashLink(stringResource(if (kind == ServiceBook.Kind.STNK) R.string.service_stnk_set else R.string.service_set_date), Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally)) {
-        picking = true
-    }
-    if (picking) {
-        UpkeepDatePicker(due ?: System.currentTimeMillis(), pastOnly = false, onDismiss = { picking = false }) { picked ->
-            picking = false
-            ServiceBook.setDue(context, kind, picked)
-            onChanged()
-        }
-    }
 }
 
 /**
@@ -488,27 +736,8 @@ private fun statusLine(status: ServiceBook.Status): String {
         status.kind.dated && days == 0 -> stringResource(R.string.service_today)
         status.kind.dated && days != null -> pluralStringResource(R.plurals.service_days_left, days, days)
         (km != null && km <= 0) || (days != null && days <= 0) -> stringResource(R.string.service_now)
-        km != null && days != null -> stringResource(R.string.service_left_both, String.format(Locale.getDefault(), "%,d", km), days)
-        km != null -> stringResource(R.string.service_left_km, String.format(Locale.getDefault(), "%,d", km))
+        km != null && days != null -> stringResource(R.string.service_left_both, String.format(appLocale(LocalContext.current), "%,d", km), days)
+        km != null -> stringResource(R.string.service_left_km, String.format(appLocale(LocalContext.current), "%,d", km))
         else -> pluralStringResource(R.plurals.service_days_left, days ?: 0, days ?: 0)
     }
-}
-
-@Composable
-private fun GroupLabel(text: Int) {
-    Text(
-        stringResource(text).uppercase(),
-        color = Dash.Muted,
-        style = MaterialTheme.typography.labelSmall,
-        modifier = Modifier.padding(start = 28.dp, top = 16.dp, bottom = 4.dp),
-    )
-}
-
-@Composable
-private fun Group(content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(shape).background(Dash.Tile).border(1.dp, Dash.TileBorder, shape),
-        content = content,
-    )
 }

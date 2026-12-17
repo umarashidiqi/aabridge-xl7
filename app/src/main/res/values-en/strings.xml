@@ -662,4 +662,25 @@
     <string name="home_background_title">Run in background</string>
     <string name="home_background_body">So Android Auto won\'t drop with the screen off</string>
     <string name="home_background_allow">Allow</string>
+    <string name="status_undo">Undo</string>
+    <string name="status_group_due">Needs doing</string>
+    <string name="status_footer">Reminders show in notifications and on the car screen as the time comes near.</string>
+    <string name="status_odo_short">counted by AA Bridge</string>
+    <string name="status_needs_attention">need\nattention</string>
+    <string name="status_empty_short">Not set</string>
+    <string name="status_legend_late">Late</string>
+    <string name="status_legend_soon">Soon</string>
+    <string name="status_legend_ok">Fine</string>
+    <string name="status_legend_unset">Not set</string>
+    <string name="status_pill_renewed">Renewed</string>
+    <string name="status_pill_serviced">Serviced</string>
+    <string name="status_pill_changed">Changed</string>
+    <string name="status_tile_unset">Not set · tap to record</string>
+    <string name="status_valid_until_short">Valid until %1$s</string>
+    <string name="status_last">Last</string>
+    <string name="status_next">Next</string>
+    <string name="status_first_wins">Whichever comes first is the one you are reminded of.</string>
+    <string name="status_due_on">Due on</string>
+    <string name="status_valid_until">Valid until</string>
+    <string name="status_left">Left</string>
 </resources>
