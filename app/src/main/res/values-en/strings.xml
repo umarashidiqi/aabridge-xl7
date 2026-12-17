@@ -619,7 +619,7 @@
     <string name="car_apps_not_ready">Shizuku is not running. Open Shizuku on the phone to start it.</string>
     <string name="car_apps_none">No apps yet. Pick them on the phone: Settings → Android Auto display → Phone apps on the car.</string>
     <string name="car_apps_title">Phone apps on the car</string>
-    <string name="car_apps_hint">Opens Google Maps, YouTube, Chrome or any other app on the car screen without screen sharing, and the phone stays free to use. Needs Shizuku. While the car moves, only navigation apps stay open.</string>
+    <string name="car_apps_hint">Opens Google Maps, YouTube, Chrome or any other app on the car screen without screen sharing, and the phone stays free to use. Needs Shizuku. With "Limit the phone screen while driving" (Settings → Advanced) on, only navigation apps stay open while the car moves.</string>
     <string name="car_apps_status_ready">Shizuku is ready.</string>
     <string name="car_apps_status_permission">Shizuku is running, but AA Bridge is not allowed yet.</string>
     <string name="car_apps_status_stopped">Shizuku is off. After a phone restart, start it again in the Shizuku app with Wireless debugging.</string>

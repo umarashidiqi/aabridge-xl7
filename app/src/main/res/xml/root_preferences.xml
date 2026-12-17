@@ -60,8 +60,8 @@
         <SwitchPreferenceCompat
             android:key="phone_limit_driving"
             android:title="Batasi layar HP saat berjalan"
-            android:summary="Nyala: di atas 10 km/jam (GPS) mobil pindah ke Android Auto. Matikan kalau layar HP untuk penumpang, misalnya anak-anak."
-            android:defaultValue="true" />
+            android:summary="Nyala: di atas 10 km/jam (GPS) layar HP pindah ke Android Auto, dan aplikasi HP di mobil selain navigasi ditutup. Biarkan mati kalau layar untuk penumpang, misalnya anak-anak."
+            android:defaultValue="false" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="Perjalanan jauh">
@@ -76,7 +76,7 @@
             android:key="phone_health_alerts"
             android:title="Peringatan HP panas dan baterai"
             android:summary="Saat HP di atas 42°C, atau baterai di bawah 20% dan tidak dicas."
-            android:defaultValue="true" />
+            android:defaultValue="false" />
         <SwitchPreferenceCompat
             android:key="bmkg_alerts"
             android:title="Peringatan cuaca BMKG"

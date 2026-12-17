@@ -28,6 +28,8 @@ class CarAALinkApplication : Application() {
         dev.caraalink.settings.AppSettings.applyFastVideoDefaults(this)
         // The XL7-only build named every car "Suzuki XL7"; keep that name for its users.
         dev.caraalink.settings.AppSettings.migrateCarName(this)
+        // The driving limit and the hot-phone alerts are off unless the driver turns them on.
+        dev.caraalink.settings.AppSettings.migrateOptInAlerts(this)
         dev.caraalink.ui.theme.AccentPalette.apply(this)
         // Re-armed each start: alarms are lost on reboot, and the boot broadcast starts this process.
         dev.caraalink.service.UpkeepReminderReceiver.schedule(this)

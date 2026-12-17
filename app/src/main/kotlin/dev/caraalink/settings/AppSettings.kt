@@ -170,6 +170,20 @@ object AppSettings {
         legacyCarName(p.contains("aa_display_name"), carConnectedOnce(context))?.let { setAaDisplayName(context, it) }
     }
 
+    /**
+     * The driving limit and the hot-phone alerts became opt-in; Settings had saved their old "on"
+     * default for anyone who opened it, so both go off once. The driver's later choice stands.
+     */
+    fun migrateOptInAlerts(context: Context) {
+        val p = prefs(context)
+        if (p.getBoolean("opt_in_alerts_done", false)) return
+        p.edit()
+            .putBoolean("phone_limit_driving", false)
+            .putBoolean("phone_health_alerts", false)
+            .putBoolean("opt_in_alerts_done", true)
+            .apply()
+    }
+
     fun aaDisplayName(context: Context): String =
         AaLook.cleanName(prefs(context).getString("aa_display_name", null), context.getString(dev.caraalink.R.string.car_default))
     fun setAaDisplayName(context: Context, name: String) {
@@ -270,9 +284,9 @@ object AppSettings {
     fun setCarApps(context: Context, packages: List<String>) =
         prefs(context).edit().putString("car_apps", packages.joinToString(",")).apply()
 
-    /** On: the phone screen gives way to Android Auto once the car drives off. */
+    /** On: the phone screen gives way to Android Auto once the car drives off. Off by default. */
     fun limitPhoneWhileDriving(context: Context): Boolean =
-        prefs(context).getBoolean("phone_limit_driving", true)
+        prefs(context).getBoolean("phone_limit_driving", false)
 
     /** Holiday decorations on Home and the widget (ui/Festive.kt). On by default. */
     fun festiveTheme(context: Context): Boolean = prefs(context).getBoolean("festive_theme", true)
@@ -286,7 +300,8 @@ object AppSettings {
     /** Long-drive reminders (car/TripMonitor.kt). 0 hours = no rest reminder. */
     fun restReminderHours(context: Context): Int =
         prefs(context).getString("rest_reminder_hours", "4")?.toIntOrNull() ?: 4
-    fun phoneHealthAlerts(context: Context): Boolean = prefs(context).getBoolean("phone_health_alerts", true)
+    /** Hot phone and low battery, spoken in the car. Off by default. */
+    fun phoneHealthAlerts(context: Context): Boolean = prefs(context).getBoolean("phone_health_alerts", false)
     fun bmkgAlerts(context: Context): Boolean = prefs(context).getBoolean("bmkg_alerts", true)
     fun serviceReminders(context: Context): Boolean = prefs(context).getBoolean("service_reminders", true)
     /** The daily phone notification for upkeep coming due (car/UpkeepReminder.kt). */
