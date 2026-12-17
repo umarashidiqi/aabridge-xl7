@@ -180,7 +180,10 @@ class CarDisplay(
         if (display == null || phoneMirror != null || !ensureAppDisplay(service)) return@post onShown(-1)
         // Back that empties the display opens the home app again rather than leaving a black screen.
         appOnClose = actions.onHome
-        appsHomeArgs = { AppsHomePresentation(context, display, service, layout, apps, pkg, actions, ::onAppSurface) }
+        appsHomeArgs = {
+            AppsHomePresentation(context, display, service, layout, apps, pkg, actions, ::onAppSurface,
+                onRebuild = { main.post { if (mode == Mode.APPS) showCurrent() } })
+        }
         val home = presentation as? AppsHomePresentation
         if (mode == Mode.APPS && home != null && appsHomeLayout == layout) {
             home.setCurrent(pkg)
@@ -382,11 +385,7 @@ class CarDisplay(
                 logger.log("split: Android Auto now ${(ratio * 100).toInt()}% wide; its layout follows on the next start")
             },
             onSplitCollapse = { setSplitHidden(true) },
-            hiddenPanelEdge = when {
-                !dev.caraalink.settings.AppSettings.splitCollapsed(context) -> 0
-                dev.caraalink.settings.AppSettings.splitMode(context) == dev.caraalink.settings.AppSettings.SplitMode.AA_RIGHT -> -1
-                else -> 1
-            },
+            hiddenPanelEdge = CarSplit.hiddenPanelEdge(context),
             onSplitExpand = { setSplitHidden(false) },
         )
     }

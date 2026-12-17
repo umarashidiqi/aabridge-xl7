@@ -8,6 +8,7 @@ import android.view.Display
 import android.view.Surface
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import dev.caraalink.R
 import dev.caraalink.appdisplay.IAppDisplay
@@ -27,6 +28,8 @@ class AppsHomePresentation(
     private val actions: Actions,
     /** Through CarDisplay, which ignores a replaced view's late "surface gone". */
     private val onSurface: (view: AppSurfaceView, surface: Surface?, width: Int, height: Int, dpi: Int) -> Unit,
+    /** Builds this screen again (the panel hidden or brought back); the app keeps running meanwhile. */
+    private val onRebuild: () -> Unit = {},
 ) : Presentation(context, display) {
 
     /** What the controls do; CarSession routes them so the driving guard sees every switch. */
@@ -45,21 +48,89 @@ class AppsHomePresentation(
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         surfaceView = AppSurfaceView(context, service, onSurface)
-        setContentView(full())
+        root = FrameLayout(context)
+        root.addView(when (layout) {
+            AppSettings.AppsLayout.PANEL -> panel()
+            else -> full()
+        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        setContentView(root)
+    }
+
+    private lateinit var root: FrameLayout
+    private var fullscreen: View? = null
+
+    /** The controls without the driver's apps, for layouts where the panel's dock switches them. */
+    private fun controls() = listOf(
+        AppRail.Action(R.drawable.ic_home, context.getString(R.string.apps_home), actions.onHome),
+        AppRail.Action(R.drawable.ic_arrow_back, context.getString(R.string.car_apps_back_key), actions.onBack),
+        AppRail.Action(R.drawable.ic_layout, context.getString(R.string.apps_layout_next), actions.onNextLayout),
+        AppRail.Action(R.drawable.ic_car, context.getString(R.string.mode_aa), actions.onAndroidAuto),
+    )
+
+    /**
+     * The app beside AA Bridge's panel, split as in the Android Auto mode (same share, side and hidden-panel
+     * tab); a slim rail on the app's outer edge, and the panel's dock switches apps.
+     */
+    private fun panel(): View {
+        val mainOnRight = AppSettings.splitMode(context) == AppSettings.SplitMode.AA_RIGHT
+        val rail = AppRail(context, controls(), emptyList(), null) {}
+        val main = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            val railParams = LinearLayout.LayoutParams(dp(AppRail.WIDTH_DP), ViewGroup.LayoutParams.MATCH_PARENT)
+            val appParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+            if (mainOnRight) {
+                addView(surfaceView, appParams)
+                addView(rail, railParams)
+            } else {
+                addView(rail, railParams)
+                addView(surfaceView, appParams)
+            }
+        }
+        val hidden = AppSettings.appsPanelHidden(context)
+        return CarSplit.build(
+            context, main,
+            splitRatio = AppSettings.appsSplitRatio(context),
+            mainOnRight = mainOnRight,
+            hiddenPanelEdge = if (!hidden) 0 else if (mainOnRight) -1 else 1,
+            onRatioChanged = { AppSettings.setSplitRatio(context, it) },
+            onCollapse = {
+                AppSettings.setSplitCollapsed(context, true)
+                onRebuild()
+            },
+            onExpand = {
+                AppSettings.setSplitCollapsed(context, false)
+                onRebuild()
+            },
+            onFullscreen = ::showFullscreen,
+        )
+    }
+
+    /** A web video from the panel going full screen covers the whole car screen, with a ✕. */
+    private fun showFullscreen(video: View?, exit: () -> Unit) {
+        fullscreen?.let { root.removeView(it) }
+        fullscreen = null
+        if (video == null) return
+        fullscreen = FrameLayout(context).apply {
+            setBackgroundColor(android.graphics.Color.BLACK)
+            addView(video, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            addView(android.widget.TextView(context).apply {
+                text = "✕"
+                textSize = 24f
+                setTextColor(android.graphics.Color.WHITE)
+                gravity = android.view.Gravity.CENTER
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(android.graphics.Color.argb(170, 0, 0, 0)); cornerRadius = dp(28).toFloat()
+                }
+                isClickable = true
+                setOnClickListener { exit() }
+            }, FrameLayout.LayoutParams(dp(56), dp(56), android.view.Gravity.TOP or android.view.Gravity.END).apply { setMargins(dp(16), dp(16), dp(16), dp(16)) })
+        }
+        root.addView(fullscreen, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
     /** The app across the screen, with the rail on the driver's side. */
     private fun full(): View {
-        val rail = AppRail(
-            context,
-            listOf(
-                AppRail.Action(R.drawable.ic_home, context.getString(R.string.apps_home), actions.onHome),
-                AppRail.Action(R.drawable.ic_arrow_back, context.getString(R.string.car_apps_back_key), actions.onBack),
-                AppRail.Action(R.drawable.ic_layout, context.getString(R.string.apps_layout_next), actions.onNextLayout),
-                AppRail.Action(R.drawable.ic_car, context.getString(R.string.mode_aa), actions.onAndroidAuto),
-            ),
-            apps, current, actions.onApp,
-        ).also { rail = it }
+        val rail = AppRail(context, controls(), apps, current, actions.onApp).also { rail = it }
         return LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             addView(surfaceView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))

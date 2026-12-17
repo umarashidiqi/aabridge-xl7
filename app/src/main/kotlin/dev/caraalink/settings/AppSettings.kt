@@ -131,6 +131,16 @@ object AppSettings {
     fun splitRatio(context: Context): Float =
         if (splitMode(context) == SplitMode.OFF || splitCollapsed(context)) 0f
         else prefs(context).getFloat("split_ratio", DEFAULT_SPLIT_RATIO).coerceIn(MIN_SPLIT_RATIO, MAX_SPLIT_RATIO)
+    /**
+     * The phone app's share beside the panel in the APPS mode's panel layout: the same saved share as
+     * Android Auto's, kept even when Android Auto's split is off (the driver chose the panel layout), and
+     * 0 while the panel is dragged away.
+     */
+    fun appsSplitRatio(context: Context): Float =
+        if (prefs(context).getBoolean("split_collapsed", false)) 0f
+        else prefs(context).getFloat("split_ratio", DEFAULT_SPLIT_RATIO).coerceIn(MIN_SPLIT_RATIO, MAX_SPLIT_RATIO)
+    fun appsPanelHidden(context: Context): Boolean = prefs(context).getBoolean("split_collapsed", false)
+
     fun setSplitRatio(context: Context, ratio: Float) =
         prefs(context).edit().putFloat("split_ratio", ratio.coerceIn(MIN_SPLIT_RATIO, MAX_SPLIT_RATIO)).apply()
 
