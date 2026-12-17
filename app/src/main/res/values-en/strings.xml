@@ -613,7 +613,8 @@
     <string name="apps_on_car_allow">Allow Shizuku</string>
     <string name="apps_on_car_connecting">Connecting to Shizuku…</string>
     <string name="car_apps_back_key">Back</string>
-    <string name="car_apps_moving">The car is moving: the app was closed, except navigation. This guard can be turned off in Settings → Advanced.</string>
+    <string name="car_apps_moving">The car is moving: the app was closed. Only navigation apps open while driving.</string>
+    <string name="car_apps_moving_refused">The car is moving: this app opens once the car stops. Navigation apps still open.</string>
     <string name="car_apps_tile">Apps</string>
     <string name="car_apps_not_ready">Shizuku is not running. Open Shizuku on the phone to start it.</string>
     <string name="car_apps_none">No apps yet. Pick them on the phone: Settings → Android Auto display → Phone apps on the car.</string>

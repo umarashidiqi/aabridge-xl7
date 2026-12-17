@@ -676,6 +676,9 @@ class CarSession(
         )
     }
 
+    /** A few seconds of [text] on the car screen, for what the driver did there. */
+    fun carNotice(text: String) = display.notice(text)
+
     fun hideAppScreen() {
         if (!display.showingApp) return
         display.hideApp()

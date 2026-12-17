@@ -107,6 +107,7 @@ class AppDisplayProbeActivity : Activity() {
                     display.touch(android.view.MotionEvent.ACTION_UP, x, y)
                     Thread.sleep(2500)
                 }
+                intent.getStringExtra("notice")?.let { display.notice(it); Thread.sleep(1500) }
                 main.post {
                     last?.let { image ->
                         val plane = image.planes[0]

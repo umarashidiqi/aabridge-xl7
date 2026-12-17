@@ -186,6 +186,36 @@ class CarDisplay(
         logger.log("app display off the car")
     }
 
+    private var notice: android.widget.TextView? = null
+
+    /** A short message along the bottom of whatever the car shows (the driving guard's), gone after a few seconds. */
+    fun notice(text: String) = main.post {
+        val root = (appWindow ?: presentation)?.window?.decorView as? android.view.ViewGroup ?: return@post
+        notice?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }
+        // The car window's own context: the phone's density would make it three times too big.
+        val car = root.context
+        val density = car.resources.displayMetrics.density
+        val view = android.widget.TextView(car).apply {
+            this.text = text
+            textSize = 18f
+            setTextColor(android.graphics.Color.WHITE)
+            gravity = android.view.Gravity.CENTER
+            maxWidth = (root.width * 0.7f).toInt().coerceAtLeast((240 * density).toInt())
+            val pad = (16 * density).toInt()
+            setPadding(pad * 2, pad, pad * 2, pad)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(android.graphics.Color.argb(230, 20, 17, 31))
+                cornerRadius = 24 * density
+            }
+        }
+        root.addView(view, android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL,
+        ).apply { bottomMargin = (32 * density).toInt() })
+        notice = view
+        main.postDelayed({ if (notice === view) { root.removeView(view); notice = null } }, NOTICE_MS)
+    }
+
     /** Back on the car's app, e.g. from the head unit's back key. */
     fun appBack() = main.post { runCatching { appDisplay?.key(android.view.KeyEvent.KEYCODE_BACK) } }
 
@@ -314,6 +344,10 @@ class CarDisplay(
 
     /** Draws the current screen again, so a still picture still gives the encoder a fresh frame. */
     fun redraw() = main.post { presentation?.window?.decorView?.invalidate() }
+
+    companion object {
+        private const val NOTICE_MS = 4_000L
+    }
 
     fun release() = main.post {
         appWindow?.dismiss()

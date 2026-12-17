@@ -176,9 +176,10 @@ class UsbLinkForegroundService : Service() {
                 }
                 if (dev.caraalink.appdisplay.AppDisplayClient.isNavigation(pkg)) return@post
                 phoneLog.log("app on the car: closed, car moving at $kmh km/h")
-                toast(R.string.car_apps_moving)
                 appGuard.stop()
                 session?.hideAppScreen()
+                // The driver is looking at the car, not the phone.
+                session?.carNotice(getString(R.string.car_apps_moving))
             }
         }
     }
@@ -187,7 +188,7 @@ class UsbLinkForegroundService : Service() {
         val nav = dev.caraalink.appdisplay.AppDisplayClient.isNavigation(pkg)
         if (!nav && guarded() && !appGuard.mayStart()) {
             phoneLog.log("app on the car: $pkg refused, car moving")
-            toast(R.string.car_apps_moving)
+            session?.carNotice(getString(R.string.car_apps_moving_refused))
             return
         }
         // One thing on the car at a time: the phone screen gives way to the app.
