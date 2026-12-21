@@ -33,7 +33,7 @@ import kotlin.math.roundToInt
  * The panel beside Android Auto in split mode, laid out by panel-v2-spec.md: the clock with the weather
  * and the next prayer, a band for a BMKG warning, odd-even or upkeep due, one card with speed, this
  * drive's time and distance, the next turn with the time of arrival, what is playing, and a dock of
- * sites that open in a [WebPanel] in its place (or the driver's phone apps, with Apps on the car on),
+ * sites that open in a [WebPanel] in its place (or the driver's phone apps, with Apps on the car on and its service running),
  * with Nearby last. Every size has a base at a 330 dp wide
  * panel and follows [PanelScale] as the divider moves; at 600 dp and wider it splits into two columns.
  * Plain views refreshed once a second from [DriveStats], [PanelMedia], [PanelNav] and
@@ -158,6 +158,8 @@ class SidePanel(
     private val dockLabels = ArrayList<TextView>()
     private val siteTiles = ArrayList<View>()
     private var sitesOn = dev.caraalink.settings.AppSettings.panelSites(context)
+    /** Whether the dock holds the driver's phone apps; otherwise the sites, as before Apps on the car. */
+    private var dockApps = dockShowsApps()
     private var squeeze = 0
     private var refit = true
     private var fittedWidth = 0
@@ -171,6 +173,8 @@ class SidePanel(
             // Read every tick, like the prayer time, so the setting applies without a reconnect.
             val sites = dev.caraalink.settings.AppSettings.panelSites(context)
             if (sites != sitesOn) { sitesOn = sites; fit() }
+            // The shell service can start (or die) mid-drive: swap the dock without a reconnect.
+            if (dockShowsApps() != dockApps) rebuildDock()
             postDelayed(this, 1_000)
         }
     }
@@ -395,7 +399,8 @@ class SidePanel(
      */
     private fun buildDock() {
         dock.orientation = LinearLayout.HORIZONTAL
-        if (dev.caraalink.settings.AppSettings.carAppsOn(context)) {
+        dockApps = dockShowsApps()
+        if (dockApps) {
             // The driver's own apps take the sites' place: the real app beats its web page.
             val apps = dev.caraalink.appdisplay.AppDisplayClient.carApps(context)
             val shown = if (apps.size > DOCK_APPS) apps.take(DOCK_APPS - 1) else apps
@@ -414,6 +419,24 @@ class SidePanel(
         }
         // Nearby is AA Bridge's own, so it wears our pin and name, not Google Maps'.
         dock.addView(dockTile(null, R.drawable.ic_place, context.getString(R.string.nearby_tile)) { openNearby() }, dockParams())
+    }
+
+    /**
+     * Apps on the car is on *and* its shell service runs. Without the service (Wireless debugging never
+     * turned on) an app tile could only say "not running", so the dock keeps the sites the panel had
+     * before: YouTube and the rest still play in the browser.
+     */
+    private fun dockShowsApps() =
+        dev.caraalink.settings.AppSettings.carAppsOn(context) && dev.caraalink.appdisplay.AppDisplayClient.service != null
+
+    private fun rebuildDock() {
+        dock.removeAllViews()
+        dockLabels.clear()
+        siteTiles.clear()
+        buildDock()
+        applyScale()
+        squeezeTo(squeeze)
+        fit()
     }
 
     /** Opens [pkg] over the car screen; while the shell service is not running, the Apps page says what to do. */

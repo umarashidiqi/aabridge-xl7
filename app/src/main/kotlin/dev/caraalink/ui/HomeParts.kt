@@ -67,7 +67,15 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import dev.caraalink.ui.theme.Dash
+import kotlin.math.roundToInt
 
 /** The colour family a Home state is drawn in: orange when the driver must act, green when it works. */
 data class Tone(val start: Color, val end: Color, val glow: Color) {
@@ -142,6 +150,9 @@ fun HeroRing(
     pulse: Pulse,
     modifier: Modifier = Modifier,
     size: Dp = 264.dp,
+    /** The icon's colour; the state's tone when null. */
+    iconTint: Color? = null,
+    iconSize: Dp = 52.dp,
 ) {
     val still = rememberReducedMotion()
     val fade = tween<Color>(600)
@@ -209,7 +220,7 @@ fun HeroRing(
         }
         Box(contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(icon, contentDescription = null, tint = if (done) start else end, modifier = Modifier.size(52.dp))
+                Icon(icon, contentDescription = null, tint = iconTint ?: if (done) start else end, modifier = Modifier.size(iconSize))
                 if (caption != null) {
                     Spacer(Modifier.height(Dash.Space.sm))
                     // TAP breathes with the glow: the one thing on screen asking to be pressed.
@@ -302,7 +313,7 @@ data class Segment(val icon: Painter?, val label: String, val description: Strin
 
 /** The glass segmented control of the mockups (Android Auto | Phone Screen). */
 @Composable
-fun SegmentedPicker(options: List<Segment>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, height: Dp = 52.dp, accent: Color = Dash.AccentAlt) {
+fun SegmentedPicker(options: List<Segment>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, height: Dp = 52.dp, accent: Color = Dash.AccentAlt, textStyle: androidx.compose.ui.text.TextStyle? = null, weights: List<Float>? = null) {
     val shape = RoundedCornerShape(18.dp)
     Row(
         modifier
@@ -320,7 +331,7 @@ fun SegmentedPicker(options: List<Segment>, selected: Int, onSelect: (Int) -> Un
             val inner = RoundedCornerShape(14.dp)
             Row(
                 Modifier
-                    .weight(1f)
+                    .weight(weights?.getOrNull(i) ?: 1f)
                     .heightIn(min = height - 10.dp)
                     .clip(inner)
                     .background(fill)
@@ -341,7 +352,7 @@ fun SegmentedPicker(options: List<Segment>, selected: Int, onSelect: (Int) -> Un
                 Text(
                     option.label,
                     color = if (on) Dash.Text else Dash.Muted,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = textStyle ?: MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -534,138 +545,303 @@ fun ActionNote(icon: Painter, title: String, body: String, action: String, tint:
     }
 }
 
-/** The card that holds Home's dial, what is going on, the steps and the main action. */
+// ---- Home v8 (home-v8-spec.md) ----
+
+/** Home's page: a deep green night lit from the top right corner. */
+fun Modifier.homeBackdrop(): Modifier = background(Brush.verticalGradient(listOf(Dash.HomeBgTop, Dash.HomeBgBottom))).drawBehind {
+    drawRect(
+        Brush.radialGradient(
+            listOf(Dash.Aurora.copy(alpha = 0.55f), Color.Transparent),
+            center = Offset(size.width, 0f),
+            radius = size.width * 0.9f,
+        ),
+    )
+}
+
+/** The temperature and the sky beside the wordmark; nothing at all without a fresh reading. */
 @Composable
-fun StatusCard(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
-    Column(
+fun WeatherPill(weather: dev.caraalink.car.Weather.Now?, modifier: Modifier = Modifier) {
+    weather ?: return
+    val sky = stringResource(skyName(weather.sky))
+    val temp = weather.tempC.roundToInt()
+    val cd = stringResource(dev.caraalink.R.string.weather_cd, temp, sky.lowercase())
+    Row(
+        modifier
+            .height(50.dp)
+            .clip(RoundedCornerShape(25.dp))
+            .background(Dash.CardFill)
+            .border(1.dp, Dash.CardBorder, RoundedCornerShape(25.dp))
+            .padding(start = 12.dp, end = 14.dp)
+            .clearAndSetSemantics { contentDescription = cd },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painterResource(skyIcon(weather.sky)), contentDescription = null,
+            tint = if (weather.sky == dev.caraalink.car.Weather.Sky.CLEAR) Dash.Sun else Dash.Text,
+            modifier = Modifier.size(26.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text("$temp°C", color = Dash.Text, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, lineHeight = 17.sp))
+            Text(sky, color = Dash.HomeMuted, style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp, lineHeight = 14.sp), maxLines = 1)
+        }
+    }
+}
+
+private fun skyIcon(sky: dev.caraalink.car.Weather.Sky) = when (sky) {
+    dev.caraalink.car.Weather.Sky.CLEAR -> dev.caraalink.R.drawable.ic_wx_sun
+    dev.caraalink.car.Weather.Sky.CLOUDY -> dev.caraalink.R.drawable.ic_wx_cloud
+    dev.caraalink.car.Weather.Sky.FOG -> dev.caraalink.R.drawable.ic_wx_fog
+    dev.caraalink.car.Weather.Sky.DRIZZLE, dev.caraalink.car.Weather.Sky.RAIN, dev.caraalink.car.Weather.Sky.HEAVY_RAIN -> dev.caraalink.R.drawable.ic_wx_rain
+    dev.caraalink.car.Weather.Sky.THUNDER -> dev.caraalink.R.drawable.ic_wx_thunder
+}
+
+private fun skyName(sky: dev.caraalink.car.Weather.Sky) = when (sky) {
+    dev.caraalink.car.Weather.Sky.CLEAR -> dev.caraalink.R.string.sky_clear
+    dev.caraalink.car.Weather.Sky.CLOUDY -> dev.caraalink.R.string.sky_cloudy
+    dev.caraalink.car.Weather.Sky.FOG -> dev.caraalink.R.string.sky_fog
+    dev.caraalink.car.Weather.Sky.DRIZZLE -> dev.caraalink.R.string.sky_drizzle
+    dev.caraalink.car.Weather.Sky.RAIN -> dev.caraalink.R.string.sky_rain
+    dev.caraalink.car.Weather.Sky.HEAVY_RAIN -> dev.caraalink.R.string.sky_heavy_rain
+    dev.caraalink.car.Weather.Sky.THUNDER -> dev.caraalink.R.string.sky_thunder
+}
+
+/** The card holding the dial, the state and the main button, over a faint road through the hills. */
+@Composable
+fun HeroCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(30.dp)
+    Box(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(Dash.Tile.copy(alpha = 0.85f))
-            .border(1.dp, Dash.TileBorder, shape)
-            .padding(horizontal = Dash.Space.md, vertical = Dash.Space.sm),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        content = content,
-    )
+            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.025f))))
+            .border(1.dp, Dash.CardBorder, shape),
+    ) {
+        RoadScenery(Modifier.matchParentSize())
+        Column(
+            Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = content,
+        )
+    }
 }
-
-/** "ON THE CAR SCREEN": a small spaced capital heading over a group. */
-@Composable
-fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text.uppercase(),
-        color = Dash.Muted,
-        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Sp)),
-        modifier = modifier.fillMaxWidth().padding(start = 4.dp, bottom = Dash.Space.sm),
-    )
-}
-
-/** One choice among [ModeTiles]: its icon, name, and a dot when it needs something first. */
-data class ModeTile(val icon: Painter, val label: String, val attention: Boolean = false)
 
 /**
- * What the car shows, as square tiles: the chosen one outlined and lit in the accent, the others still
- * readable at a glance (the mockup's dim grey was too faint for a dashboard).
+ * Two ridges of hills and a curving road with a dashed middle line, behind the dial; drawn rather than
+ * a picture so it fits any card. Fades out below, where the words are.
  */
 @Composable
-fun ModeTiles(tiles: List<ModeTile>, selected: Int, onSelect: (Int) -> Unit, accent: Color = Dash.Accent) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dash.Space.sm)) {
-        tiles.forEachIndexed { i, tile ->
-            val on = i == selected
-            val shape = RoundedCornerShape(18.dp)
-            Column(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 76.dp)
-                    .clip(shape)
-                    .background(if (on) accent.copy(alpha = 0.12f) else Dash.Tile.copy(alpha = 0.85f))
-                    .border(if (on) 1.5.dp else 1.dp, if (on) accent else Dash.TileBorder, shape)
-                    .clickable(role = Role.Tab) { onSelect(i) }
-                    .semantics { this.selected = on }
-                    .padding(vertical = 10.dp, horizontal = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Box {
-                    Box(
-                        Modifier.size(36.dp).background(
-                            if (on) Brush.linearGradient(listOf(accent, Dash.Teal)) else Brush.linearGradient(listOf(Dash.Track, Dash.Track)),
-                            RoundedCornerShape(10.dp),
-                        ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(tile.icon, contentDescription = null, tint = if (on) Dash.OnAccent else Dash.Text, modifier = Modifier.size(20.dp))
-                    }
-                    if (tile.attention) {
-                        Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(10.dp).background(Dash.Amber, CircleShape))
-                    }
+private fun RoadScenery(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = 200.dp.toPx().coerceAtMost(size.height * 0.55f)
+        // A thin highlight along the top edge, as light catching the glass.
+        drawLine(Color.White.copy(alpha = 0.10f), Offset(30.dp.toPx(), 0.5f), Offset(w - 30.dp.toPx(), 0.5f), 1.dp.toPx())
+        val far = Path().apply {
+            moveTo(0f, h * 0.62f)
+            cubicTo(w * 0.18f, h * 0.38f, w * 0.30f, h * 0.52f, w * 0.42f, h * 0.44f)
+            cubicTo(w * 0.58f, h * 0.30f, w * 0.72f, h * 0.48f, w, h * 0.30f)
+            lineTo(w, h); lineTo(0f, h); close()
+        }
+        drawPath(far, Color(0xFF1B2A27).copy(alpha = 0.55f))
+        val near = Path().apply {
+            moveTo(0f, h * 0.80f)
+            cubicTo(w * 0.25f, h * 0.60f, w * 0.45f, h * 0.78f, w * 0.65f, h * 0.66f)
+            cubicTo(w * 0.80f, h * 0.58f, w * 0.90f, h * 0.70f, w, h * 0.62f)
+            lineTo(w, h); lineTo(0f, h); close()
+        }
+        drawPath(near, Color(0xFF15221F).copy(alpha = 0.75f))
+        // The road: a wide pale band with its dashed middle line, curving across below the hills.
+        val road = Path().apply {
+            moveTo(-w * 0.05f, h * 1.02f)
+            cubicTo(w * 0.25f, h * 0.86f, w * 0.60f, h * 0.88f, w * 1.05f, h * 0.90f)
+        }
+        drawPath(road, Color.White.copy(alpha = 0.05f), style = Stroke(26.dp.toPx()))
+        drawPath(road, Color.White.copy(alpha = 0.20f), style = Stroke(1.dp.toPx()))
+        drawPath(
+            road, Color.White.copy(alpha = 0.35f),
+            style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10.dp.toPx(), 9.dp.toPx()))),
+        )
+        // Fade into the card where the words begin, so they stay easy to read.
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF0D1715)), startY = h * 0.55f, endY = h * 1.15f), topLeft = Offset(0f, 0f), size = Size(w, h * 1.15f))
+    }
+}
+
+/** "● Step 2 of 3" over the title: the dot and the words in the state's colour. */
+@Composable
+fun StateChip(text: String, tone: ChipTone) {
+    val (fill, ink, dot) = when (tone) {
+        ChipTone.NEUTRAL -> Triple(Color.White.copy(alpha = 0.07f), Color(0xFFD3DED9), Color(0xFFD3DED9))
+        ChipTone.ALERT -> Triple(Dash.Orange.copy(alpha = 0.14f), Dash.OrangeLight, Dash.Orange)
+        ChipTone.SEARCH -> Triple(Dash.Teal.copy(alpha = 0.14f), Dash.Teal, Dash.Teal)
+        ChipTone.LIVE -> Triple(StatusGreen.copy(alpha = 0.16f), StatusGreen, StatusGreen)
+    }
+    Row(
+        Modifier.height(26.dp).clip(RoundedCornerShape(13.dp)).background(fill).padding(horizontal = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(8.dp).background(dot, CircleShape))
+        Spacer(Modifier.width(8.dp))
+        Text(text, color = ink, style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+    }
+}
+
+/** Ready and Live stay green whatever the accent, like a dashboard lamp. */
+val StatusGreen = Color(0xFF4ADE80)
+
+/** How the main button looks: green to go on, orange to fix something, quiet to stop. */
+enum class CtaStyle { LIVE, ALERT, QUIET }
+
+/** Home's main button: a full-width pill with an icon and a divider on the left, the label, a chevron. */
+@Composable
+fun PillCtaButton(text: String, icon: Painter, style: CtaStyle, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(30.dp)
+    val ink = when (style) {
+        CtaStyle.LIVE -> Dash.OnEmerald
+        CtaStyle.ALERT -> Dash.OnAmber
+        CtaStyle.QUIET -> Dash.Text
+    }
+    val glow = when (style) {
+        CtaStyle.LIVE -> Dash.Emerald
+        CtaStyle.ALERT -> Dash.Orange
+        CtaStyle.QUIET -> null
+    }
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .then(if (glow != null) Modifier.shadow(28.dp, shape, ambientColor = glow.copy(alpha = 0.35f), spotColor = glow.copy(alpha = 0.35f)) else Modifier)
+            .clip(shape)
+            .background(
+                when (style) {
+                    CtaStyle.LIVE -> Brush.horizontalGradient(listOf(Dash.Emerald, Dash.EmeraldLight))
+                    CtaStyle.ALERT -> Brush.horizontalGradient(listOf(Dash.Orange, Dash.OrangeLight))
+                    CtaStyle.QUIET -> Brush.linearGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.08f)))
+                },
+            )
+            .then(if (style != CtaStyle.QUIET) Modifier.border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.45f), Color.Transparent)), shape) else Modifier.border(1.dp, Dash.CardBorder, shape))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 22.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(14.dp))
+        Box(Modifier.width(1.dp).height(22.dp).background(ink.copy(alpha = 0.25f)))
+        Text(
+            text,
+            color = ink,
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.5.sp, fontWeight = FontWeight.ExtraBold),
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+        )
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** A heading over a Home group: a small icon in the accent and a bold name. */
+@Composable
+fun HomeSectionTitle(icon: Painter, text: String) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = Dash.Emerald, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(text, color = Dash.Text, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold))
+    }
+}
+
+/**
+ * One way to show the car screen: an icon on a tile, the name and a few words. The chosen one is
+ * edged and lit in the accent with a check in its corner; [attention] puts an amber dot on the tile.
+ */
+@Composable
+fun ModeCard(icon: Painter, label: String, sub: String, selected: Boolean, attention: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    val still = rememberReducedMotion()
+    val edge by animateColorAsState(if (selected) Dash.Emerald else Dash.CardBorder, tween(if (still) 0 else Dash.Motion.MEDIUM), label = "modeEdge")
+    Box(
+        modifier
+            .heightIn(min = 84.dp)
+            .then(if (selected) Modifier.shadow(22.dp, shape, ambientColor = Dash.Emerald.copy(alpha = 0.25f), spotColor = Dash.Emerald.copy(alpha = 0.25f)) else Modifier)
+            .clip(shape)
+            .background(
+                if (selected) Brush.verticalGradient(listOf(Dash.Emerald.copy(alpha = 0.14f), Dash.Emerald.copy(alpha = 0.04f)))
+                else Brush.linearGradient(listOf(Color.White.copy(alpha = 0.035f), Color.White.copy(alpha = 0.035f))),
+            )
+            .border(if (selected) 1.5.dp else 1.dp, edge, shape)
+            .semantics(mergeDescendants = true) { this.selected = selected }
+            .clickable(role = Role.RadioButton, onClick = onClick),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box {
+                Box(
+                    Modifier.size(34.dp).background(if (selected) Dash.Emerald else Color.White.copy(alpha = 0.06f), RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(icon, contentDescription = null, tint = if (selected) Dash.OnEmerald else Color(0xFFDCE5E1), modifier = Modifier.size(19.dp))
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    tile.label,
-                    color = if (on) Dash.Text else Dash.Text.copy(alpha = 0.8f),
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                    // "Android Auto" and "Phone screen" wrap rather than lose their second word.
-                    maxLines = 2,
-                    lineHeight = androidx.compose.ui.unit.TextUnit(15f, androidx.compose.ui.unit.TextUnitType.Sp),
-                )
+                if (attention) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(10.dp).background(Dash.Amber, CircleShape))
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(label, color = Dash.Text, style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, color = Dash.HomeMuted, style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, lineHeight = 14.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (selected) {
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 6.dp).size(18.dp).background(Dash.Emerald, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.Check, contentDescription = null, tint = Dash.OnEmerald, modifier = Modifier.size(12.dp))
             }
         }
     }
 }
 
-/** A labelled setting on one card row: the name on the left, the control on the right. */
+/**
+ * The picture before connecting, on one row: a play ring, the name and what the choice means, and the
+ * choices always in sight on the right.
+ */
 @Composable
-fun SettingRow(label: String, content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+fun QualityCard(title: String, hint: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
     Row(
         Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(Dash.Tile.copy(alpha = 0.85f))
-            .border(1.dp, Dash.TileBorder, shape)
-            .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            .background(Color.White.copy(alpha = 0.04f))
+            .border(1.dp, Dash.CardBorder, shape)
+            .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, color = Dash.Text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-        content()
-    }
-}
-
-/**
- * Server → Hotspot → Car as small pills joined by short lines (Home's status card): a tick when done, a
- * lit dot and an outline for the step in hand, a hollow dot for what comes later. A third of
- * [StepTrack]'s height, so the dial keeps its room on one screen.
- */
-@Composable
-fun StepChips(steps: List<Step>, accent: Color, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        steps.forEachIndexed { i, step ->
-            if (i > 0) Box(Modifier.width(10.dp).height(1.5.dp).background(Dash.TileBorder))
-            val shape = RoundedCornerShape(50)
-            val (ink, edge) = when (step.state) {
-                StepState.DONE -> accent to Color.Transparent
-                StepState.ACTIVE -> Dash.Text to accent
-                StepState.PENDING -> Dash.Muted to Color.Transparent
-            }
-            Row(
-                Modifier
-                    .clip(shape)
-                    .background(if (step.state == StepState.PENDING) Color.Transparent else Dash.Glass)
-                    .border(1.dp, if (edge == Color.Transparent) Dash.Hairline else edge, shape)
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-                    .semantics(mergeDescendants = true) { stateDescription = step.status },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                when (step.state) {
-                    StepState.DONE -> Icon(Icons.Rounded.Check, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
-                    StepState.ACTIVE -> Box(Modifier.size(8.dp).background(accent, CircleShape))
-                    StepState.PENDING -> Box(Modifier.size(8.dp).border(1.5.dp, Dash.Muted, CircleShape))
+        Box(Modifier.size(32.dp).border(1.5.dp, Color(0xFFC7D3CE), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(painterResource(dev.caraalink.R.drawable.ic_play), contentDescription = null, tint = Color(0xFFC7D3CE), modifier = Modifier.size(14.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Dash.Text, style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+            Text(hint, color = Dash.HomeMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.width(8.dp))
+        Row(
+            Modifier.widthIn(max = 168.dp).clip(RoundedCornerShape(18.dp)).background(Color.Black.copy(alpha = 0.30f)).padding(4.dp),
+        ) {
+            options.forEachIndexed { i, option ->
+                val on = i == selected
+                Box(
+                    Modifier
+                        .weight(1f, fill = false)
+                        .heightIn(min = 36.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (on) Color.White.copy(alpha = 0.12f) else Color.Transparent)
+                        .semantics { this.selected = on }
+                        .clickable(role = Role.Tab) { if (!on) onSelect(i) }
+                        .padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(option, color = if (on) Dash.Text else Dash.HomeMuted, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1)
                 }
-                Spacer(Modifier.width(6.dp))
-                Text(step.name, color = ink, style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
         }
     }

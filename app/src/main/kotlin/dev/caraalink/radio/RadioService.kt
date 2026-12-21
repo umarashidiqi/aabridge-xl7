@@ -226,6 +226,16 @@ class RadioService : MediaLibraryService() {
                 )
                 .build()
 
+        /** Logged only: the steering wheel's next/previous arrive here over Bluetooth, and the log says from whom. */
+        override fun onMediaButtonEvent(session: MediaSession, controller: MediaSession.ControllerInfo, intent: Intent): Boolean {
+            @Suppress("DEPRECATION")
+            val key = intent.getParcelableExtra<android.view.KeyEvent>(Intent.EXTRA_KEY_EVENT)
+            if (key?.action == android.view.KeyEvent.ACTION_DOWN) {
+                logger().log("media button ${android.view.KeyEvent.keyCodeToString(key.keyCode)} from ${controller.packageName}")
+            }
+            return false
+        }
+
         override fun onCustomCommand(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,

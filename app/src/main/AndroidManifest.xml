@@ -109,10 +109,19 @@
                 android:resource="@xml/accessory_filter" />
         </activity>
 
+        <!-- Share a place from Google Maps to make it the Home or Work button (car/SharedPlace.kt). -->
         <activity
-            android:name=".settings.SteeringTestActivity"
-            android:label="@string/steering_test_title"
-            android:exported="false" />
+            android:name=".settings.SharePlaceActivity"
+            android:label="@string/share_place_label"
+            android:theme="@style/Theme.CarAALink.Sheet"
+            android:excludeFromRecents="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".settings.SettingsActivity"

@@ -59,9 +59,17 @@ object AppDisplayClient {
 
     fun isNavigation(pkg: String) = pkg in NAVIGATION
 
-    /** The driver's first navigation app, else Google Maps if it is on the phone: what stays on while driving. */
-    /** Turn-by-turn to [address] in navigation app [pkg]: its own link for Maps and Waze, a plain geo search otherwise. */
+    /**
+     * Turn-by-turn to [address] in navigation app [pkg]: its own link for Maps and Waze, a plain geo search
+     * otherwise. A pin shared from Google Maps ("lat,lng") goes to that exact spot.
+     */
     fun navigationUri(pkg: String, address: String): String {
+        val spot = address.trim().replace(" ", "")
+        if (dev.caraalink.car.SharedPlace.isCoords(spot)) return when (pkg) {
+            "com.google.android.apps.maps" -> "google.navigation:q=$spot"
+            "com.waze" -> "https://waze.com/ul?ll=$spot&navigate=yes"
+            else -> "geo:$spot?q=$spot"
+        }
         val q = java.net.URLEncoder.encode(address.trim(), "UTF-8").replace("+", "%20")
         return when (pkg) {
             "com.google.android.apps.maps" -> "google.navigation:q=$q"
@@ -70,6 +78,7 @@ object AppDisplayClient {
         }
     }
 
+    /** The driver's first navigation app, else Google Maps if it is on the phone: what stays on while driving. */
     fun navigationApp(context: Context): String? = carApps(context).firstOrNull(::isNavigation)
         ?: "com.google.android.apps.maps".takeIf { launchComponent(context, it) != null }
 

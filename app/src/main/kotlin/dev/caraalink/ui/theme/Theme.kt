@@ -53,6 +53,21 @@ object Dash {
     val Hairline = Color(0x14FFFFFF)
     val Glass = Color(0x0AFFFFFF)
 
+    // Home v8 (home-v8-spec.md): a deep green night, the accent as emerald.
+    val HomeBgTop = Color(0xFF0A1A17)
+    val HomeBgBottom = Color(0xFF060D0C)
+    /** The light in the top right corner of Home; the accent's own on a donor colour. */
+    val Aurora: Color get() = if (AccentPalette.current == AccentPalette.GREEN) Color(0xFF1F7A5C) else Accent.copy(alpha = 0.6f)
+    /** Ring, chosen card, check badge and the main button; [Accent] on a donor colour. */
+    val Emerald: Color get() = if (AccentPalette.current == AccentPalette.GREEN) Color(0xFF34D399) else Accent
+    val EmeraldLight: Color get() = if (AccentPalette.current == AccentPalette.GREEN) Color(0xFF86EFAC) else AccentAlt
+    val OnEmerald = Color(0xFF052417)
+    val HomeMuted = Color(0xFF93A39D)
+    val HomeBody = Color(0xFFA9B8B2)
+    val CardFill = Color(0x0DFFFFFF)
+    val CardBorder = Color(0x17FFFFFF)
+    val Sun = Color(0xFFFACC15)
+
     /** Spacing scale of the design system (4/8 dp grid). */
     object Space {
         val xs = 4.dp

@@ -5,10 +5,10 @@ import androidx.preference.PreferenceManager
 import dev.caraalink.aa.AaLook
 
 /**
- * Typed reads over the preferences declared in res/xml/root_preferences.xml.
+ * Typed reads over the preferences the Advanced screen (ui/AdvancedScreen.kt) writes.
  * Nothing in the capture/protocol pipeline consumes these yet — they're wired
  * up as that code lands (see claude/roadmap.md Phase 2/3). Keys here must
- * stay in sync with root_preferences.xml.
+ * stay in sync with ui/AdvancedScreen.kt.
  */
 object AppSettings {
 
@@ -19,7 +19,8 @@ object AppSettings {
     enum class CarMode(val key: String) { AA("aa"), PHONE("phone"), APPS("apps") }
 
     /** How the APPS mode lays the car screen out (video/AppsHomePresentation.kt). */
-    enum class AppsLayout(val key: String) { DASHBOARD("dashboard"), PANEL("panel"), FULL("full") }
+    /** The car without Android Auto; the layout button goes through them in this order. */
+    enum class AppsLayout(val key: String) { DASHBOARD("dashboard"), TWO("two"), PANEL("panel"), FULL("full") }
 
     private fun prefs(context: Context) =
         PreferenceManager.getDefaultSharedPreferences(context)
@@ -77,8 +78,29 @@ object AppSettings {
             .putString("video_bitrate_kbps", bitrate)
             .putBoolean("video_downscale_720p", downscale)
             .putBoolean("video_light_stream", light)
+            // Both presets run at 30 fps, so a preset picked on Home reads as that preset in Advanced too.
+            .putString("video_frame_rate", PRESET_FPS)
             .apply()
     }
+
+    /**
+     * Which preset the Advanced video keys add up to, or null for Manual (fine-tuned by hand). Pure, so it
+     * is testable; [presetOf] with the stored values is what the Advanced screen's chip shows.
+     */
+    fun presetOf(bitrate: String, downscale: Boolean, light: Boolean, fps: String): Quality? =
+        Quality.entries.firstOrNull { qualityValues(it) == Triple(bitrate, downscale, light) && fps == PRESET_FPS }
+
+    fun preset(context: Context): Quality? = presetOf(
+        prefs(context).getString("video_bitrate_kbps", "6000") ?: "6000",
+        videoDownscale720p(context), lightStream(context),
+        prefs(context).getString("video_frame_rate", "30") ?: "30",
+    )
+
+    /** "6" or "2,5": kbps as Mbps the way the Advanced screen writes it, with a decimal comma. */
+    fun mbpsLabel(kbps: Int): String =
+        if (kbps % 1000 == 0) (kbps / 1000).toString() else "%d,%d".format(kbps / 1000, (kbps % 1000) / 100)
+
+    private const val PRESET_FPS = "30"
 
     /** Density for a [width]x[height] video at the chosen UI size (Tampilan Android Auto). */
     fun videoDpi(context: Context, width: Int, height: Int): Int =
@@ -152,6 +174,11 @@ object AppSettings {
     const val DEFAULT_SPLIT_RATIO = 0.6f
     const val MIN_SPLIT_RATIO = 0.4f
     const val MAX_SPLIT_RATIO = 0.8f
+
+    /** The two-app layout: the left panel a little wider (the map), each between a third and two thirds. */
+    const val DEFAULT_TWO_RATIO = 0.55f
+    const val MIN_TWO_RATIO = 0.33f
+    const val MAX_TWO_RATIO = 0.67f
 
     fun carColor(context: Context): AaLook.Color = prefs(context).let {
         AaLook.Color(
@@ -291,11 +318,46 @@ object AppSettings {
     fun setAppsLayout(context: Context, layout: AppsLayout) = prefs(context).edit().putString("apps_layout", layout.key).apply()
     fun appsLayoutOf(key: String?): AppsLayout = AppsLayout.entries.firstOrNull { it.key == key } ?: AppsLayout.DASHBOARD
 
+    /** The two-app layout's left panel share of the width, as the driver dragged the divider. */
+    fun appsTwoRatio(context: Context): Float = twoRatioOf(prefs(context).getFloat("apps_two_ratio", DEFAULT_TWO_RATIO))
+    fun setAppsTwoRatio(context: Context, ratio: Float) = prefs(context).edit().putFloat("apps_two_ratio", twoRatioOf(ratio)).apply()
+    /** Neither panel narrower than a third of the space, so both apps stay usable. */
+    fun twoRatioOf(ratio: Float): Float = if (ratio.isNaN()) DEFAULT_TWO_RATIO else ratio.coerceIn(MIN_TWO_RATIO, MAX_TWO_RATIO)
+    /** Where an app tapped on the two-app layout's rail opens: the right panel, else the left. */
+    fun appsOpenRight(context: Context): Boolean = prefs(context).getBoolean("apps_open_right", false)
+    fun setAppsOpenRight(context: Context, right: Boolean) = prefs(context).edit().putBoolean("apps_open_right", right).apply()
+
     /** Saved destinations for the dashboard's Home and Work buttons; blank: no button. */
     fun navHome(context: Context): String = prefs(context).getString("nav_home", null).orEmpty()
     fun setNavHome(context: Context, address: String) = prefs(context).edit().putString("nav_home", address.trim()).apply()
     fun navWork(context: Context): String = prefs(context).getString("nav_work", null).orEmpty()
     fun setNavWork(context: Context, address: String) = prefs(context).edit().putString("nav_work", address.trim()).apply()
+    /** The place's name when Home or Work came from Google Maps (the destination itself is then "lat,lng"); blank when typed. */
+    fun navHomeLabel(context: Context): String = prefs(context).getString("nav_home_label", null).orEmpty()
+    fun setNavHomeLabel(context: Context, label: String) = prefs(context).edit().putString("nav_home_label", label.trim()).apply()
+    fun navWorkLabel(context: Context): String = prefs(context).getString("nav_work_label", null).orEmpty()
+    fun setNavWorkLabel(context: Context, label: String) = prefs(context).edit().putString("nav_work_label", label.trim()).apply()
+
+    /** The main (left) panel's app as last opened without Android Auto: the next connection starts with it. */
+    fun appsMainApp(context: Context): String? = prefs(context).getString("apps_main_app", null)
+    fun setAppsMainApp(context: Context, pkg: String) = prefs(context).edit().putString("apps_main_app", pkg).apply()
+
+    /** The two-app layout's saved pairs, newest first, as "left|right". */
+    fun appsPairs(context: Context): List<String> = runCatching {
+        val json = org.json.JSONArray(prefs(context).getString("apps_pairs", "[]"))
+        List(json.length()) { json.getString(it) }
+    }.getOrDefault(emptyList())
+    fun setAppsPairs(context: Context, pairs: List<String>) =
+        prefs(context).edit().putString("apps_pairs", org.json.JSONArray(pairs).toString()).apply()
+
+    /** [pair] first, once, and at most [MAX_PAIRS] kept. */
+    fun addPair(pairs: List<String>, pair: String): List<String> = (listOf(pair) + pairs.filter { it != pair }).take(MAX_PAIRS)
+    fun removePair(pairs: List<String>, pair: String): List<String> = pairs.filter { it != pair }
+    fun pairOf(left: String, right: String) = "$left|$right"
+    /** The two apps of a saved pair, or null for one that is not "left|right". */
+    fun appsOfPair(pair: String): Pair<String, String>? =
+        pair.split('|').takeIf { it.size == 2 && it.all(String::isNotBlank) }?.let { it[0] to it[1] }
+    const val MAX_PAIRS = 4
 
     /** The app in the dashboard's small panel, as the driver last picked it; null: the navigation app. */
     fun appsSideApp(context: Context): String? = prefs(context).getString("apps_side_app", null)
@@ -367,4 +429,6 @@ object AppSettings {
 
     fun updateAutoCheck(context: Context): Boolean =
         prefs(context).getBoolean("update_auto_check", true)
+    fun setUpdateAutoCheck(context: Context, on: Boolean) =
+        prefs(context).edit().putBoolean("update_auto_check", on).apply()
 }

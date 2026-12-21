@@ -144,7 +144,7 @@
     </string-array>
     <string-array name="guide_apps_screen_steps">
         <item>Left rail: the clock and your apps. Tap an icon to open it on the big screen. Scroll the rail when there are many.</item>
-        <item>Back, change the layout (Dashboard → App + panel → Full screen), and switch to Android Auto.</item>
+        <item>Back, change the layout (Dashboard → Two apps → App + panel → Full screen), and switch to Android Auto.</item>
         <item>⟳ reopens the app when it hangs or goes black. ⛶ enlarges the app; tap again to go back.</item>
         <item>The app that is open.</item>
         <item>Speed, this drive\'s time and distance, and the next prayer (when turned on).</item>
@@ -155,6 +155,8 @@
         <item>The small panel on the right shows the navigation app (Maps or Waze) by itself, so the map stays in sight while you watch or browse.</item>
         <item>Hold an app icon on the left rail to put it in the small panel, for example Chrome.</item>
         <item>When the small panel\'s app is opened on the big screen, the panel says so. As soon as another app opens on the big screen, it goes back to the small panel by itself.</item>
+        <item>The Two apps layout: two big apps side by side. Tap the app\'s name above a panel to pick its app, and drag the divider in the middle to change their width.</item>
+        <item>On the rail, Open on left / Open on right says which panel an app icon opens in. Back goes to the panel touched last.</item>
     </string-array>
     <string-array name="guide_apps_restart_steps">
         <item>The service starts by itself once the phone joins the Wi-Fi used for pairing. After that it keeps running, also on the hotspot in the car.</item>
@@ -165,7 +167,7 @@
     <string-array name="guide_apps_radio_steps">
         <item>The Radio tab on the right: pick Favourites, Popular, Christmas songs or Songs on the phone, then tap a station or a song to play it.</item>
         <item>Tap ☆ on the playing station\'s row to keep it in Favourites.</item>
-        <item>Songs on the phone show once you tap Allow songs on the phone in the settings. The steering wheel\'s next/previous move between songs.</item>
+        <item>Songs on the phone show once you tap Allow songs on the phone in the settings. Change songs with the buttons on the car screen; the head unit does not pass on the steering wheel\'s buttons while AA Bridge is on screen.</item>
         <item>Fill in Home address and Work address in the settings, and Home and Work buttons show above the map. Tap one to navigate straight away.</item>
     </string-array>
 </resources>

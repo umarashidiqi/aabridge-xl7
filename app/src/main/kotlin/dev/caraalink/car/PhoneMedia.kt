@@ -29,6 +29,9 @@ object PhoneMedia {
     private var controller: MediaController? = null
     @Volatile var running = false
         private set
+    /** The drive log, so a steering-wheel press shows up as the track it changed to. */
+    private var logger: dev.caraalink.diagnostics.DiagnosticLogger? = null
+    private var logged: Triple<String?, String?, Boolean>? = null
 
     fun granted(context: Context): Boolean =
         context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
@@ -61,6 +64,7 @@ object PhoneMedia {
         }.onFailure { return false }
         manager = m
         component = c
+        logger = dev.caraalink.diagnostics.DiagnosticLogger(app, "phone-media")
         running = true
         return true
     }
@@ -72,6 +76,8 @@ object PhoneMedia {
         controller = null
         manager = null
         component = null
+        logger = null
+        logged = null
         running = false
     }
 
@@ -92,6 +98,12 @@ object PhoneMedia {
         val title = meta?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: meta?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
         val artist = meta?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: meta?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
         val playing = state?.state == PlaybackState.STATE_PLAYING
+        // Only what changed: the player, the track, or playing and paused.
+        val now = Triple(c?.packageName, title, playing)
+        if (now != logged) {
+            logged = now
+            logger?.log("${c?.packageName ?: "no player"}: ${if (playing) "playing" else "paused"} ${title ?: ""}".trimEnd())
+        }
         ConnectionStateHolder.update { it.copy(nowPlaying = if (title == null && artist == null) null else NowPlaying(title, artist, playing)) }
         val duration = meta?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0 }?.let { (it / 1000).toInt() }
         val cover: Bitmap? = meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: meta?.getBitmap(MediaMetadata.METADATA_KEY_ART)
@@ -114,4 +126,20 @@ object PhoneMedia {
 
     fun previous(context: Context) = controller?.transportControls?.skipToPrevious()
         ?: dev.caraalink.link.CarKeys.press(context, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+
+    /**
+     * Pauses every player that plays now (Spotify and AA Bridge's radio can both be on), for the end of
+     * a car session without Android Auto; a pause key for the current player without notification access.
+     */
+    fun pauseAll(context: Context) {
+        val app = context.applicationContext
+        val paused = granted(app) && runCatching {
+            val m = app.getSystemService(MediaSessionManager::class.java) ?: return@runCatching false
+            m.getActiveSessions(ComponentName(app, MediaAccessService::class.java))
+                .filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+                .forEach { it.transportControls.pause() }
+            true
+        }.getOrDefault(false)
+        if (!paused) dev.caraalink.link.CarKeys.press(app, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE)
+    }
 }

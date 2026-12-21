@@ -65,6 +65,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import dev.caraalink.R
 import dev.caraalink.aa.AndroidAutoServer
 import dev.caraalink.connection.ConnectionSnapshot
@@ -215,266 +228,266 @@ fun HomeScreen(
         HomeState.CONNECTED, HomeState.WAITING_HOTSPOT -> Tone.Live
         HomeState.READY -> Tone.Idle
     }
-    // Landscape gives the controls their own column; stacked, they left the status a sliver.
+    val idle = state == HomeState.READY || state == HomeState.NOT_FOUND
+    // Landscape gives the modes their own column; upright, everything fits one screen.
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     // Holiday decorations sit behind everything and never change the status colours.
     val festive = rememberFestiveDay()
-    // On an ordinary day, the sky of the hour instead: a lighter touch than a holiday.
+    // On an ordinary day, the sky of the hour instead: a wash of colour and the greeting. The sun or moon
+    // in the corner stays off here, where the weather pill sits.
     val sky = rememberSky(festive)
-    Box(Modifier.fillMaxSize().dashGlow(tone.glow).festiveGlow(festive).skyGlow(sky)) {
+    Box(Modifier.fillMaxSize().homeBackdrop().festiveGlow(festive).skyGlow(sky)) {
     FestiveDecoration(festive, Modifier.matchParentSize())
-    SkyAmbience(sky, Modifier.matchParentSize())
     Column(Modifier.fillMaxSize().systemBarsPadding()) {
         if (festive != null) Spacer(Modifier.height(FestiveBand))
-        HomeHeader(state, festive, sky)
-        val idle = state == HomeState.READY || state == HomeState.NOT_FOUND
-        // The card with the dial, what is going on, the steps and the one action that moves things on.
-        val statusCard: @Composable (Modifier) -> Unit = { cardModifier ->
-            StatusCard(cardModifier) {
-                HomeStatus(state, tone, connection, mode, homeSteps(state, serverRunning, noServer, carConnected, connection))
+        // The greeting, and what keeps a drive alive with the screen off: it decides whether the connection holds.
+        val intro: @Composable () -> Unit = {
+            GreetingBlock(festive, sky, ready = state == HomeState.READY, Modifier.padding(top = 10.dp))
+            if (idle) BackgroundNote(Modifier.padding(top = 8.dp))
+            Spacer(Modifier.height(10.dp))
+        }
+        val hero: @Composable (Modifier) -> Unit = { heroModifier ->
+            HeroCard(heroModifier) {
+                HomeHero(state, tone, connection, mode)
                 HomeActions(
                     state = state,
                     askPhone = state == HomeState.CONNECTED && phoneMode && !connection.phoneScreen,
                     onAskPhone = askPrompt,
                     onNeedDonation = onNeedDonation,
                 )
+                if (state == HomeState.CONNECTED) NowPlaying(connection)
             }
         }
         // What the car shows, and the picture before connecting.
         val carScreen: @Composable () -> Unit = {
-            Spacer(Modifier.height(Dash.Space.md))
-            SectionLabel(stringResource(R.string.home_on_car_screen))
-            HomeModes(mode, tone) { picked ->
+            HomeSectionTitle(painterResource(R.drawable.ic_grid), stringResource(R.string.home_mode_title))
+            HomeModes(mode) { picked ->
                 mode = picked
                 setCarMode(context, picked)
             }
             if (idle) {
-                Spacer(Modifier.height(Dash.Space.sm))
+                Spacer(Modifier.height(8.dp))
                 QualityRow()
             }
         }
-        // The holiday card and what keeps a drive alive with the screen off come before everything else.
-        val notes: @Composable () -> Unit = {
-            if (FestiveCard(festive)) Spacer(Modifier.height(Dash.Space.sm))
-            if (idle && BackgroundNote()) Spacer(Modifier.height(Dash.Space.sm))
-        }
-        // One screen, no scrolling: the status card takes what the rest leaves, and its dial shrinks (or goes) to fit.
         if (landscape) {
-            Row(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dash.Space.lg, vertical = Dash.Space.sm), horizontalArrangement = Arrangement.spacedBy(Dash.Space.lg)) {
-                Column(Modifier.weight(1f).fillMaxHeight()) { statusCard(Modifier.weight(1f)) }
-                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
-                    notes()
+            Row(Modifier.weight(1f).fillMaxWidth().padding(horizontal = PAGE), horizontalArrangement = Arrangement.spacedBy(Dash.Space.lg)) {
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    HomeHeader(festive)
+                    intro()
+                    hero(Modifier.weight(1f).padding(bottom = 12.dp))
+                }
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 14.dp),
+                    verticalArrangement = Arrangement.Center,
+                ) {
                     carScreen()
                 }
             }
         } else {
-            Column(
-                Modifier.weight(1f).fillMaxWidth()
-                    .padding(horizontal = Dash.Space.lg).padding(top = Dash.Space.sm, bottom = Dash.Space.md),
-            ) {
-                notes()
-                statusCard(Modifier.weight(1f))
-                carScreen()
+            // The hero card takes what the rest leaves, so a tall phone sees everything without scrolling.
+            // On a shorter one it keeps HERO_MIN, room for the dial, and the page scrolls a little instead.
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val density = LocalDensity.current
+                var above by remember { mutableStateOf(0.dp) }
+                var below by remember { mutableStateOf(0.dp) }
+                val heroHeight = maxOf(maxHeight - above - below, HERO_MIN)
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = PAGE)) {
+                    Column(Modifier.onSizeChanged { above = with(density) { it.height.toDp() } }) {
+                        HomeHeader(festive)
+                        intro()
+                    }
+                    hero(Modifier.height(heroHeight))
+                    Column(Modifier.onSizeChanged { below = with(density) { it.height.toDp() } }) {
+                        Spacer(Modifier.height(12.dp))
+                        carScreen()
+                        Spacer(Modifier.height(12.dp))
+                    }
+                }
             }
         }
     }
     }
 }
 
-/** "AA Bridge • Offline", the car and version, and the holiday greeting; Settings is in the bottom bar. */
+/** The page's side margin. */
+private val PAGE = 18.dp
+/** The hero card's least height: the dial at its smallest, the words and the button. */
+private val HERO_MIN = 330.dp
+
+/** The app's tile, "AA Bridge" with the car and version under it, and the weather on the right. */
 @Composable
-private fun HomeHeader(state: HomeState, festive: FestiveDay?, sky: dev.caraalink.ui.theme.DayPart?) {
-    val (status, statusColor) = when (state) {
-        HomeState.NEEDS_TAP, HomeState.NOT_FOUND -> R.string.home_pill_offline to Dash.Orange
-        // Ready and Live stay green whatever the accent, like a dashboard lamp.
-        HomeState.READY -> R.string.home_pill_ready to StatusGreen
-        HomeState.WAITING_HOTSPOT -> R.string.home_pill_connecting to Dash.Teal
-        HomeState.CONNECTED -> R.string.home_pill_live to StatusGreen
-    }
-    Column(Modifier.fillMaxWidth().padding(start = Dash.Space.lg, end = Dash.Space.lg, top = Dash.Space.md)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AppTile()
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.home_brand),
-                        color = Dash.Text,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
-                        maxLines = 1,
-                    )
-                    SupporterBadge(Modifier.padding(start = 8.dp))
-                }
-                // "● Ready · Suzuki XL7 · v1.19.1": the state in its colour, then the car and the version.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(7.dp).background(statusColor, CircleShape))
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        stringResource(status).removePrefix("● ").removePrefix("• "),
-                        color = statusColor,
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-                        maxLines = 1,
-                    )
-                    Text(
-                        "  •  ${AppSettings.carName(LocalContext.current)}  •  v${dev.caraalink.BuildConfig.VERSION_NAME}",
-                        color = Dash.Muted,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    )
-                }
+private fun HomeHeader(festive: FestiveDay?) {
+    val context = LocalContext.current
+    val now = rememberNow()
+    val weather = remember(now) { dev.caraalink.car.PanelInfo.freshWeather(System.currentTimeMillis()) }
+    val wide = LocalConfiguration.current.screenWidthDp >= 360
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        AppTile()
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val brand = stringResource(R.string.home_brand)
+                Text(
+                    buildAnnotatedString {
+                        // "AA" in the accent, "Bridge" in white, as on the tile.
+                        if (brand.startsWith("AA")) {
+                            withStyle(SpanStyle(color = Dash.Emerald)) { append("AA") }
+                            append(brand.removePrefix("AA"))
+                        } else append(brand)
+                    },
+                    color = Dash.Text,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp),
+                    maxLines = 1,
+                )
+                if (wide) SupporterBadge(Modifier.padding(start = 8.dp))
             }
+            Text(
+                "${AppSettings.carName(context)} • v${dev.caraalink.BuildConfig.VERSION_NAME}",
+                color = Dash.HomeMuted,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        GreetingLine(festive, sky)
+        WeatherPill(weather, Modifier.padding(start = 8.dp))
     }
 }
-
-private val StatusGreen = androidx.compose.ui.graphics.Color(0xFF4ADE80)
 
 /** The app's mark: the car on a rounded tile in the accent gradient, with a soft glow. */
 @Composable
 private fun AppTile() {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(15.dp)
     Box(
         Modifier
             .size(48.dp)
-            .shadow(12.dp, shape, ambientColor = Dash.Accent, spotColor = Dash.Accent)
+            .shadow(24.dp, shape, ambientColor = Dash.Accent.copy(alpha = 0.35f), spotColor = Dash.Accent.copy(alpha = 0.35f))
             .clip(shape)
             .background(Brush.linearGradient(listOf(Dash.Accent, Dash.Teal))),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(R.drawable.ic_car), contentDescription = null, tint = Dash.OnAccent, modifier = Modifier.size(24.dp))
+        Icon(painterResource(R.drawable.ic_car), contentDescription = null, tint = Dash.OnEmerald, modifier = Modifier.size(24.dp))
     }
 }
 
-/** The dial, what is going on in one line, the steps, and what Android Auto plays or where it navigates. */
+/** The dial, the chip with the step, the title and what to do now. */
 @Composable
-private fun ColumnScope.HomeStatus(state: HomeState, tone: Tone, connection: ConnectionSnapshot, mode: AppSettings.CarMode, steps: List<Step>) {
-    val context = LocalContext.current
-    val carName = AppSettings.carName(context)
-    // The dial takes what the words, steps and button leave, up to DIAL: on a short phone, with a holiday
-    // card or a large system font it shrinks, and goes rather than pushing the button off the screen.
+private fun ColumnScope.HomeHero(state: HomeState, tone: Tone, connection: ConnectionSnapshot, mode: AppSettings.CarMode) {
+    val carName = AppSettings.carName(LocalContext.current)
+    val copy = homeCopy(state, connection.hotspotStatus, mode, connection.phoneScreen)
+    // The dial takes what the words and button leave, up to DIAL: on a short phone or with a large system
+    // font it shrinks, and goes rather than pushing the button out of sight.
     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-    val dial = minOf(maxHeight, DIAL)
-    if (dial >= MIN_DIAL) HeroRing(
-        tone = tone,
-        icon = when (state) {
-            HomeState.NEEDS_TAP -> painterResource(R.drawable.ic_power)
-            HomeState.NOT_FOUND -> rememberVectorPainter(Icons.Rounded.Warning)
-            else -> painterResource(R.drawable.ic_car)
-        },
-        label = stringResource(
-            when (state) {
-                HomeState.READY -> R.string.ring_ready
-                HomeState.WAITING_HOTSPOT -> R.string.ring_connecting
-                HomeState.CONNECTED -> R.string.ring_connected
-                HomeState.NEEDS_TAP -> R.string.ring_needs_tap
-                HomeState.NOT_FOUND -> R.string.ring_not_found
+        val dial = minOf(maxHeight, DIAL)
+        if (dial >= MIN_DIAL) HeroRing(
+            tone = tone,
+            icon = when (state) {
+                HomeState.NEEDS_TAP -> painterResource(R.drawable.ic_power)
+                HomeState.NOT_FOUND -> rememberVectorPainter(Icons.Rounded.Warning)
+                else -> painterResource(R.drawable.ic_car)
             },
-        ),
-        caption = if (state == HomeState.NEEDS_TAP) stringResource(R.string.hero_tap) else null,
-        progress = when (state) {
-            HomeState.NEEDS_TAP -> 1f / 3
-            HomeState.READY, HomeState.NOT_FOUND -> 2f / 3
-            else -> 0f
-        },
-        spinning = state == HomeState.WAITING_HOTSPOT,
-        pulse = when (state) {
-            HomeState.NEEDS_TAP -> Pulse.INVITE
-            HomeState.READY -> Pulse.CALM
-            HomeState.WAITING_HOTSPOT -> Pulse.SEARCH
-            HomeState.NOT_FOUND -> Pulse.WARN
-            HomeState.CONNECTED -> Pulse.LIVE
-        },
-        done = state == HomeState.CONNECTED,
-        size = dial,
+            label = stringResource(
+                when (state) {
+                    HomeState.READY -> R.string.ring_ready
+                    HomeState.WAITING_HOTSPOT -> R.string.ring_connecting
+                    HomeState.CONNECTED -> R.string.ring_connected
+                    HomeState.NEEDS_TAP -> R.string.ring_needs_tap
+                    HomeState.NOT_FOUND -> R.string.ring_not_found
+                },
+            ),
+            caption = null,
+            progress = when (state) {
+                HomeState.NEEDS_TAP -> 1f / 3
+                HomeState.READY, HomeState.NOT_FOUND -> 2f / 3
+                else -> 0f
+            },
+            spinning = state == HomeState.WAITING_HOTSPOT,
+            pulse = when (state) {
+                HomeState.NEEDS_TAP -> Pulse.INVITE
+                HomeState.READY -> Pulse.CALM
+                HomeState.WAITING_HOTSPOT -> Pulse.SEARCH
+                HomeState.NOT_FOUND -> Pulse.WARN
+                HomeState.CONNECTED -> Pulse.LIVE
+            },
+            done = state == HomeState.CONNECTED,
+            size = dial,
+            iconTint = Dash.Text,
+            iconSize = 34.dp,
+        )
+    }
+    Spacer(Modifier.height(6.dp))
+    StateChip(if (copy.step != null) stringResource(copy.chip, copy.step) else stringResource(copy.chip), copy.chipTone)
+    Spacer(Modifier.height(8.dp))
+    Text(
+        stringResource(copy.title),
+        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp),
+        color = Dash.Text,
+        textAlign = TextAlign.Center,
+        maxLines = 2,
     )
-    }
-    Spacer(Modifier.height(Dash.Space.sm))
-    val portsBusy = connection.hotspotStatus == HotspotStatus.PORTS_BUSY
-    val title = when (state) {
-        HomeState.READY -> stringResource(R.string.home_hotspot_title)
-        HomeState.NEEDS_TAP -> stringResource(R.string.home_needs_tap_title)
-        HomeState.CONNECTED -> stringResource(R.string.ring_connected)
-        HomeState.WAITING_HOTSPOT -> stringResource(R.string.home_hotspot_waiting_title)
-        HomeState.NOT_FOUND -> stringResource(if (portsBusy) R.string.home_ports_busy_title else R.string.home_not_found_title)
-    }
-    val subtitle = when (state) {
-        HomeState.NEEDS_TAP -> stringResource(R.string.home_step_of, 1, stringResource(R.string.home_step_server_off))
-        // The cable needs no button and no hotspot: plugging in opens AA Bridge and connects.
-        HomeState.READY -> stringResource(R.string.home_ready_hint, carName)
-        HomeState.NOT_FOUND -> stringResource(if (portsBusy) R.string.home_ports_busy_body else R.string.home_not_found_body)
-        HomeState.WAITING_HOTSPOT -> when (connection.hotspotStatus) {
-            HotspotStatus.SEARCHING -> stringResource(R.string.home_hotspot_searching)
-            HotspotStatus.GREETED -> stringResource(R.string.home_hotspot_greeted)
-            HotspotStatus.SILENT -> stringResource(R.string.home_hotspot_silent)
-            HotspotStatus.NOT_FOUND -> stringResource(R.string.home_hotspot_not_found)
-            HotspotStatus.PORTS_BUSY -> stringResource(R.string.home_ports_busy_body)
-            HotspotStatus.HOTSPOT_OFF -> stringResource(R.string.home_hotspot_off)
-            HotspotStatus.IDLE -> stringResource(R.string.home_step_of, 3, stringResource(R.string.home_step_waiting))
-        }
-        HomeState.CONNECTED -> when {
-            connection.phoneScreen -> stringResource(R.string.home_phone_on, carName)
-            mode == AppSettings.CarMode.PHONE -> stringResource(R.string.phone_screen_waiting_body)
-            mode == AppSettings.CarMode.APPS -> stringResource(R.string.home_apps_on, carName)
-            else -> stringResource(R.string.home_connected_on, carName)
-        }
-    }
-    Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold), color = Dash.Text, textAlign = TextAlign.Center, maxLines = 2)
-    Spacer(Modifier.height(Dash.Space.xs))
-    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Dash.Muted, textAlign = TextAlign.Center, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    Spacer(Modifier.height(4.dp))
+    Text(
+        if (copy.bodyNamesCar) stringResource(copy.body, carName) else stringResource(copy.body),
+        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp, lineHeight = 19.sp),
+        color = Dash.HomeBody,
+        textAlign = TextAlign.Center,
+        maxLines = 3,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.widthIn(max = 310.dp),
+    )
     if (state == HomeState.WAITING_HOTSPOT) {
         // A head unit with a manual address field can be pointed straight at us.
         connection.hotspotAddress?.let {
             Spacer(Modifier.height(Dash.Space.xs))
-            Text(stringResource(R.string.home_hotspot_address, it), style = MaterialTheme.typography.bodySmall, color = Dash.Muted, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.home_hotspot_address, it), style = MaterialTheme.typography.bodySmall, color = Dash.HomeMuted, textAlign = TextAlign.Center)
         }
     }
-    if (state == HomeState.CONNECTED) {
-        val turn = connection.nextTurn
-        val song = connection.nowPlaying
-        when {
-            turn?.road != null || turn?.distance != null -> {
-                Spacer(Modifier.height(Dash.Space.md))
-                NowPlayingPill(rememberVectorPainter(Icons.Rounded.Place), turn?.road ?: turn?.distance ?: "", turn?.distance.takeIf { turn?.road != null }, playing = false, bars = false)
-            }
-            song != null && (song.title != null || song.artist != null) -> {
-                Spacer(Modifier.height(Dash.Space.md))
-                NowPlayingPill(painterResource(R.drawable.ic_music_note), song.title ?: song.artist ?: "", song.artist.takeIf { song.title != null }, song.playing)
-            }
-        }
-    }
-    Spacer(Modifier.height(Dash.Space.sm))
-    StepChips(steps, tone.start)
-    Spacer(Modifier.height(Dash.Space.sm))
+    Spacer(Modifier.height(12.dp))
 }
 
-private val DIAL = 160.dp
-/** Below this the dial says nothing a glance can read; the words carry the state alone. */
-private val MIN_DIAL = 64.dp
+private val DIAL = 112.dp
+/** Below this the dial says nothing a glance can read; the chip and words carry the state alone. */
+private val MIN_DIAL = 84.dp
+
+/** Where Android Auto navigates, else what plays, as a pill under the button. */
+@Composable
+private fun NowPlaying(connection: ConnectionSnapshot) {
+    val turn = connection.nextTurn
+    val song = connection.nowPlaying
+    when {
+        turn?.road != null || turn?.distance != null -> {
+            Spacer(Modifier.height(12.dp))
+            NowPlayingPill(rememberVectorPainter(Icons.Rounded.Place), turn?.road ?: turn?.distance ?: "", turn?.distance.takeIf { turn?.road != null }, playing = false, bars = false)
+        }
+        song != null && (song.title != null || song.artist != null) -> {
+            Spacer(Modifier.height(12.dp))
+            NowPlayingPill(painterResource(R.drawable.ic_music_note), song.title ?: song.artist ?: "", song.artist.takeIf { song.title != null }, song.playing)
+        }
+    }
+}
 
 /**
- * What keeps a drive alive with the screen off, as a card with its button; true when shown. Read again
- * each time Home comes back, so it goes once the driver has fixed it in Settings.
+ * What keeps a drive alive with the screen off, as a card with its button. Read again each time Home
+ * comes back, so it goes once the driver has fixed it in Settings.
  */
 @Composable
-private fun BackgroundNote(): Boolean {
+private fun BackgroundNote(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    when (rememberBackgroundFix()) {
-        BackgroundFix.BATTERY -> ActionNote(
+    val fix = rememberBackgroundFix() ?: return
+    Box(modifier) {
+        ActionNote(
             painterResource(R.drawable.ic_power), stringResource(R.string.home_background_title),
-            stringResource(R.string.home_background_body), stringResource(R.string.home_background_allow), Dash.Amber,
-        ) { BackgroundGuard.askUnrestricted(context) }
-        BackgroundFix.AUTOSTART -> ActionNote(
-            painterResource(R.drawable.ic_power), stringResource(R.string.home_background_title),
-            stringResource(R.string.home_background_autostart), stringResource(R.string.home_background_allow), Dash.Amber,
+            stringResource(if (fix == BackgroundFix.BATTERY) R.string.home_background_body else R.string.home_background_autostart),
+            stringResource(R.string.home_background_allow), Dash.Amber,
         ) {
-            AppSettings.setAutostartOpened(context)
-            BackgroundGuard.openAutostart(context)
+            if (fix == BackgroundFix.BATTERY) {
+                BackgroundGuard.askUnrestricted(context)
+            } else {
+                AppSettings.setAutostartOpened(context)
+                BackgroundGuard.openAutostart(context)
+            }
         }
-        null -> return false
     }
-    return true
 }
 
 /** What the phone still needs so its battery saver does not end a drive with the screen off. */
@@ -498,84 +511,83 @@ private fun backgroundFix(context: Context): BackgroundFix? = when {
     else -> null
 }
 
-/** Server → Hotspot → Car as the driver sees them; the first one not done is the one to act on. */
-@Composable
-private fun homeSteps(state: HomeState, serverRunning: Boolean, noServer: Boolean, carConnected: Boolean, connection: ConnectionSnapshot): List<Step> {
-    val usb = connection.link == dev.caraalink.connection.CarLink.USB
-    val greeted = state == HomeState.WAITING_HOTSPOT && connection.hotspotStatus == HotspotStatus.GREETED
-    val server = when {
-        serverRunning -> Step(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server), stringResource(R.string.step_running), StepState.DONE)
-        // Only Android Auto uses the server, so a stopped one is no fault in the other modes.
-        noServer -> Step(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server), stringResource(R.string.step_not_needed), StepState.PENDING)
-        else -> Step(painterResource(R.drawable.ic_server), stringResource(R.string.tile_server), stringResource(R.string.step_off), StepState.ACTIVE)
-    }
-    val linkIcon = painterResource(if (usb) R.drawable.ic_usb else R.drawable.ic_wifi)
-    val linkName = stringResource(if (usb) R.string.tile_usb else R.string.tile_hotspot)
-    val link = when {
-        carConnected -> Step(linkIcon, linkName, stringResource(if (usb) R.string.step_cable else R.string.step_linked), StepState.DONE)
-        greeted -> Step(linkIcon, linkName, stringResource(R.string.step_linked), StepState.DONE)
-        state == HomeState.WAITING_HOTSPOT -> Step(linkIcon, linkName, stringResource(R.string.step_searching), StepState.ACTIVE)
-        state == HomeState.READY || state == HomeState.NOT_FOUND -> Step(linkIcon, linkName, stringResource(R.string.step_waiting), StepState.ACTIVE)
-        else -> Step(linkIcon, linkName, stringResource(R.string.step_waiting), StepState.PENDING)
-    }
-    val car = when {
-        carConnected -> Step(painterResource(R.drawable.ic_car), stringResource(R.string.tile_car), stringResource(R.string.step_online), StepState.DONE)
-        greeted -> Step(painterResource(R.drawable.ic_car), stringResource(R.string.tile_car), stringResource(R.string.step_waiting), StepState.ACTIVE)
-        else -> Step(painterResource(R.drawable.ic_car), stringResource(R.string.tile_car), stringResource(R.string.step_waiting), StepState.PENDING)
-    }
-    return listOf(server, link, car)
-}
-
-/** The one action that moves things on, with the hotspot settings beside it; Send log lives on Status. */
+/**
+ * The one action that moves things on, and under it the cable hint and the hotspot settings; the
+ * donation gate only before a new connection, never during one. Send log lives on Status.
+ */
 @Composable
 private fun HomeActions(state: HomeState, askPhone: Boolean, onAskPhone: () -> Unit, onNeedDonation: () -> Unit) {
     val context = LocalContext.current
     val idle = state == HomeState.READY || state == HomeState.NOT_FOUND
     // Cancelled the prompt: one tap asks again.
     if (askPhone) {
-        GradientButton(stringResource(R.string.phone_screen_ask), Tone.Live, Dash.OnAccent, onClick = onAskPhone)
+        PillCtaButton(stringResource(R.string.phone_screen_ask), painterResource(R.drawable.ic_phone_android), CtaStyle.LIVE, onClick = onAskPhone)
         Spacer(Modifier.height(Dash.Space.sm))
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dash.Space.sm), verticalAlignment = Alignment.CenterVertically) {
-        val main = Modifier.weight(1f)
-        when (state) {
-            HomeState.NEEDS_TAP -> GradientButton(stringResource(R.string.open_aa), Tone.Alert, Dash.OnAmber, painterResource(R.drawable.ic_open_in_new), main) {
-                AndroidAutoServer.openSettings(context)
-            }
-            // The only gate: before a new connection, never during one.
-            HomeState.READY, HomeState.NOT_FOUND -> GradientButton(stringResource(R.string.home_connect_car), Tone.Live, Dash.OnAccent, modifier = main) {
-                if (Donation.mustDonate(context, carConnected = false)) onNeedDonation() else startHotspot(context)
-            }
-            HomeState.WAITING_HOTSPOT, HomeState.CONNECTED -> GlassButton(stringResource(R.string.home_disconnect), Dash.Orange, painterResource(R.drawable.ic_link_off), main) {
-                stopLink(context)
-            }
+    when (state) {
+        HomeState.NEEDS_TAP -> PillCtaButton(stringResource(R.string.open_aa), painterResource(R.drawable.ic_open_in_new), CtaStyle.ALERT) {
+            AndroidAutoServer.openSettings(context)
         }
-        if (idle || state == HomeState.WAITING_HOTSPOT) {
-            GlassIconButton(painterResource(R.drawable.ic_wifi), stringResource(R.string.home_hotspot_settings)) { openHotspotSettings(context) }
+        // The button waits for the car over the hotspot, so no cable icon on it.
+        HomeState.READY, HomeState.NOT_FOUND -> PillCtaButton(stringResource(R.string.home_connect_car), painterResource(R.drawable.ic_link), CtaStyle.LIVE) {
+            if (Donation.mustDonate(context, carConnected = false)) onNeedDonation() else startHotspot(context)
+        }
+        HomeState.WAITING_HOTSPOT, HomeState.CONNECTED -> PillCtaButton(stringResource(R.string.home_disconnect), painterResource(R.drawable.ic_link_off), CtaStyle.QUIET) {
+            stopLink(context)
+        }
+    }
+    if (idle || state == HomeState.WAITING_HOTSPOT) {
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            // The cable needs no button: plugging it in opens AA Bridge and connects.
+            if (idle) {
+                Text(
+                    stringResource(R.string.home_usb_hint_v8),
+                    color = Dash.HomeMuted,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 17.sp),
+                    modifier = Modifier.weight(1f).padding(start = 6.dp),
+                )
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+            Text(
+                stringResource(R.string.home_hotspot_settings) + " ›",
+                color = Dash.EmeraldLight,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                maxLines = 1,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(role = Role.Button) { openHotspotSettings(context) }
+                    .heightIn(min = 40.dp)
+                    .wrapContentHeight()
+                    .padding(horizontal = 8.dp),
+            )
+            if (!idle) Spacer(Modifier.weight(1f))
         }
     }
 }
 
-/** What the car shows, as three tiles; the apps without Android Auto get a dot while their service is off. */
+/** What the car shows, as three cards; the apps without Android Auto get a dot while their service is off. */
 @Composable
-private fun HomeModes(mode: AppSettings.CarMode, tone: Tone, onMode: (AppSettings.CarMode) -> Unit) {
+private fun HomeModes(mode: AppSettings.CarMode, onMode: (AppSettings.CarMode) -> Unit) {
     val context = LocalContext.current
     val apps by dev.caraalink.appdisplay.AppDisplayClient.status.collectAsState()
     LaunchedEffect(Unit) { dev.caraalink.appdisplay.AppDisplayClient.refresh(context) }
-    ModeTiles(
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         // Same order as AppSettings.CarMode: AA, phone, apps.
         listOf(
-            ModeTile(painterResource(R.drawable.ic_car), stringResource(R.string.mode_aa)),
-            ModeTile(painterResource(R.drawable.ic_phone_android), stringResource(R.string.mode_phone)),
-            ModeTile(
-                painterResource(R.drawable.ic_apps), stringResource(R.string.mode_apps),
-                attention = mode == AppSettings.CarMode.APPS && apps != dev.caraalink.appdisplay.AppDisplayClient.Status.READY,
-            ),
-        ),
-        selected = mode.ordinal,
-        onSelect = { onMode(AppSettings.CarMode.entries[it]) },
-        accent = tone.start,
-    )
+            Triple(R.drawable.ic_car, R.string.mode_aa, R.string.mode_aa_sub),
+            Triple(R.drawable.ic_phone_android, R.string.mode_phone, R.string.mode_phone_sub),
+            Triple(R.drawable.ic_grid, R.string.mode_apps, R.string.mode_apps_sub),
+        ).forEachIndexed { i, (icon, label, sub) ->
+            val card = AppSettings.CarMode.entries[i]
+            ModeCard(
+                painterResource(icon), stringResource(label), stringResource(sub),
+                selected = card == mode,
+                attention = card == AppSettings.CarMode.APPS && mode == card && apps != dev.caraalink.appdisplay.AppDisplayClient.Status.READY,
+                modifier = Modifier.weight(1f),
+            ) { if (card != mode) onMode(card) }
+        }
+    }
 }
 
 /** The picture before connecting; it writes the Advanced video keys, read at the next connect. */
@@ -583,18 +595,17 @@ private fun HomeModes(mode: AppSettings.CarMode, tone: Tone, onMode: (AppSetting
 private fun QualityRow() {
     val context = LocalContext.current
     var quality by remember { mutableStateOf(AppSettings.quality(context)) }
-    SettingRow(stringResource(R.string.home_video_quality)) {
-        SegmentedPicker(
-            listOf(Segment(null, stringResource(R.string.quality_smooth)), Segment(null, stringResource(R.string.quality_clear))),
-            selected = if (quality == AppSettings.Quality.SMOOTH) 0 else 1,
-            onSelect = { i ->
-                quality = if (i == 0) AppSettings.Quality.SMOOTH else AppSettings.Quality.CLEAR
-                AppSettings.setQuality(context, quality)
-            },
-            modifier = Modifier.width(180.dp),
-            height = 44.dp,
-        )
-    }
+    val smooth = quality == AppSettings.Quality.SMOOTH
+    QualityCard(
+        title = stringResource(R.string.home_video_quality),
+        hint = stringResource(if (smooth) R.string.quality_smooth_hint else R.string.quality_clear_hint),
+        options = listOf(stringResource(R.string.quality_smooth), stringResource(R.string.quality_clear)),
+        selected = if (smooth) 0 else 1,
+        onSelect = { i ->
+            quality = if (i == 0) AppSettings.Quality.SMOOTH else AppSettings.Quality.CLEAR
+            AppSettings.setQuality(context, quality)
+        },
+    )
 }
 
 /** Android has no public intent for the hotspot page itself; Tethering settings is one tap from it. */

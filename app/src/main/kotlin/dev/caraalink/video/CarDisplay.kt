@@ -267,6 +267,12 @@ class CarDisplay(
     }
 
     /** Hands [view]'s surface to the shell's display, unless [view] has been replaced already. */
+    /** The last size each slot's surface came at: "(same size)" in the log is where a still app may stay black. */
+    private val lastSurfaceSize = HashMap<Int, Pair<Int, Int>>()
+
+    private fun sizeNote(slot: Int, w: Int, h: Int): String =
+        if (lastSurfaceSize.put(slot, w to h) == (w to h)) " (same size)" else ""
+
     private fun onAppSurface(view: AppSurfaceView, surface: Surface?, w: Int, h: Int, dpi: Int) {
         val app = appDisplay ?: return
         if (view.slot == 1) return onSideSurface(app, view, surface, w, h, dpi)
@@ -274,7 +280,7 @@ class CarDisplay(
             if (surface == null) logger.log("app surface gone (stale view, ignored)")
             return
         }
-        logger.log(if (surface != null) "app surface ${w}x$h" else "app surface gone")
+        logger.log(if (surface != null) "app surface ${w}x$h${sizeNote(0, w, h)}" else "app surface gone")
         runCatching { app.setSurface(surface, w, h, dpi) }.onFailure { logger.log("app surface: $it") }
     }
 
@@ -284,7 +290,7 @@ class CarDisplay(
         if (view !== now && (now != null || surface != null)) return
         sideSurface = surface?.let { SideSurface(it, w, h, dpi) }
         if (sideDisplayId < 0) return
-        logger.log(if (surface != null) "side surface ${w}x$h" else "side surface gone")
+        logger.log(if (surface != null) "side surface ${w}x$h${sizeNote(1, w, h)}" else "side surface gone")
         runCatching { app.setSurfaceIn(1, surface, w, h, dpi) }.onFailure { logger.log("side surface: $it") }
     }
 
@@ -358,8 +364,13 @@ class CarDisplay(
      * Back in the car's app, from the rail or the head unit's key. Back on an app's first screen closes
      * it and would leave the display empty, so then the car goes back to Android Auto.
      */
-    fun appBack() = main.post {
+    fun appBack(slot: Int = 0) = main.post {
         val app = appDisplay ?: return@post
+        // The right-hand panel of the two-app layout: Back stays in it, and an emptied panel just waits for an app.
+        if (slot != 0) {
+            runCatching { app.keyIn(slot, android.view.KeyEvent.KEYCODE_BACK) }.onFailure { logger.log("back ($slot): $it") }
+            return@post
+        }
         val close = appOnClose
         Thread {
             runCatching { app.key(android.view.KeyEvent.KEYCODE_BACK) }.onFailure { logger.log("back: $it") }

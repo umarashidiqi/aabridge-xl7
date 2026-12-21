@@ -144,7 +144,7 @@
     </string-array>
     <string-array name="guide_apps_screen_steps">
         <item>Rel kiri: jam dan aplikasi Anda. Ketuk ikon untuk membukanya di layar besar. Geser rel kalau aplikasinya banyak.</item>
-        <item>Kembali, ganti tampilan (Dashboard → Aplikasi + panel → Layar penuh), dan pindah ke Android Auto.</item>
+        <item>Kembali, ganti tampilan (Dashboard → Dua aplikasi → Aplikasi + panel → Layar penuh), dan pindah ke Android Auto.</item>
         <item>⟳ membuka ulang aplikasi kalau macet atau layarnya hitam. ⛶ memperbesar aplikasi; ketuk lagi untuk kembali.</item>
         <item>Aplikasi yang sedang dibuka.</item>
         <item>Kecepatan, lama dan jarak perjalanan, serta waktu salat berikutnya (kalau diaktifkan).</item>
@@ -155,6 +155,8 @@
         <item>Panel kecil di kanan otomatis menampilkan aplikasi navigasi (Maps atau Waze), jadi peta tetap terlihat saat menonton atau browsing.</item>
         <item>Tekan lama ikon aplikasi di rel kiri untuk menaruhnya di panel kecil, misalnya Chrome.</item>
         <item>Kalau aplikasi panel kecil dibuka di layar besar, panel kecil memberi keterangan. Begitu aplikasi lain dibuka di layar besar, ia kembali sendiri ke panel kecil.</item>
+        <item>Tampilan Dua aplikasi: dua aplikasi besar berdampingan. Ketuk nama aplikasi di atas panel untuk memilih aplikasinya, dan geser pembatas di tengah untuk mengubah lebarnya.</item>
+        <item>Di rel, Buka di kiri / Buka di kanan menentukan panel tujuan ikon aplikasi. Kembali berlaku untuk panel yang terakhir disentuh.</item>
     </string-array>
     <string-array name="guide_apps_restart_steps">
         <item>Layanan menyala sendiri begitu HP tersambung ke Wi-Fi yang dulu dipakai untuk memasangkan. Setelah itu tetap jalan, juga saat memakai hotspot di mobil.</item>
@@ -165,7 +167,7 @@
     <string-array name="guide_apps_radio_steps">
         <item>Tab Radio di kolom kanan: pilih Favorit, Populer, Lagu Natal, atau Lagu di HP, lalu ketuk stasiun atau lagu untuk memutar.</item>
         <item>Ketuk ☆ di baris stasiun yang sedang diputar untuk menyimpannya di Favorit.</item>
-        <item>Lagu di HP muncul setelah Anda mengetuk Izinkan lagu di HP di pengaturan. Tombol next/prev di setir berpindah lagu.</item>
+        <item>Lagu di HP muncul setelah Anda mengetuk Izinkan lagu di HP di pengaturan. Pindah lagu dengan tombol di layar mobil; tombol setir tidak diteruskan head unit selama layar AA Bridge tampil.</item>
         <item>Isi Alamat rumah dan Alamat kantor di pengaturan, maka tombol Rumah dan Kantor muncul di atas peta. Ketuk untuk langsung navigasi.</item>
     </string-array>
 </resources>

@@ -42,6 +42,8 @@ import dev.caraalink.R
 import dev.caraalink.aa.AndroidAutoServer
 import dev.caraalink.settings.SettingsActivity
 import dev.caraalink.ui.theme.Dash
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 
 /** The guides reachable from Settings. */
 enum class Guide { CONNECT, APPS, FERMATA, RADIO, FAQ }
@@ -58,7 +60,7 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
         Guide.RADIO -> R.string.guide_radio
         Guide.FAQ -> R.string.guide_faq
     }
-    SubScreen(stringResource(title), onBack) {
+    SubScreen(stringResource(title), onBack, large = true) {
         when (guide) {
             Guide.CONNECT -> {
                 StepSection(R.string.guide_once, R.array.guide_once_steps) {
@@ -137,14 +139,15 @@ fun GuideScreen(guide: Guide, onBack: () -> Unit) {
 
 @Composable
 private fun Tile(content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    // The same glass card as Settings and Advanced.
+    val shape = RoundedCornerShape(20.dp)
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 18.dp, vertical = 8.dp)
             .clip(shape)
-            .background(Dash.Tile)
-            .border(1.dp, Dash.TileBorder, shape)
+            .background(Dash.CardFill)
+            .border(1.dp, Dash.CardBorder, shape)
             .padding(16.dp),
         content = content,
     )
@@ -159,16 +162,16 @@ private fun StepSection(
     actions: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Tile {
-        Text(stringResource(title), color = Dash.Accent, style = MaterialTheme.typography.labelSmall)
+        Text(stringResource(title), color = Dash.Text, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
         Spacer(Modifier.height(12.dp))
         before?.invoke(this)
         stringArrayResource(steps).forEachIndexed { i, step ->
             Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.Top) {
                 Box(
-                    Modifier.size(26.dp).clip(CircleShape).background(Dash.Accent.copy(alpha = 0.15f)),
+                    Modifier.size(26.dp).clip(CircleShape).background(Dash.Emerald.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("${i + 1}", color = Dash.Accent, style = MaterialTheme.typography.labelMedium)
+                    Text("${i + 1}", color = Dash.Emerald, style = MaterialTheme.typography.labelMedium)
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(step, color = Dash.Text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
@@ -189,28 +192,28 @@ private fun Shot(image: Int, caption: Int) {
         painter = androidx.compose.ui.res.painterResource(image),
         contentDescription = stringResource(caption),
         contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
-        modifier = Modifier.fillMaxWidth().clip(shape).border(1.dp, Dash.TileBorder, shape),
+        modifier = Modifier.fillMaxWidth().clip(shape).border(1.dp, Dash.CardBorder, shape),
     )
     Spacer(Modifier.height(6.dp))
-    Text(stringResource(caption), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(caption), color = Dash.HomeMuted, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
 private fun Notice(text: Int) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 18.dp, vertical = 8.dp)
             .clip(shape)
-            .background(Dash.GlowAmber)
-            .border(1.dp, Dash.Amber.copy(alpha = 0.4f), shape)
-            .padding(16.dp),
+            .background(Dash.Amber.copy(alpha = 0.10f))
+            .border(1.dp, Dash.Amber.copy(alpha = 0.45f), shape)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(Icons.Rounded.Warning, contentDescription = null, tint = Dash.Amber)
-        Text(stringResource(text), color = Dash.Amber, style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(text), color = Color(0xFFFDE68A), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

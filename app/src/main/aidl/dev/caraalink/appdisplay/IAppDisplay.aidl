@@ -39,6 +39,14 @@ interface IAppDisplay {
     boolean immersiveIn(int slot) = 17;
     /** Opens [uri] in [pkg] on [slot]'s display (navigation to an address), moving the app there first. */
     String viewIn(int slot, String uri, String pkg) = 18;
+    /** A key (Back) to the app on [slot]'s display. */
+    oneway void keyIn(int slot, int keyCode) = 19;
+    // The app window on the slot's display and whether it has drawn, for the drive log.
+    String drawnIn(int slot) = 20;
+    // Makes the slot's apps lay out and draw again (one pixel shorter, then back).
+    String redrawIn(int slot) = 21;
+    // The top app's activity state and whether its process is frozen, for the drive log.
+    String appStateIn(int slot) = 22;
     /** Stops the shell process (kept at Shizuku's old transaction number, so an old process still understands it). */
     void destroy() = 16777114;
 }

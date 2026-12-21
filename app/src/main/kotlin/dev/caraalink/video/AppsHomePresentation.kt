@@ -47,15 +47,20 @@ class AppsHomePresentation(
         val onReload: () -> Unit = {},
         /** Turn-by-turn to a saved address (Home, Work) in the navigation app. */
         val onNavigate: (address: String) -> Unit = {},
+        /** The same as [onReload] for the second app (the two-app layout's right panel, slot 1). */
+        val onReloadSide: () -> Unit = {},
+        /** Back in the app on display [slot] (the two-app layout's panel last touched). */
+        val onBackIn: (slot: Int) -> Unit = { onBack() },
     )
 
     lateinit var surfaceView: AppSurfaceView
         private set
-    /** The dashboard's small panel (the shell's second display); null in the other layouts. */
+    /** The second app's view (the shell's second display): the dashboard's small panel or the two-app layout's right one. */
     var sideSurface: AppSurfaceView? = null
         private set
     private var rail: AppRail? = null
     private var dashboard: DashboardLayout? = null
+    private var two: TwoPanelLayout? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         dev.caraalink.LocaleWrap.applyTo(context)
@@ -67,6 +72,10 @@ class AppsHomePresentation(
             AppSettings.AppsLayout.DASHBOARD -> {
                 val side = AppSurfaceView(context, service, onSurface, slot = 1).also { sideSurface = it }
                 DashboardLayout(context, surfaceView, apps, current, actions, side, sideApp).also { dashboard = it }
+            }
+            AppSettings.AppsLayout.TWO -> {
+                val side = AppSurfaceView(context, service, onSurface, slot = 1).also { sideSurface = it }
+                TwoPanelLayout(context, surfaceView, side, apps, current, sideApp, actions).also { two = it }
             }
             AppSettings.AppsLayout.FULL -> full()
         }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -224,11 +233,13 @@ class AppsHomePresentation(
         current = pkg
         rail?.setCurrent(pkg)
         dashboard?.setCurrent(pkg)
+        two?.setCurrent(pkg)
     }
 
     /** The app now in the dashboard's small panel. */
     fun setSideApp(pkg: String) {
         dashboard?.setSideApp(pkg)
+        two?.setSideApp(pkg)
     }
 
     /** A faint round button over the full-screen app: the layout back, the app kept as it is. */

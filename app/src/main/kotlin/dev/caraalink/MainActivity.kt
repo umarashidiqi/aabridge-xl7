@@ -34,7 +34,7 @@ import dev.caraalink.ui.StatusScreen
 import dev.caraalink.ui.startHotspot
 import dev.caraalink.ui.theme.AaBridgeTheme
 
-enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_APPS, GUIDE_FERMATA, GUIDE_RADIO, GUIDE_FAQ, ABOUT, CUSTOMIZE, DONATE, LOGS, TRIP_BOOK, STATUS, CHANGELOG }
+enum class Screen { SETUP, HOME, SETTINGS, GUIDE_CONNECT, GUIDE_APPS, GUIDE_FERMATA, GUIDE_RADIO, GUIDE_FAQ, ABOUT, CUSTOMIZE, CAR_APPS, DONATE, LOGS, TRIP_BOOK, STATUS, CHANGELOG }
 
 /** The phone app: one Compose activity. */
 class MainActivity : ComponentActivity() {
@@ -185,7 +185,9 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 val back = {
-                    screen = if (fromSettings && screen != Screen.HOME && screen != Screen.SETTINGS && screen != Screen.SETUP) Screen.SETTINGS else Screen.HOME
+                    // Apps on the car is a page of the Android Auto look page: Back returns there.
+                    screen = if (screen == Screen.CAR_APPS) Screen.CUSTOMIZE
+                    else if (fromSettings && screen != Screen.HOME && screen != Screen.SETTINGS && screen != Screen.SETUP) Screen.SETTINGS else Screen.HOME
                     if (screen == Screen.HOME) fromSettings = false
                 }
                 // The notification lands on Home whatever screen was open.
@@ -242,7 +244,12 @@ class MainActivity : ComponentActivity() {
                     Screen.GUIDE_FERMATA -> GuideScreen(Guide.FERMATA, onBack = back)
                     Screen.GUIDE_RADIO -> GuideScreen(Guide.RADIO, onBack = back)
                     Screen.GUIDE_FAQ -> GuideScreen(Guide.FAQ, onBack = back)
-                    Screen.CUSTOMIZE -> CustomizeScreen(onBack = back, onDonate = { fromSettings = true; screen = Screen.DONATE })
+                    Screen.CUSTOMIZE -> CustomizeScreen(
+                        onBack = back,
+                        onDonate = { fromSettings = true; screen = Screen.DONATE },
+                        onCarApps = { fromSettings = true; screen = Screen.CAR_APPS },
+                    )
+                    Screen.CAR_APPS -> dev.caraalink.ui.CarAppsScreen(onBack = back)
                     Screen.TRIP_BOOK -> dev.caraalink.ui.TripBookScreen(
                         onBack = back,
                         onDonate = { fromSettings = true; screen = Screen.DONATE },

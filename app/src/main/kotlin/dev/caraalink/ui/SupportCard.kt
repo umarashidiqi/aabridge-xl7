@@ -86,35 +86,42 @@ fun SupportCard(modifier: Modifier = Modifier, initiallyOpen: Boolean = false) {
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.support_hint), color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(12.dp))
-        ContactRow(Icons.Rounded.Email, stringResource(R.string.support_email), SUPPORT_EMAIL) {
-            val code = Donation.deviceCode(context)
-            val body = context.getString(R.string.support_email_body, BuildConfig.VERSION_NAME, code, android.os.Build.MODEL, android.os.Build.VERSION.RELEASE)
-            val mail = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$SUPPORT_EMAIL"))
-                .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.support_email_subject, code))
-                .putExtra(Intent.EXTRA_TEXT, body)
-            runCatching { context.startActivity(Intent.createChooser(mail, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                .onFailure { copy(context, SUPPORT_EMAIL) }
-        }
+        ContactRow(Icons.Rounded.Email, stringResource(R.string.support_email), SUPPORT_EMAIL) { openSupportEmail(context) }
         Spacer(Modifier.height(8.dp))
-        ContactRow(Icons.Rounded.Face, stringResource(R.string.support_discord), SUPPORT_DISCORD_NAME) {
-            // Copy the name first: the profile link only works with the Discord app or a signed-in browser.
-            copy(context, SUPPORT_DISCORD_NAME)
-            runCatching {
-                context.startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.com/users/$SUPPORT_DISCORD_ID")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            }
-        }
+        ContactRow(Icons.Rounded.Face, stringResource(R.string.support_discord), SUPPORT_DISCORD_NAME) { openSupportDiscord(context) }
         Spacer(Modifier.height(8.dp))
-        ContactRow(Icons.Rounded.Person, stringResource(R.string.support_facebook), SUPPORT_FACEBOOK_NAME) {
-            // The Facebook app takes the link when installed, the browser otherwise.
-            runCatching {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SUPPORT_FACEBOOK_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }.onFailure { copy(context, SUPPORT_FACEBOOK_URL) }
-        }
+        ContactRow(Icons.Rounded.Person, stringResource(R.string.support_facebook), SUPPORT_FACEBOOK_NAME) { openSupportFacebook(context) }
           }
         }
     }
+}
+
+/** An email to the maker, with the version and this phone's code already in it; the address copied without a mail app. */
+fun openSupportEmail(context: android.content.Context) {
+    val code = Donation.deviceCode(context)
+    val body = context.getString(R.string.support_email_body, BuildConfig.VERSION_NAME, code, android.os.Build.MODEL, android.os.Build.VERSION.RELEASE)
+    val mail = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$SUPPORT_EMAIL"))
+        .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.support_email_subject, code))
+        .putExtra(Intent.EXTRA_TEXT, body)
+    runCatching { context.startActivity(Intent.createChooser(mail, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        .onFailure { copy(context, SUPPORT_EMAIL) }
+}
+
+/** The maker on Discord: the name copied first, since the profile link needs the app or a signed-in browser. */
+fun openSupportDiscord(context: android.content.Context) {
+    copy(context, SUPPORT_DISCORD_NAME)
+    runCatching {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.com/users/$SUPPORT_DISCORD_ID")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+}
+
+/** The maker on Facebook: the app takes the link when installed, the browser otherwise. */
+fun openSupportFacebook(context: android.content.Context) {
+    runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SUPPORT_FACEBOOK_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }.onFailure { copy(context, SUPPORT_FACEBOOK_URL) }
 }
 
 private fun copy(context: android.content.Context, text: String) {

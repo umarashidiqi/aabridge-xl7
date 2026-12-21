@@ -167,10 +167,15 @@ private fun NavShortcuts() {
     Text(stringResource(R.string.car_apps_nav_title), color = Dash.Text, style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(Dash.Space.xs))
     Text(stringResource(R.string.car_apps_nav_hint), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(R.string.car_apps_nav_share), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
+    val s = dev.caraalink.settings.AppSettings
     for ((label, read, write) in listOf(
-        Triple(R.string.car_apps_nav_home, dev.caraalink.settings.AppSettings::navHome, dev.caraalink.settings.AppSettings::setNavHome),
-        Triple(R.string.car_apps_nav_work, dev.caraalink.settings.AppSettings::navWork, dev.caraalink.settings.AppSettings::setNavWork),
+        Triple(R.string.car_apps_nav_home, { c: android.content.Context -> s.navHomeLabel(c).ifBlank { s.navHome(c) } },
+            { c: android.content.Context, v: String -> s.setNavHome(c, v); s.setNavHomeLabel(c, "") }),
+        Triple(R.string.car_apps_nav_work, { c: android.content.Context -> s.navWorkLabel(c).ifBlank { s.navWork(c) } },
+            { c: android.content.Context, v: String -> s.setNavWork(c, v); s.setNavWorkLabel(c, "") }),
     )) {
+        // A place shared from Google Maps shows by its name; typing over it saves the typed text instead.
         var value by remember { mutableStateOf(read(context)) }
         Spacer(Modifier.height(Dash.Space.sm))
         androidx.compose.material3.OutlinedTextField(

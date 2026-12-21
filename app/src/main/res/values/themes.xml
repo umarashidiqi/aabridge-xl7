@@ -23,6 +23,13 @@
         <item name="android:textColorSecondary">@color/caraalink_text_secondary</item>
     </style>
 
+    <!-- A place shared from Google Maps: a small card over whatever shared it. -->
+    <style name="Theme.CarAALink.Sheet" parent="Theme.CarAALink">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
+
     <!--
       Launch screen of MainActivity only (core-splashscreen, same look from API 29): the app's
       near-black page and the animated dial (drawable/splash_icon). Hands over to the app theme.

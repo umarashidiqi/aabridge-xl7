@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -123,41 +124,66 @@ fun rememberSky(festive: FestiveDay?): DayPart? {
 }
 
 /**
- * Home's greeting card under the header: a holiday's greeting in gold, or on an ordinary day the
- * sky's word in bold ("Good night") with the day's line beside it. Nothing with the theme off.
+ * Home's greeting under the header, two lines and no card: the time of day in bold ("Good afternoon")
+ * over the day's line, or "One step left before you go" when Home is [ready] and the day has none.
+ * On a holiday its greeting in gold over its tribute, which the driver can close until the next one.
+ * Nothing with the theme off.
  */
 @Composable
-fun GreetingLine(festive: FestiveDay?, sky: DayPart?) {
+fun GreetingBlock(festive: FestiveDay?, sky: DayPart?, ready: Boolean, modifier: Modifier = Modifier) {
     if (festive == null && sky == null) return
-    // One line under the brand, not a card: Home's main action stays in sight on a short phone.
-    Row(
-        Modifier.fillMaxWidth().padding(top = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    Column(modifier.fillMaxWidth()) {
         if (festive != null) {
             FestiveGreeting(festive)
-            return@Row
+            FestiveTribute(festive)
+            return@Column
         }
-        sky ?: return@Row
-        val message = DailyGreeting.message(rememberNow())
-        Text(sky.emoji, style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.width(10.dp))
+        sky ?: return@Column
         Text(
             stringResource(sky.greeting),
             color = Dash.Text,
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
             maxLines = 1,
         )
-        if (message != null) {
-            Spacer(Modifier.width(10.dp))
+        val line = DailyGreeting.message(rememberNow())?.let { stringResource(it) }
+            ?: if (ready) stringResource(R.string.greet_ready_hint) else null
+        if (line != null) {
             Text(
-                stringResource(message),
-                color = Dash.Muted,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                modifier = Modifier.weight(1f).greetingMarquee(),
+                line,
+                color = Dash.HomeMuted,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+/** The holiday's tribute (or New Year's Eve countdown) under its greeting, with a close button until the next holiday. */
+@Composable
+private fun FestiveTribute(day: FestiveDay) {
+    val context = LocalContext.current
+    var closed by remember(day.key) { mutableStateOf(AppSettings.festiveDismissed(context) == day.key) }
+    if (closed) return
+    val n = day.occasion.number(day.date)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            newYearCountdown(day) ?: stringResource(day.occasion.tribute, n, n - 1),
+            color = Dash.HomeMuted,
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            Icons.Rounded.Close,
+            contentDescription = stringResource(R.string.fest_close),
+            tint = Dash.HomeMuted,
+            modifier = Modifier.clip(RoundedCornerShape(50)).clickable {
+                AppSettings.setFestiveDismissed(context, day.key)
+                closed = true
+            }.padding(12.dp).size(18.dp),
+        )
     }
 }
 
@@ -299,7 +325,7 @@ private fun DrawScope.drawMotif(o: Occasion, phase: Float) {
     }
 }
 
-/** The greeting under the car name in Home's header. */
+/** A holiday's greeting in gold, the first line of Home's greeting. */
 @Composable
 fun FestiveGreeting(day: FestiveDay?) {
     if (day == null) return
@@ -307,56 +333,10 @@ fun FestiveGreeting(day: FestiveDay?) {
     Text(
         "${day.occasion.emoji} " + stringResource(day.occasion.greeting, n, n - 1),
         color = Gold,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
         maxLines = 1,
         modifier = Modifier.greetingMarquee(),
     )
-}
-
-/**
- * The holiday's tribute under the dial, with a close button until the next holiday. Returns whether it
- * showed: it takes the USB tip's place, so a holiday never costs the dial its room.
- */
-@Composable
-fun FestiveCard(day: FestiveDay?, modifier: Modifier = Modifier): Boolean {
-    if (day == null) return false
-    val context = LocalContext.current
-    var closed by remember(day.key) { mutableStateOf(AppSettings.festiveDismissed(context) == day.key) }
-    if (closed) return false
-    val o = day.occasion
-    val n = o.number(day.date)
-    val shape = RoundedCornerShape(14.dp)
-    // One line under the dial: the greeting is already in the header, so the card carries the tribute.
-    Row(
-        modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(Brush.horizontalGradient(listOf(o.glow, Dash.Tile)))
-            .border(1.dp, o.colors.first().copy(alpha = 0.45f), shape)
-            .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(o.emoji, fontSize = 20.sp)
-        Spacer(Modifier.width(10.dp))
-        Text(
-            newYearCountdown(day) ?: stringResource(o.tribute, n, n - 1),
-            color = Gold,
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(
-            Icons.Rounded.Close,
-            contentDescription = stringResource(R.string.fest_close),
-            tint = Dash.Muted,
-            modifier = Modifier.clip(RoundedCornerShape(50)).clickable {
-                AppSettings.setFestiveDismissed(context, day.key)
-                closed = true
-            }.padding(8.dp),
-        )
-    }
-    return true
 }
 
 /** On New Year's Eve the card counts down to midnight instead of the tribute. */

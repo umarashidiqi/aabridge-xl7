@@ -4,6 +4,9 @@ import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,9 +68,9 @@ private val TABS = listOf(
 )
 
 /**
- * Home, Status and Settings: a slim bar along the bottom held upright, a slim rail down the side
- * in landscape, where Home already splits into two columns. Kept small and quiet, no pill, so the
- * Home dial keeps its room. Status carries a count of what needs doing: red if any is late, amber if only due.
+ * Home, Status and Settings: upright, a floating capsule along the bottom; in landscape, where Home
+ * already splits into two columns, a slim rail down the side. Status carries a count of what needs
+ * doing: red if any is late, amber if only due.
  */
 @Composable
 fun MainTabs(current: Screen, onTab: (Screen) -> Unit, content: @Composable () -> Unit) {
@@ -82,7 +85,7 @@ fun MainTabs(current: Screen, onTab: (Screen) -> Unit, content: @Composable () -
                 verticalArrangement = Arrangement.spacedBy(Dash.Space.sm, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                TABS.forEach { TabItem(it, it.screen == current, if (it.screen == Screen.STATUS) due else emptyList(), onTab, Modifier.fillMaxWidth().height(56.dp)) }
+                TABS.forEach { TabItem(it, it.screen == current, if (it.screen == Screen.STATUS) due else emptyList(), onTab, Modifier.fillMaxWidth().height(56.dp), rail = true) }
             }
             Box(Modifier.fillMaxHeight().width(1.dp).background(Dash.Hairline))
             Box(Modifier.weight(1f).fillMaxHeight().consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Start))) {
@@ -90,49 +93,77 @@ fun MainTabs(current: Screen, onTab: (Screen) -> Unit, content: @Composable () -
             }
         }
     } else {
-        Column(Modifier.fillMaxSize().background(Dash.Background)) {
+        // Under Home the page carries on behind the capsule in Home's own colour, so there is no seam.
+        Column(Modifier.fillMaxSize().background(if (current == Screen.HOME) Dash.HomeBgBottom else Dash.Background)) {
             Box(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))) {
                 content()
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Dash.Hairline))
-            Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(56.dp)) {
-                TABS.forEach { TabItem(it, it.screen == current, if (it.screen == Screen.STATUS) due else emptyList(), onTab, Modifier.weight(1f).fillMaxHeight()) }
+            val shape = RoundedCornerShape(30.dp)
+            Row(
+                Modifier
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(start = 12.dp, end = 12.dp, bottom = 10.dp)
+                    .fillMaxWidth()
+                    .height(60.dp)
+                    .clip(shape)
+                    .background(Color(0xFF121E1B).copy(alpha = 0.85f))
+                    .border(1.dp, Color.White.copy(alpha = 0.08f), shape),
+            ) {
+                TABS.forEach { TabItem(it, it.screen == current, if (it.screen == Screen.STATUS) due else emptyList(), onTab, Modifier.weight(1f).fillMaxHeight(), rail = false) }
             }
         }
     }
 }
 
-/** An icon over a small label, in the accent when on; nothing else marks it. */
+/** An icon over its label, in the accent when on, marked by a short bar: under it in the capsule, beside it on the rail. */
 @Composable
-private fun TabItem(tab: Tab, on: Boolean, due: List<ServiceBook.Status>, onTab: (Screen) -> Unit, modifier: Modifier) {
-    val color by animateColorAsState(if (on) Dash.Accent else Dash.Muted, tween(Dash.Motion.SHORT), label = "tab")
-    Column(
+private fun TabItem(tab: Tab, on: Boolean, due: List<ServiceBook.Status>, onTab: (Screen) -> Unit, modifier: Modifier, rail: Boolean) {
+    val still = rememberReducedMotion()
+    val color by animateColorAsState(if (on) Dash.Emerald else Dash.HomeMuted, tween(if (still) 0 else Dash.Motion.SHORT), label = "tab")
+    Box(
         modifier
             .semantics { selected = on }
             .clickable(role = Role.Tab) { if (!on) onTab(tab.screen) },
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box {
-            Icon(tab.icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
-            if (due.isNotEmpty()) {
-                val late = due.any { it.late }
-                Box(
-                    Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-6).dp)
-                        .heightIn(min = 16.dp).widthIn(min = 16.dp)
-                        .background(if (late) Dash.Danger else Dash.Amber, CircleShape)
-                        .padding(horizontal = 4.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        if (due.size > 9) "9+" else due.size.toString(),
-                        color = if (late) Color.White else Dash.OnAmber,
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 10.sp, fontWeight = FontWeight.Bold),
-                    )
+        Column(
+            Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box {
+                Icon(tab.icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+                if (due.isNotEmpty()) {
+                    val late = due.any { it.late }
+                    Box(
+                        Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-6).dp)
+                            .heightIn(min = 16.dp).widthIn(min = 16.dp)
+                            .background(if (late) Dash.Danger else Dash.Amber, CircleShape)
+                            .padding(horizontal = 4.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            if (due.size > 9) "9+" else due.size.toString(),
+                            color = if (late) Color.White else Dash.OnAmber,
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 10.sp, fontWeight = FontWeight.Bold),
+                        )
+                    }
                 }
             }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                stringResource(tab.label),
+                color = color,
+                style = if (rail) MaterialTheme.typography.labelSmall
+                else MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold),
+                maxLines = 1,
+            )
         }
-        Spacer(Modifier.height(2.dp))
-        Text(stringResource(tab.label), color = color, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        if (on) {
+            if (rail) {
+                Box(Modifier.align(Alignment.CenterStart).width(3.dp).height(32.dp).background(Dash.Emerald, RoundedCornerShape(2.dp)))
+            } else {
+                Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp).width(36.dp).height(3.dp).background(Dash.Emerald, RoundedCornerShape(2.dp)))
+            }
+        }
     }
 }

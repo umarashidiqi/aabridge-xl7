@@ -220,6 +220,9 @@ class CarSession(
 
     private fun release() {
         released = true
+        // Without Android Auto nothing else pauses: the apps leave the car with their display and would
+        // keep playing on the phone.
+        if (appsMode()) dev.caraalink.car.PhoneMedia.pauseAll(context)
         dev.caraalink.car.PhoneMedia.stop()
         runCatching { context.getSystemService(android.os.PowerManager::class.java)?.removeThermalStatusListener(thermalListener) }
         dev.caraalink.diagnostics.PerfStats.endSession(context)
@@ -684,6 +687,7 @@ class CarSession(
                 val out = runCatching { service.launch(component) }.getOrElse { "launch failed: $it" }
                 logger.log("app screen $component on display $id: ${out.replace('\n', ' ')}")
                 ConnectionStateHolder.update { it.copy(appScreen = pkg) }
+                checkDrawn(service, 0, "screen $pkg")
             }.start()
         }
     }
@@ -723,7 +727,8 @@ class CarSession(
             dev.caraalink.car.PhoneMedia.start(context)
             val client = dev.caraalink.appdisplay.AppDisplayClient
             client.refresh(context)
-            val target = pkg ?: appsCurrent ?: homeApp()
+            // The left app of the last drive first, so the last pair (with the right panel's) comes back.
+            val target = pkg ?: appsCurrent ?: AppSettings.appsMainApp(context)?.takeIf { it in client.carApps(context) } ?: homeApp()
             val service = client.service
             val component = target?.let { client.launchComponent(context, it) }
             if (service == null || component == null) {
@@ -734,6 +739,7 @@ class CarSession(
                 return@post
             }
             appsCurrent = target
+            AppSettings.setAppsMainApp(context, target)
             val apps = client.carApps(context)
             val small = AppSettings.sideAppOf(AppSettings.appsSideApp(context), apps, client.navigationApp(context))
             display.showAppsHome(service, AppSettings.appsLayout(context), target, apps, appsActions, small) { id ->
@@ -745,10 +751,50 @@ class CarSession(
                     val out = runCatching { service.launch(component) }.getOrElse { "launch failed: $it" }
                     logger.log("apps home $component on display $id: ${out.replace('\n', ' ')}")
                     ConnectionStateHolder.update { it.copy(appScreen = target) }
+                    checkDrawn(service, 0, "home $target", target) { if (appsCurrent == target) reloadApp() }
                 }.start()
             }
         }
     }
+
+    /**
+     * Two seconds after a launch, what the car's display really holds: the app window, and whether it has
+     * drawn. A black car screen shows as DRAW_PENDING, NO_SURFACE or none (a 2026-12-21 drive: YouTube's
+     * Chrome tab and a Facebook pulled over from the phone, both DRAW_PENDING). Then: the app's state into
+     * the log, a redraw, and if it is still black, [reload] -- the reload button's close-and-open -- at most
+     * once a minute per app, so a slow one is not reopened over and over. Called on the launch's own thread.
+     */
+    private fun checkDrawn(
+        service: dev.caraalink.appdisplay.IAppDisplay,
+        slot: Int,
+        what: String,
+        pkg: String? = null,
+        reload: (() -> Unit)? = null,
+    ) {
+        fun look(): String? {
+            runCatching { Thread.sleep(DRAWN_CHECK_MS) }
+            if (released) return null
+            return runCatching { service.drawnIn(slot) }.getOrElse { "unknown ($it)" }
+                .also { logger.log("apps check $what slot $slot: $it") }
+        }
+        if (drawnOk(look() ?: return)) return
+        val app = runCatching { service.appStateIn(slot) }.getOrElse { "unknown ($it)" }
+        val redraw = runCatching { service.redrawIn(slot) }.getOrElse { it.toString() }
+        logger.log("apps check $what slot $slot: not drawing ($app), redraw $redraw")
+        if (drawnOk(look() ?: return) || reload == null || pkg == null) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        val last = synchronized(autoReloaded) { autoReloaded[pkg] }
+        if (last != null && now - last < AUTO_RELOAD_GAP_MS) {
+            logger.log("apps check $what slot $slot: still black, reopened less than a minute ago -- left as is")
+            return
+        }
+        synchronized(autoReloaded) { autoReloaded[pkg] = now }
+        logger.log("apps check $what slot $slot: still black, reopening $pkg")
+        main.post { if (!released) reload() }
+    }
+
+    /** When each app was last reopened by [checkDrawn] itself. */
+    private val autoReloaded = HashMap<String, Long>()
 
     /** The app in the dashboard's small panel (the shell's display slot 1), once one is there. */
     @Volatile var sideApp: String? = null
@@ -775,6 +821,7 @@ class CarSession(
                 Thread {
                     val out = runCatching { service.launchIn(1, component) }.getOrElse { "launch failed: $it" }
                     logger.log("apps side $component on display $id: ${out.replace('\n', ' ')}")
+                    checkDrawn(service, 1, "side $pkg", pkg) { if (sideApp == pkg) reloadSideApp() }
                 }.start()
             }
         }
@@ -793,6 +840,7 @@ class CarSession(
         fun go(slot: Int) = Thread {
             val out = runCatching { service.viewIn(slot, uri, nav) }.getOrElse { "failed: $it" }
             logger.log("apps navigate (slot $slot): ${out.replace('\n', ' ')}")
+            checkDrawn(service, slot, "navigate $nav")
         }.start()
         if (appsCurrent == nav) return@post go(0)
         display.showSideApp(service, nav) { id ->
@@ -813,6 +861,17 @@ class CarSession(
         }.start()
     }
 
+    /** The same for the second app (the two-app layout's right panel, the shell's slot 1). */
+    private fun reloadSideApp() {
+        val pkg = sideApp ?: return
+        val service = dev.caraalink.appdisplay.AppDisplayClient.service ?: return
+        Thread {
+            val out = runCatching { service.forceStop(pkg) }.getOrElse { it.toString() }
+            logger.log("apps side: reload $pkg ($out)")
+            main.post { openSideApp(pkg, remember = false) }
+        }.start()
+    }
+
     /** Waiting on the apps service: try again while the car still says it is not ready. */
     private val appsRetry = Runnable {
         if (!released && appsMode() && display.mode == CarDisplay.Mode.STATUS && display.screen == CarScreen.APPS_NOT_READY) openAppsHome()
@@ -824,6 +883,8 @@ class CarSession(
             onApp = { sendToService(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP, it) },
             onSideApp = { sendToService(dev.caraalink.service.UsbLinkForegroundService.ACTION_SHOW_APP, it, side = true) },
             onReload = { reloadApp() },
+            onReloadSide = { reloadSideApp() },
+            onBackIn = { display.appBack(it) },
             onNavigate = { navigateTo(it) },
             onHome = { homeApp()?.let { openAppsHome(it) } },
             onBack = { display.appBack() },
@@ -994,6 +1055,16 @@ class CarSession(
     companion object {
         private const val TAG = "CarSession"
         /** How often the car checks again for the apps service while it says it is not ready. */
+        /** How long after a launch (and after a redraw) [checkDrawn] looks at the car's display. */
+        private const val DRAWN_CHECK_MS = 2_000L
+        private const val AUTO_RELOAD_GAP_MS = 60_000L
+
+        /** False for a [checkDrawn] state that leaves the car screen black: nothing drawn, or no app at all. */
+        internal fun drawnOk(state: String): Boolean {
+            val words = state.split(' ')
+            if (state == "none" || state == "no display") return false
+            return words.none { it == "DRAW_PENDING" || it == "COMMIT_DRAW_PENDING" || it == "NO_SURFACE" }
+        }
         private const val APPS_RETRY_MS = 2_000L
         private const val APPSTATUS_BACKGROUND = 0x20030
         private const val MAX_PULL_QUEUE = 2

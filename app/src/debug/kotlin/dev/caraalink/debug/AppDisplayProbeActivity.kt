@@ -98,7 +98,7 @@ class AppDisplayProbeActivity : Activity() {
         val apps = AppDisplayClient.carApps(this)
         // The rail's switch opens the app for real, as CarSession does.
         lateinit var open: (String) -> Unit
-        // --es home full|panel|dashboard: the car without Android Auto in that layout, as CarSession opens it.
+        // --es home full|panel|dashboard|two: the car without Android Auto in that layout, as CarSession opens it.
         val home = intent.getStringExtra("home")?.let { dev.caraalink.settings.AppSettings.appsLayoutOf(it) }
         var layout = home
         if (home != null) Log.i(TAG, "phone media: ${dev.caraalink.car.PhoneMedia.start(this)}")
@@ -113,6 +113,8 @@ class AppDisplayProbeActivity : Activity() {
                     onApp = { Log.i(TAG, "home: app $it"); open(it) },
                     onHome = { Log.i(TAG, "home: home"); open(apps.first()) },
                     onBack = { Log.i(TAG, "home: back"); display.appBack() },
+                    onBackIn = { slot -> Log.i(TAG, "home: back in $slot"); display.appBack(slot) },
+                    onReloadSide = { Log.i(TAG, "home: reload side") },
                     onAndroidAuto = { Log.i(TAG, "home: android auto") },
                     onSideApp = { side ->
                         Log.i(TAG, "home: side $side")
