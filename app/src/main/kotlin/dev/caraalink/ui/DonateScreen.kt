@@ -183,7 +183,7 @@ fun DonateScreen(onBack: (() -> Unit)?, onUnlocked: () -> Unit) {
                     Text(it, color = Dash.Amber, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                 }
             }
-            SupportCard(Modifier.padding(bottom = 8.dp))
+            SupportCard(Modifier.padding(bottom = 8.dp), donated = true)
         }
     }
 

@@ -753,7 +753,7 @@
     <string name="settings_autoconnect_switch_hint">On for the car Bluetooth you choose</string>
     <string name="settings_festive_switch_hint">Decorations and wishes on holidays, a greeting every day</string>
     <string name="settings_contact">Contact the maker</string>
-    <string name="settings_contact_hint">Include the phone code if it is about a donation</string>
+    <string name="settings_contact_hint">WhatsApp is quickest. Your phone code is filled in for you.</string>
 
     <!-- Settings › Advanced (ui/AdvancedScreen.kt) -->
     <string name="adv_intro">You rarely need to change these. If unsure, leave the defaults.</string>
@@ -874,4 +874,8 @@
     <string name="look_wallpaper">Wallpaper</string>
     <string name="car_apps_needs_android11">Needs Android 11 or newer. Phone apps on the car are set up over Wireless debugging, which Android %1$s does not have.</string>
     <string name="mode_apps_needs_android11">Needs Android 11+</string>
+    <string name="support_whatsapp">WhatsApp</string>
+    <string name="support_wa_donated">Hi, I have donated to AA Bridge CarbitLink with phone code %1$s.\n\n(write your question here)</string>
+    <string name="support_wa_help">Hi, I need help with AA Bridge CarbitLink. My phone code is %1$s.\n\n(write your question here)</string>
+    <string name="support_wa_footer">Version %1$s · %2$s, Android %3$s</string>
 </resources>

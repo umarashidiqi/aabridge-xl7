@@ -456,7 +456,8 @@ private fun SettingsRow(icon: Painter, tint: Color, label: String, supporting: S
     }
 }
 
-/** Hubungi pembuat, with Email, Discord and Facebook as buttons under the line. */
+/** Hubungi pembuat, with WhatsApp, Email, Discord and Facebook as buttons under the line. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun ContactRow() {
     val context = LocalContext.current
@@ -469,8 +470,13 @@ private fun ContactRow() {
             Text(stringResource(R.string.settings_contact), color = Dash.Text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.settings_contact_hint), color = Dash.HomeMuted, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp))
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Four chips wrap onto a second line on a narrow phone.
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 listOf(
+                    R.string.support_whatsapp to { openSupportWhatsApp(context, donated = false) },
                     R.string.support_email to { openSupportEmail(context) },
                     R.string.support_discord to { openSupportDiscord(context) },
                     R.string.support_facebook to { openSupportFacebook(context) },

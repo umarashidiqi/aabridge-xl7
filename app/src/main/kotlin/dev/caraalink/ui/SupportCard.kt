@@ -50,13 +50,16 @@ const val SUPPORT_DISCORD_NAME = "umarasik"
 const val SUPPORT_DISCORD_ID = "593383394919055384"
 const val SUPPORT_FACEBOOK_NAME = "umarashidiqi"
 const val SUPPORT_FACEBOOK_URL = "https://www.facebook.com/$SUPPORT_FACEBOOK_NAME"
+const val SUPPORT_WHATSAPP = "6285186168391"
+const val SUPPORT_WHATSAPP_NAME = "+62 851-8616-8391"
 
 /**
- * Where to get help: email, prefilled with the version and the phone's code so a donation or a
- * bug can be found, Discord and Facebook. Shown in Settings, on the donation page and under the FAQ.
+ * Where to get help: WhatsApp and email, prefilled with the phone's code so a donation or a bug can be
+ * found, then Discord and Facebook. Shown in Settings, on the donation page and under the FAQ.
+ * [donated]: opened from the donation page, so the WhatsApp message says the donation was made.
  */
 @Composable
-fun SupportCard(modifier: Modifier = Modifier, initiallyOpen: Boolean = false) {
+fun SupportCard(modifier: Modifier = Modifier, initiallyOpen: Boolean = false, donated: Boolean = false) {
     val context = LocalContext.current
     // Folded to one quiet line by default; the contacts are a tap away, not in the way.
     var open by rememberSaveable { mutableStateOf(initiallyOpen) }
@@ -86,6 +89,8 @@ fun SupportCard(modifier: Modifier = Modifier, initiallyOpen: Boolean = false) {
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.support_hint), color = Dash.Muted, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(12.dp))
+        ContactRow(androidx.compose.ui.res.painterResource(R.drawable.ic_chat), stringResource(R.string.support_whatsapp), SUPPORT_WHATSAPP_NAME) { openSupportWhatsApp(context, donated) }
+        Spacer(Modifier.height(8.dp))
         ContactRow(Icons.Rounded.Email, stringResource(R.string.support_email), SUPPORT_EMAIL) { openSupportEmail(context) }
         Spacer(Modifier.height(8.dp))
         ContactRow(Icons.Rounded.Face, stringResource(R.string.support_discord), SUPPORT_DISCORD_NAME) { openSupportDiscord(context) }
@@ -106,6 +111,24 @@ fun openSupportEmail(context: android.content.Context) {
     runCatching { context.startActivity(Intent.createChooser(mail, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         .onFailure { copy(context, SUPPORT_EMAIL) }
 }
+
+/**
+ * A WhatsApp chat with the maker, the message already holding this phone's code (and, from the donation
+ * page, that the donation was made), so it can be matched without asking. wa.me opens the app, or the
+ * browser without it; the number is copied when neither can.
+ */
+fun openSupportWhatsApp(context: android.content.Context, donated: Boolean) {
+    val code = Donation.deviceCode(context)
+    val text = context.getString(if (donated) R.string.support_wa_donated else R.string.support_wa_help, code) + "\n\n" +
+        context.getString(R.string.support_wa_footer, BuildConfig.VERSION_NAME, android.os.Build.MODEL, android.os.Build.VERSION.RELEASE)
+    runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(whatsAppUrl(SUPPORT_WHATSAPP, text))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }.onFailure { copy(context, SUPPORT_WHATSAPP_NAME) }
+}
+
+/** wa.me link to [number] with [text] typed in; spaces as %20, since WhatsApp shows a "+" literally. */
+fun whatsAppUrl(number: String, text: String): String =
+    "https://wa.me/$number?text=" + java.net.URLEncoder.encode(text, "UTF-8").replace("+", "%20")
 
 /** The maker on Discord: the name copied first, since the profile link needs the app or a signed-in browser. */
 fun openSupportDiscord(context: android.content.Context) {
@@ -130,7 +153,11 @@ private fun copy(context: android.content.Context, text: String) {
 }
 
 @Composable
-private fun ContactRow(icon: ImageVector, label: String, value: String, onClick: () -> Unit) {
+private fun ContactRow(icon: ImageVector, label: String, value: String, onClick: () -> Unit) =
+    ContactRow(androidx.compose.ui.graphics.vector.rememberVectorPainter(icon), label, value, onClick)
+
+@Composable
+private fun ContactRow(icon: androidx.compose.ui.graphics.painter.Painter, label: String, value: String, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()

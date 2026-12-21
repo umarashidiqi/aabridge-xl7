@@ -23,6 +23,8 @@
 - Beranda, tab Status dan Pengaturan didesain ulang. Halaman **Lanjutan** dan **Tampilan Android
   Auto** kini rapi per bagian, dengan preset video Lancar / Jernih / Manual dan pratinjau layar mobil.
 - Cek pembaruan otomatis pindah ke Pengaturan › Tentang aplikasi.
+- **Hubungi pembuat lewat WhatsApp** (Pengaturan › Bantuan, halaman Dukung, FAQ): chat langsung terbuka
+  dengan kode HP Anda di pesannya, jadi donasi atau masalahnya bisa langsung dicek.
 
 ## Perbaikan
 - Sambung ulang lebih andal setelah mesin dimatikan tanpa memutus dari HP: kalau head unit diam di

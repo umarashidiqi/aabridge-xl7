@@ -748,7 +748,7 @@
     <string name="settings_autoconnect_switch_hint">Nyala untuk Bluetooth mobil yang Anda pilih</string>
     <string name="settings_festive_switch_hint">Hiasan dan ucapan saat hari raya, sapaan setiap hari</string>
     <string name="settings_contact">Hubungi pembuat</string>
-    <string name="settings_contact_hint">Sertakan kode HP kalau soal donasi</string>
+    <string name="settings_contact_hint">WhatsApp paling cepat. Kode HP ikut terkirim otomatis.</string>
 
     <!-- Settings › Advanced (ui/AdvancedScreen.kt) -->
     <string name="adv_intro">Pengaturan ini jarang perlu diubah. Kalau ragu, biarkan seperti bawaan.</string>
@@ -869,4 +869,8 @@
     <string name="look_wallpaper">Wallpaper</string>
     <string name="car_apps_needs_android11">Butuh Android 11 atau lebih baru. Aplikasi HP di mobil disiapkan lewat Wireless debugging, yang belum ada di Android %1$s.</string>
     <string name="mode_apps_needs_android11">Butuh Android 11+</string>
+    <string name="support_whatsapp">WhatsApp</string>
+    <string name="support_wa_donated">Halo, saya sudah donasi AA Bridge CarbitLink dengan kode HP %1$s.\n\n(tulis pertanyaannya di sini)</string>
+    <string name="support_wa_help">Halo, saya butuh bantuan AA Bridge CarbitLink. Kode HP saya %1$s.\n\n(tulis pertanyaannya di sini)</string>
+    <string name="support_wa_footer">Versi %1$s · %2$s, Android %3$s</string>
 </resources>
