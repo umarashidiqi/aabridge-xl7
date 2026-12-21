@@ -211,18 +211,41 @@ object HotspotDiscovery {
      * Sends the "connect back to me" hello on the port the car advertised. That port is not always
      * [CarHello.PORT]: a logged drive answered on `10931`, and sending to the default there looked
      * exactly like a car refusing to connect.
+     *
+     * When that port stays silent the other hello port is tried too: after the engine was switched
+     * off mid-session (no disconnect from the phone), the XL7 advertised 10930, took the connection
+     * and never answered -- for 15 minutes -- while a hello that happened to reach 10931 was
+     * answered at once. Returns [CarHello.ANSWER] if any port answered, else [CarHello.NO_REPLY] if
+     * one took the connection, else the last reply (null when nothing could be reached).
      */
-    fun greet(target: CarEndpoint, local: Inet4Address?, log: (String) -> Unit, cancelled: () -> Boolean = { false }): Int? {
-        if (cancelled()) return null
-        val reply = CarHello.probe(target.host, local, CarHello.CARBITLINK_PACKAGE, port = target.port)
-        val what = when (reply) {
-            null -> "no connection"
-            CarHello.NO_REPLY -> "connected, no reply"
-            else -> "reply=0x%08X".format(reply)
+    fun greet(
+        target: CarEndpoint,
+        local: Inet4Address?,
+        log: (String) -> Unit,
+        cancelled: () -> Boolean = { false },
+        ports: List<Int> = helloPorts(target.port),
+    ): Int? {
+        var result: Int? = null
+        for (port in ports) {
+            if (cancelled()) break
+            val reply = CarHello.probe(target.host, local, CarHello.CARBITLINK_PACKAGE, port = port)
+            val what = when (reply) {
+                null -> "no connection"
+                CarHello.NO_REPLY -> "connected, no reply"
+                else -> "reply=0x%08X".format(reply)
+            }
+            log("hotspot: hello to ${target.host}:$port -> $what")
+            if (reply == CarHello.ANSWER) return reply
+            if (result != CarHello.NO_REPLY) result = reply
         }
-        log("hotspot: hello to ${target.host}:${target.port} -> $what")
-        return reply
+        return result
     }
+
+    /** The advertised port first, then the other hello ports; 10922 is the PXC port, not a hello one. */
+    fun helloPorts(advertised: Int): List<Int> =
+        (listOf(advertised) + HELLO_PORTS.filter { it != CONTROL_PORT }).distinct()
+
+    private const val CONTROL_PORT = 10922
 
     /**
      * When to look for the car again after [attempt], or null to stop. A car that took the hello's
@@ -268,13 +291,16 @@ object HotspotDiscovery {
             override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) = Unit
             override fun onServiceLost(service: NsdServiceInfo) = Unit
             override fun onServiceFound(service: NsdServiceInfo) {
+                // Every advertisement, not just the one resolved first: a car may announce a stale
+                // service beside a live one after the engine was switched off mid-session.
+                log("mDNS: found '${service.serviceName}'")
                 @Suppress("DEPRECATION")
                 nsd.resolveService(service, object : NsdManager.ResolveListener {
                     override fun onResolveFailed(service: NsdServiceInfo, errorCode: Int) =
                         log("mDNS: resolve failed $errorCode")
                     override fun onServiceResolved(service: NsdServiceInfo) {
                         val address = service.host?.hostAddress ?: return
-                        log("mDNS: '${service.serviceName}' at $address:${service.port}")
+                        log("mDNS: '${service.serviceName}' at $address:${service.port}${txt(service)}")
                         // The advertised port is the one the car actually listens on; 10930 is only
                         // the documented default and a real head unit answered on 10931.
                         finish(CarEndpoint(address, service.port))
@@ -294,6 +320,14 @@ object HotspotDiscovery {
     }
 
     private const val SERVICE_TYPE = "_EasyConn._tcp."
+
+    /** The TXT record as ` txt={k=v, ...}`, values cut short; empty when there is none. */
+    private fun txt(service: NsdServiceInfo): String = runCatching {
+        val attrs = service.attributes
+        if (attrs.isEmpty()) "" else attrs.entries.joinToString(", ", " txt={", "}") { (k, v) ->
+            "$k=${v?.let { String(it, Charsets.UTF_8).take(40) }.orEmpty()}"
+        }
+    }.getOrDefault("")
 
     /** Interfaces a car can never appear on: Wi-Fi Direct, loopback and mobile data. */
     private val EXCLUDED_PREFIXES = listOf("p2p", "lo", "rmnet", "dummy", "tun", "ccmni", "clat")

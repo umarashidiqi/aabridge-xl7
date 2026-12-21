@@ -215,6 +215,12 @@ From live logs on one car, not from decompiled code.
 - Joins a phone hotspot (Android `wlan1`, 192.168.43.x and 192.168.126.x), announces
   `_EasyConn._tcp` on 10931, answers the hello with `0x70000011` and connects back to 10922, 10921 and
   10920 within about 100 ms. The first one or two hellos after it joins can get no connection.
+- After the engine is switched off mid-session (phone not disconnected first; the phone sees
+  `No route to host` on 10922), the next start often advertises `_EasyConn._tcp` on 10930, accepts the
+  hello's connection and never answers -- for up to 15 minutes in the logs of 2026-12-17..21 (116 silent
+  hellos on 10930, 1 on 10931). The one hello that reached 10931 in that state was answered at once, so
+  the phone now tries the other hello port when the advertised one is silent. Hypothesis until a drive
+  log shows 10930 silent followed by 10931 answering.
 - `CONFIG_CAPTURE`: 1024×600, encoder 2 (H.264), 4 194 304 bps, fps 0, orientation 1, no extended
   protocol. 600 is not a multiple of 16, so the stream is 1024×592.
 - Android Auto 18.1 on Android 10 refuses to run ("This phone no longer supports Android Auto");
@@ -268,6 +274,12 @@ Facts read from the phone app, for interoperability:
   With the head unit switched to its BT Music app, NEXT, PREVIOUS, PLAY and PAUSE all arrived over AVRCP.
   The switch itself made the head unit send one PLAY_PAUSE over AVRCP, so a lone pause right after
   pressing Home is the head unit, not a button.
+- Observed on the XL7 (2026-12-18, `car-apps` test build, mode without Android Auto: Spotify and YouTube on
+  the car's virtual display): the same. Over a whole session no `0x00010350` and no mirror key event; Uji
+  tombol setir, open for a minute while NEXT, PREVIOUS and volume were pressed, saw one `PAUSE` over AVRCP
+  only, and Spotify did not change songs. Android Auto mode the same. With the head unit's BT Music source,
+  NEXT and PREVIOUS work. The driver's controls in this mode are the on-screen previous/play/next on the
+  dashboard's now-playing card.
 - `0x00010460` C2P `{"runStatus": 4177}` arrives when the head unit puts CarbitLink in the background
   (Home, BT Music) and `{"runStatus": 4176}` when CarbitLink is in front again; the mirror data stream
   closes and reopens with it. AA Bridge only logs these.

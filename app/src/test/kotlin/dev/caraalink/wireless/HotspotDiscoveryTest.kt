@@ -2,6 +2,10 @@ package dev.caraalink.wireless
 
 import java.net.Inet4Address
 import java.net.InetAddress
+import java.net.ServerSocket
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.concurrent.thread
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -94,6 +98,60 @@ class HotspotDiscoveryTest {
             "the hello must name the advertised port: $lines",
             lines.any { it.contains("hello to 10.240.124.149:10931") },
         )
+    }
+
+    @Test
+    fun aSilentAdvertisedPortFallsBackToTheOtherHelloPort() {
+        assertEquals(listOf(10930, 10931), HotspotDiscovery.helloPorts(10930))
+        assertEquals(listOf(10931, 10930), HotspotDiscovery.helloPorts(10931))
+        assertEquals(listOf(12345, 10931, 10930), HotspotDiscovery.helloPorts(12345))
+    }
+
+    @Test
+    fun theHelloMovesOnWhenTheAdvertisedPortTakesTheConnectionAndSaysNothing() {
+        // After the engine was switched off mid-session the XL7 advertised 10930, accepted and stayed
+        // silent, while 10931 answered. Two local sockets stand in for those two ports.
+        val silent = ServerSocket(0)
+        thread(isDaemon = true) { runCatching { silent.accept() } }
+        val answering = ServerSocket(0)
+        thread(isDaemon = true) {
+            runCatching {
+                answering.accept().use { s ->
+                    s.getInputStream().read(ByteArray(4096))
+                    s.getOutputStream().write(
+                        ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN).putInt(CarHello.ANSWER).array(),
+                    )
+                }
+            }
+        }
+        val lines = mutableListOf<String>()
+
+        val reply = HotspotDiscovery.greet(
+            HotspotDiscovery.CarEndpoint("127.0.0.1", silent.localPort), null, { lines += it },
+            ports = listOf(silent.localPort, answering.localPort),
+        )
+
+        assertEquals(CarHello.ANSWER, reply)
+        assertTrue(lines.any { it.contains(":${silent.localPort} -> connected, no reply") })
+        assertTrue(lines.any { it.contains(":${answering.localPort} -> reply=0x70000011") })
+        silent.close()
+        answering.close()
+    }
+
+    @Test
+    fun aCarSilentOnEveryPortIsReportedSilentNotMissing() {
+        val silent = ServerSocket(0)
+        thread(isDaemon = true) { runCatching { silent.accept() } }
+        val closed = ServerSocket(0).also { it.close() }.localPort
+
+        val reply = HotspotDiscovery.greet(
+            HotspotDiscovery.CarEndpoint("127.0.0.1", silent.localPort), null, { },
+            ports = listOf(silent.localPort, closed),
+        )
+
+        // Silent keeps the long retry schedule even though the second port had nothing on it.
+        assertEquals(CarHello.NO_REPLY, reply)
+        silent.close()
     }
 
     @Test
