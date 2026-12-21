@@ -40,3 +40,13 @@ class AppStateTest {
         assertEquals("?", AppDisplayService.frozenOf(processes, "com.facebook.katana"))
     }
 }
+
+class SupportedTest {
+    @org.junit.Test
+    fun carAppsNeedAndroid11() {
+        // Android 10 has no Wireless debugging, so the service could never be started there.
+        org.junit.Assert.assertFalse(AppDisplayClient.supportedOn(29))
+        org.junit.Assert.assertTrue(AppDisplayClient.supportedOn(30))
+        org.junit.Assert.assertTrue(AppDisplayClient.supportedOn(35))
+    }
+}

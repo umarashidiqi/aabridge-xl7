@@ -244,10 +244,7 @@
     <string name="settings_share_hint">Kirim link ke sesama pemilik mobil dengan head unit CarbitLink</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto dan YouTube di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya). Unduh: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">Yang baru di versi ini</string>
-    <string name="whats_new">• Cek donasi tetap berhasil walau jaringan seluler memblokir server donasi
-• Petunjuk donasi lebih jelas: tulis kode HP di kolom Pesan Saweria, dan apa yang dilakukan kalau lupa
-• Dari 1.20.1: tidak ada lagi layar hijau di Android Auto setelah tersambung ulang
-• Selengkapnya di Pengaturan › Riwayat perubahan</string>
+    <string name="whats_new">• Mode baru Tanpa AA: YouTube, Spotify, Maps, WhatsApp dan aplikasi HP lain langsung di layar mobil, HP tetap bisa dipakai (Android 11+)\n• Empat tata letak di mobil: Dashboard, Dua aplikasi, Panel dan Layar penuh\n• Beranda, Status dan Pengaturan tampil baru\n• Sambung ulang lebih andal setelah mesin dimatikan tanpa memutus dari HP</string>
     <string name="settings_donate_again">Donasi lagi</string>
     <string name="whats_new_support_again">Dukung lagi ♥</string>
     <string name="donate_again_thanks">Terima kasih sudah mendukung lagi!</string>
@@ -870,4 +867,6 @@
     <string name="look_apps_sub">Diatur di Android Auto, tampil di mobil saat tersambung berikutnya</string>
     <string name="look_apps_order">Urutan aplikasi</string>
     <string name="look_wallpaper">Wallpaper</string>
+    <string name="car_apps_needs_android11">Butuh Android 11 atau lebih baru. Aplikasi HP di mobil disiapkan lewat Wireless debugging, yang belum ada di Android %1$s.</string>
+    <string name="mode_apps_needs_android11">Butuh Android 11+</string>
 </resources>

@@ -580,12 +580,21 @@ private fun HomeModes(mode: AppSettings.CarMode, onMode: (AppSettings.CarMode) -
             Triple(R.drawable.ic_grid, R.string.mode_apps, R.string.mode_apps_sub),
         ).forEachIndexed { i, (icon, label, sub) ->
             val card = AppSettings.CarMode.entries[i]
+            // Without Android Auto needs Android 11 (Wireless debugging): on 10 it says so instead of failing later.
+            val unavailable = card == AppSettings.CarMode.APPS && !dev.caraalink.appdisplay.AppDisplayClient.supported
             ModeCard(
-                painterResource(icon), stringResource(label), stringResource(sub),
+                painterResource(icon), stringResource(label), stringResource(if (unavailable) R.string.mode_apps_needs_android11 else sub),
                 selected = card == mode,
                 attention = card == AppSettings.CarMode.APPS && mode == card && apps != dev.caraalink.appdisplay.AppDisplayClient.Status.READY,
                 modifier = Modifier.weight(1f),
-            ) { if (card != mode) onMode(card) }
+            ) {
+                when {
+                    unavailable -> android.widget.Toast.makeText(
+                        context, context.getString(R.string.car_apps_needs_android11, android.os.Build.VERSION.RELEASE), android.widget.Toast.LENGTH_LONG,
+                    ).show()
+                    card != mode -> onMode(card)
+                }
+            }
         }
     }
 }

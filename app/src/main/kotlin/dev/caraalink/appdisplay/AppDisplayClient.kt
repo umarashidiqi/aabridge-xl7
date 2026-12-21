@@ -319,6 +319,13 @@ object AppDisplayClient {
     }
 
     /** Whether Developer options are on at all; Wireless debugging lives there. */
+    /**
+     * Apps on the car needs Android 11: the service is started over Wireless debugging, which Android 10
+     * does not have (and a few display flags it uses arrived in 11-13). On 10 the setup could only fail.
+     */
+    fun supportedOn(sdk: Int): Boolean = sdk >= android.os.Build.VERSION_CODES.R
+    val supported: Boolean get() = supportedOn(android.os.Build.VERSION.SDK_INT)
+
     fun developerOptionsOn(context: Context): Boolean =
         Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
 

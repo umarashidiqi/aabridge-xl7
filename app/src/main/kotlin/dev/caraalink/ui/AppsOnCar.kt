@@ -37,6 +37,13 @@ import dev.caraalink.ui.theme.Dash
 @Composable
 fun CarAppsSettings() {
     val context = LocalContext.current
+    if (!AppDisplayClient.supported) {
+        Text(
+            stringResource(R.string.car_apps_needs_android11, android.os.Build.VERSION.RELEASE),
+            color = Dash.Amber, style = MaterialTheme.typography.bodyMedium,
+        )
+        return
+    }
     var on by remember { mutableStateOf(dev.caraalink.settings.AppSettings.carAppsOn(context)) }
     ChoiceRow(
         listOf(stringResource(R.string.look_prayer_off), stringResource(R.string.look_prayer_on)),
