@@ -83,17 +83,18 @@
     <string name="donate_copy_short">Copy</string>
     <string name="donate_code_copied">Phone code copied</string>
     <string name="donate_step1">Tap Donate on Saweria; the code is copied for you.</string>
-    <string name="donate_step2">Paste the code in the donation message, at least Rp\u00A05,000.</string>
+    <string name="donate_step2">On Saweria, paste this phone\'s code in the <b>Message</b> field (not the name), then donate at least Rp\u00A05,000. Without the code in the message, the donation cannot be matched automatically.</string>
+    <string name="donate_forgot_note">Donated but forgot to write the code in the message? Tap <b>Forgot the code?</b> below, then enter your Saweria email and the exact amount. If that still fails, send the donation receipt with this phone\'s code through <b>Need help?</b></string>
     <string name="donate_step3">Come back here; the app unlocks on its own.</string>
     <string name="donate_open_saweria">Donate on Saweria</string>
     <string name="donate_check">Check my donation</string>
     <string name="donate_checking">Checking the donation…</string>
     <string name="donate_not_yet">No donation received for this code yet.</string>
-    <string name="donate_failed">Check failed: %1$s. Make sure the phone is online.</string>
+    <string name="donate_failed">Check failed: %1$s. Make sure the phone is online. If it keeps failing, this network may block the donation server: try another Wi-Fi, or set Private DNS to dns.google (Settings → Network → Private DNS).</string>
     <string name="donate_thanks">Thanks for your support! The app is unlocked.</string>
     <string name="donate_claim_open">Donated but forgot to write the code?</string>
     <string name="donate_claim_short">Forgot the code?</string>
-    <string name="donate_claim_hint">Enter the email you used on Saweria and the exact amount. One donation unlocks one phone.</string>
+    <string name="donate_claim_hint">Enter the email you used to donate on Saweria and the exact amount, without dots (for example 10000). One donation unlocks one phone. If it still fails, send the donation receipt with this phone\'s code through Need help?</string>
     <string name="donate_claim_email">Email on Saweria</string>
     <string name="donate_claim_amount">Amount donated (Rp)</string>
     <string name="donate_claim_send">Unlock</string>
@@ -238,8 +239,9 @@
     <string name="settings_share_hint">Send the link to other owners of cars with a CarbitLink head unit</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto and YouTube on CarbitLink head units (Suzuki XL7, Ertiga and more). Download: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">What\'s new in this version</string>
-    <string name="whats_new">• No more green screen in Android Auto after the car link reconnects: the last picture stays up until the video is back
-• Status tab, bottom bar, new side panel, Nearby and Podcasts from 1.20.0
+    <string name="whats_new">• Checking a donation works even when the mobile network blocks the donation server
+• Clearer donation steps: put the phone\'s code in Saweria\'s Message field, and what to do if you forgot
+• From 1.20.1: no more green screen in Android Auto after a reconnect
 • More in Settings › Changelog</string>
     <string name="settings_donate_again">Donate again</string>
     <string name="whats_new_support_again">Support again ♥</string>

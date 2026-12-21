@@ -87,17 +87,18 @@
     <string name="donate_copy_short">Salin</string>
     <string name="donate_code_copied">Kode HP disalin</string>
     <string name="donate_step1">Ketuk Donasi di Saweria, kode HP tersalin otomatis.</string>
-    <string name="donate_step2">Tempel kode di pesan donasi, minimal Rp\u00A05.000.</string>
+    <string name="donate_step2">Di Saweria, tempel kode HP ini di kolom <b>Pesan</b> (bukan di nama), lalu donasi minimal Rp\u00A05.000. Tanpa kode di pesan, donasi tidak bisa dikenali otomatis.</string>
+    <string name="donate_forgot_note">Sudah donasi tapi lupa menulis kode di pesan? Ketuk <b>Lupa tulis kode?</b> di bawah, lalu isi email Saweria dan jumlah donasi persis. Kalau tetap tidak bisa, kirim bukti donasi beserta kode HP ini lewat <b>Butuh bantuan?</b></string>
     <string name="donate_step3">Kembali ke sini, aplikasi terbuka sendiri.</string>
     <string name="donate_open_saweria">Donasi di Saweria</string>
     <string name="donate_check">Cek donasi saya</string>
     <string name="donate_checking">Mengecek donasi…</string>
     <string name="donate_not_yet">Donasi untuk kode ini belum diterima.</string>
-    <string name="donate_failed">Gagal mengecek: %1$s. Pastikan HP terhubung ke internet.</string>
+    <string name="donate_failed">Gagal mengecek: %1$s. Pastikan HP terhubung ke internet. Kalau tetap gagal, jaringan ini mungkin memblokir server donasi: coba Wi-Fi lain, atau atur DNS pribadi ke dns.google (Pengaturan → Jaringan → DNS pribadi).</string>
     <string name="donate_thanks">Terima kasih atas dukungannya! Aplikasi sudah terbuka.</string>
     <string name="donate_claim_open">Sudah donasi tapi lupa menulis kode HP?</string>
     <string name="donate_claim_short">Lupa tulis kode?</string>
-    <string name="donate_claim_hint">Isi email yang dipakai di Saweria dan jumlah donasi persis. Satu donasi hanya bisa membuka satu HP.</string>
+    <string name="donate_claim_hint">Isi email yang Anda pakai saat donasi di Saweria dan jumlah donasi persis, tanpa titik (misalnya 10000). Satu donasi hanya bisa membuka satu HP. Kalau tetap gagal, kirim bukti donasi beserta kode HP ini lewat Butuh bantuan?</string>
     <string name="donate_claim_email">Email di Saweria</string>
     <string name="donate_claim_amount">Jumlah donasi (Rp)</string>
     <string name="donate_claim_send">Buka kunci</string>
@@ -243,8 +244,9 @@
     <string name="settings_share_hint">Kirim link ke sesama pemilik mobil dengan head unit CarbitLink</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto dan YouTube di head unit CarbitLink (Suzuki XL7, Ertiga, dan lainnya). Unduh: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">Yang baru di versi ini</string>
-    <string name="whats_new">• Tidak ada lagi layar hijau di Android Auto setelah koneksi ke mobil tersambung ulang: gambar terakhir tetap tampil sampai video kembali normal
-• Tab Status, bar bawah, panel samping baru, Terdekat dan Podcast dari 1.20.0
+    <string name="whats_new">• Cek donasi tetap berhasil walau jaringan seluler memblokir server donasi
+• Petunjuk donasi lebih jelas: tulis kode HP di kolom Pesan Saweria, dan apa yang dilakukan kalau lupa
+• Dari 1.20.1: tidak ada lagi layar hijau di Android Auto setelah tersambung ulang
 • Selengkapnya di Pengaturan › Riwayat perubahan</string>
     <string name="settings_donate_again">Donasi lagi</string>
     <string name="whats_new_support_again">Dukung lagi ♥</string>

@@ -166,6 +166,9 @@ fun DonateScreen(onBack: (() -> Unit)?, onUnlocked: () -> Unit) {
                 StepText(1, R.string.donate_step1)
                 StepText(2, R.string.donate_step2)
                 StepText(3, R.string.donate_step3)
+                Spacer(Modifier.height(6.dp))
+                // The one mistake donors make: no code in the message. Say what to do before they hit it.
+                Text(boldText(R.string.donate_forgot_note), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
             }
             Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 GlowButton(stringResource(R.string.donate_open_saweria), {
@@ -229,7 +232,24 @@ private fun StepText(n: Int, res: Int) {
             Text(n.toString(), color = Dash.Accent, style = MaterialTheme.typography.labelMedium)
         }
         Spacer(Modifier.width(12.dp))
-        Text(stringResource(res), color = Dash.Text, style = MaterialTheme.typography.bodyMedium)
+        Text(boldText(res), color = Dash.Text, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** A string resource with its <b> parts in bold (stringResource drops them). */
+@Composable
+private fun boldText(res: Int): androidx.compose.ui.text.AnnotatedString {
+    val text = androidx.compose.ui.platform.LocalContext.current.resources.getText(res)
+    return androidx.compose.ui.text.buildAnnotatedString {
+        append(text.toString())
+        (text as? android.text.Spanned)?.let { spanned ->
+            for (span in spanned.getSpans(0, spanned.length, android.text.style.StyleSpan::class.java)) {
+                if (span.style == android.graphics.Typeface.BOLD) addStyle(
+                    androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = Dash.Text),
+                    spanned.getSpanStart(span), spanned.getSpanEnd(span),
+                )
+            }
+        }
     }
 }
 
