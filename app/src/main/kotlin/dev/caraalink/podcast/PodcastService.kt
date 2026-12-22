@@ -367,11 +367,18 @@ class PodcastService : MediaLibraryService() {
             )
         }
 
-        /** "Resume" from Android Auto or the system media controls: the episode played last, where it stopped. */
+        /** "Resume" from Android Auto or the car: the episode played last, where it stopped. */
         override fun onPlaybackResumption(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            // Media3 makes this service the phone's media-button receiver, so without this a play key from
+            // anywhere (earbuds, a watch, a Bluetooth speaker) started the last episode on the phone by itself,
+            // even after a restart. Only Android Auto or a connected car may resume it.
+            if (controller.packageName != ANDROID_AUTO && !dev.caraalink.connection.ConnectionStateHolder.inCar) {
+                logger().log("podcast resume from ${controller.packageName} ignored: not in the car")
+                return Futures.immediateFailedFuture(UnsupportedOperationException("not in the car"))
+            }
             val last = store.inProgress().firstOrNull()
                 ?: return Futures.immediateFailedFuture(UnsupportedOperationException("nothing played yet"))
             episodes[last.episode.id] = last.episode
@@ -381,6 +388,7 @@ class PodcastService : MediaLibraryService() {
 
     companion object {
         private const val ROOT = "root"
+        private const val ANDROID_AUTO = "com.google.android.projection.gearhead"
         private const val FOLDER_CONTINUE = "folder:continue"
         private const val FOLDER_SUBS = "folder:subscriptions"
         private const val FOLDER_TOP = "folder:top"

@@ -61,6 +61,10 @@ object ConnectionStateHolder {
 
     private val listeners = mutableListOf<(ConnectionSnapshot) -> Unit>()
 
+    /** A car is on the line, by any link and in any mode (not only while video streams). */
+    val inCar: Boolean
+        get() = snapshot.phase != ConnectionPhase.DISCONNECTED && snapshot.phase != ConnectionPhase.ERROR
+
     @Synchronized
     fun update(transform: (ConnectionSnapshot) -> ConnectionSnapshot) {
         snapshot = transform(snapshot)

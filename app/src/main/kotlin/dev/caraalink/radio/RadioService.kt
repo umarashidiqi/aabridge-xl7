@@ -363,11 +363,18 @@ class RadioService : MediaLibraryService() {
             }.toMutableList()
         }
 
-        /** "Resume" from Android Auto or the system media controls: the last station played. */
+        /** "Resume" from Android Auto or the car: the last station played. */
         override fun onPlaybackResumption(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            // Media3 makes this service the phone's media-button receiver, so without this a play key from
+            // anywhere (earbuds, a watch, a Bluetooth speaker) started the last station on the phone by itself,
+            // even after a restart. Only Android Auto or a connected car may resume it.
+            if (controller.packageName != ANDROID_AUTO && !dev.caraalink.connection.ConnectionStateHolder.inCar) {
+                logger().log("radio resume from ${controller.packageName} ignored: not in the car")
+                return Futures.immediateFailedFuture(UnsupportedOperationException("not in the car"))
+            }
             val last = store.recents().firstOrNull()
                 ?: return Futures.immediateFailedFuture(UnsupportedOperationException("nothing played yet"))
             known[last.uuid] = last
@@ -377,6 +384,7 @@ class RadioService : MediaLibraryService() {
 
     companion object {
         private const val ROOT = "root"
+        private const val ANDROID_AUTO = "com.google.android.projection.gearhead"
         private const val FOLDER_FAVORITES = "folder:favorites"
         private const val FOLDER_POPULAR = "folder:popular"
         private const val FOLDER_CATEGORIES = "folder:categories"
