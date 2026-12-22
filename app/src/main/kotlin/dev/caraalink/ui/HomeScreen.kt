@@ -73,6 +73,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
@@ -139,28 +140,37 @@ fun BrandBar(modifier: Modifier = Modifier) {
     }
 }
 
-/** A small "Supporter" pill in the accent, styled like [StatusPill], once this phone has donated. */
+/**
+ * A small "Supporter" pill in the accent, styled like [StatusPill], once this phone has donated. The word
+ * never wraps: where it does not fit (a narrow phone, a large system font) the heart shows alone.
+ */
 @Composable
 fun SupporterBadge(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     if (!Donation.enabled || !remember { Donation.isUnlocked(context) }) return
     val color = Dash.Accent
-    Row(
-        modifier
-            .clip(CircleShape)
-            .background(color.copy(alpha = 0.12f))
-            .border(1.dp, color.copy(alpha = 0.45f), CircleShape)
-            .padding(start = 7.dp, end = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Rounded.Favorite, contentDescription = null, tint = color, modifier = Modifier.size(10.dp))
-        Spacer(Modifier.width(4.dp))
-        // The version line's own size, so the pill sits in the line instead of pushing it apart.
-        Text(
-            stringResource(R.string.supporter_badge),
-            color = color,
-            style = MaterialTheme.typography.bodySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-        )
+    val label = stringResource(R.string.supporter_badge)
+    // The version line's own size, so the pill sits in the line instead of pushing it apart.
+    val style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold)
+    val measurer = rememberTextMeasurer()
+    val labelWidth = with(LocalDensity.current) { remember(label, style, this) { measurer.measure(label, style).size.width.toDp() } }
+    BoxWithConstraints(modifier) {
+        // The padding (7 + 9) and the heart with its gap (10 + 4) around the word.
+        val withLabel = maxWidth >= labelWidth + 30.dp
+        Row(
+            Modifier
+                .clip(CircleShape)
+                .background(color.copy(alpha = 0.12f))
+                .border(1.dp, color.copy(alpha = 0.45f), CircleShape)
+                .padding(start = 7.dp, end = if (withLabel) 9.dp else 7.dp, top = if (withLabel) 0.dp else 4.dp, bottom = if (withLabel) 0.dp else 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.Favorite, contentDescription = label, tint = color, modifier = Modifier.size(10.dp))
+            if (withLabel) {
+                Spacer(Modifier.width(4.dp))
+                Text(label, color = color, style = style, maxLines = 1, softWrap = false)
+            }
+        }
     }
 }
 
@@ -340,7 +350,7 @@ private fun HomeHeader(festive: FestiveDay?) {
                     style = MaterialTheme.typography.headlineSmall.copy(fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp),
                     maxLines = 1,
                 )
-                if (wide) SupporterBadge(Modifier.padding(start = 8.dp))
+                if (wide) SupporterBadge(Modifier.padding(start = 8.dp).weight(1f, fill = false))
             }
             Text(
                 "${AppSettings.carName(context)} • v${dev.caraalink.BuildConfig.VERSION_NAME}",
