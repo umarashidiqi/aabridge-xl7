@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.caraalink.BuildConfig
 import dev.caraalink.R
 import dev.caraalink.donation.Donation
@@ -57,9 +58,17 @@ const val SUPPORT_WHATSAPP_NAME = "+62 851-8616-8391"
  * Where to get help: WhatsApp and email, prefilled with the phone's code so a donation or a bug can be
  * found, then Discord and Facebook. Shown in Settings, on the donation page and under the FAQ.
  * [donated]: opened from the donation page, so the WhatsApp message says the donation was made.
+ * [title] replaces "Butuh bantuan?" with the amber help mark (the donation page's "Ada kendala?");
+ * [sidePadding] is 0 on a page that pads its own sides.
  */
 @Composable
-fun SupportCard(modifier: Modifier = Modifier, initiallyOpen: Boolean = false, donated: Boolean = false) {
+fun SupportCard(
+    modifier: Modifier = Modifier,
+    initiallyOpen: Boolean = false,
+    donated: Boolean = false,
+    title: String? = null,
+    sidePadding: androidx.compose.ui.unit.Dp = 16.dp,
+) {
     val context = LocalContext.current
     // Folded to one quiet line by default; the contacts are a tap away, not in the way.
     var open by rememberSaveable { mutableStateOf(initiallyOpen) }
@@ -67,7 +76,7 @@ fun SupportCard(modifier: Modifier = Modifier, initiallyOpen: Boolean = false, d
     Column(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = sidePadding, vertical = 8.dp)
             .clip(shape)
             .background(Dash.Tile)
             .border(1.dp, Dash.TileBorder, shape)
@@ -75,9 +84,15 @@ fun SupportCard(modifier: Modifier = Modifier, initiallyOpen: Boolean = false, d
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Email, contentDescription = null, tint = Dash.Muted, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.support_title), color = Dash.Muted, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            if (title != null) {
+                Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_help), contentDescription = null, tint = Dash.Amber, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(12.dp))
+                Text(title, color = Dash.Text, style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), modifier = Modifier.weight(1f))
+            } else {
+                Icon(Icons.Rounded.Email, contentDescription = null, tint = Dash.Muted, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.support_title), color = Dash.Muted, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            }
             Icon(
                 if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                 contentDescription = null,

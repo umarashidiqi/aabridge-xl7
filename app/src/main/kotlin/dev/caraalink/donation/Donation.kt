@@ -28,6 +28,8 @@ import java.util.Base64
 object Donation {
 
     const val TRIAL_DAYS = 15
+    /** The least a Saweria donation may be; the Worker's MIN_AMOUNT holds the same. */
+    const val SAWERIA_MIN = 5_000
     private const val DAY_MS = 86_400_000L
     const val SAWERIA_URL = "https://saweria.co/umardev"
 

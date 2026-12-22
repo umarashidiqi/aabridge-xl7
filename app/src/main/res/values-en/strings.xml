@@ -76,15 +76,15 @@
     <string name="tile_car">Car</string>
 
     <!-- Donation -->
-    <string name="donate_title">Support AA Bridge CarbitLink</string>
-    <string name="donate_body">Your %1$d-day free trial is over. Support once by QRIS or through Saweria, valid forever on this phone.</string>
+    <string name="donate_title">Support AA Bridge</string>
+    <string name="donate_body">Your %1$d-day free trial is over. Support once and the app stays open forever on this phone.</string>
     <string name="donate_code_label">This phone\'s code</string>
     <string name="donate_copy">Copy code</string>
     <string name="donate_copy_short">Copy</string>
     <string name="donate_code_copied">Phone code copied</string>
     <string name="donate_step1">Tap Donate on Saweria; the code is copied for you.</string>
     <string name="donate_step2">On Saweria, paste this phone\'s code in the <b>Message</b> field (not the name), then donate at least Rp\u00A05,000. Without the code in the message, the donation cannot be matched automatically.</string>
-    <string name="donate_forgot_note">Donated but forgot to write the code in the message? Tap <b>Forgot the code?</b> below, then enter your Saweria email and the exact amount. If that still fails, send the donation receipt with this phone\'s code through <b>Need help?</b></string>
+    <string name="donate_forgot_note">Donated but forgot to write the code in the message? Tap <b>Forgot the code?</b> below, then enter your Saweria email and the exact amount. If that still fails, send the donation receipt with this phone\'s code through <b>Having trouble?</b></string>
     <string name="donate_step3">Come back here; the app unlocks on its own.</string>
     <string name="donate_open_saweria">Donate on Saweria</string>
     <string name="donate_check">Check my donation</string>
@@ -94,11 +94,27 @@
     <string name="donate_thanks">Thanks for your support! The app is unlocked.</string>
     <string name="donate_claim_open">Donated but forgot to write the code?</string>
     <string name="donate_claim_short">Forgot the code?</string>
-    <string name="donate_claim_hint">Enter the email you used to donate on Saweria and the exact amount, without dots (for example 10000). One donation unlocks one phone. If it still fails, send the donation receipt with this phone\'s code through Need help?</string>
+    <string name="donate_claim_hint">Enter the email you used to donate on Saweria and the exact amount, without dots (for example 10000). One donation unlocks one phone. If it still fails, send the donation receipt with this phone\'s code through Having trouble?</string>
     <string name="donate_claim_email">Email on Saweria</string>
     <string name="donate_claim_amount">Amount donated (Rp)</string>
     <string name="donate_claim_send">Unlock</string>
     <string name="donate_qris_pay">Pay with QRIS</string>
+    <string name="donate_fact_once">Pay once</string>
+    <string name="donate_fact_min">From Rp\u00A0%1$s</string>
+    <string name="donate_fact_accent">Bonus accent colours</string>
+    <string name="donate_choose">Choose how to pay</string>
+    <string name="donate_way_qris">QRIS</string>
+    <string name="donate_way_qris_badge">Easiest</string>
+    <string name="donate_way_qris_sub">Scan with an e-wallet or bank app</string>
+    <string name="donate_way_saweria">Saweria</string>
+    <string name="donate_way_saweria_sub">Phone code in the donation message</string>
+    <string name="donate_qris_step1">Tap <b>Pay with QRIS</b>; a QR code appears.</string>
+    <string name="donate_qris_step2">Scan it with GoPay, OVO, DANA, ShopeePay or a bank app.</string>
+    <string name="donate_qris_step3">Once paid, the app opens by itself.</string>
+    <string name="donate_status_none">No payment yet</string>
+    <string name="donate_status_auto">After paying, the app checks by itself every %1$d seconds</string>
+    <string name="donate_check_now">Check now</string>
+    <string name="donate_help">Having trouble?</string>
     <string name="donate_again_title">Support again</string>
     <string name="donate_again_body">Thank you for your support! If you want to support again, choose how. This phone stays unlocked either way.</string>
     <string name="donate_again_unsupported">the server does not take a second QRIS donation yet</string>
@@ -107,8 +123,7 @@
     <string name="donate_qris_other_hint">Type it without dots, at least Rp\u00A0%1$s (e.g. 15000). Valid forever on this phone, whatever the amount.</string>
     <string name="donate_qris_min">At least Rp\u00A0%1$s</string>
     <string name="donate_qris_make">Make QR Rp\u00A0%1$s</string>
-    <string name="donate_qris_caption">Unlocks as soon as it is paid, no code to type.</string>
-    <string name="donate_saweria_or">or donate through Saweria</string>
+    <string name="donate_qris_caption">No code to type.</string>
     <string name="donate_qris_creating">Making the QR…</string>
     <string name="donate_qris_failed">Could not make the QR: %1$s</string>
     <string name="donate_qris_title">Scan the QRIS</string>
@@ -264,7 +279,7 @@
     <string name="settings_share_hint">Send the link to other owners of cars with a CarbitLink head unit</string>
     <string name="share_text">AA Bridge CarbitLink — Android Auto and YouTube on CarbitLink head units (Suzuki XL7, Ertiga and more). Download: https://s.id/bridge-xl7</string>
     <string name="whats_new_title">What\'s new in this version</string>
-    <string name="whats_new">• New mode Without AA: YouTube, Spotify, Maps, WhatsApp and other phone apps right on the car screen, and the phone stays free (Android 11+)\n• Four car layouts: Dashboard, Two apps, Panel and Full screen\n• A new look for Home, Status and Settings\n• Reconnects more reliably after the engine was switched off without disconnecting</string>
+    <string name="whats_new">• Support by QRIS: pick an amount (from Rp 10,000), scan with an e-wallet or bank app, and the app unlocks by itself with no code to type\n• A new Support page; Saweria still works\n• AA Bridge radio no longer starts playing by itself on the phone</string>
     <string name="settings_donate_again">Donate again</string>
     <string name="whats_new_support_again">Support again ♥</string>
     <string name="donate_again_thanks">Thank you for supporting again!</string>
