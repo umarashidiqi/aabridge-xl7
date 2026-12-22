@@ -64,10 +64,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val AUTO_CHECK_MS = 10_000L
+/** While a QR is open the payment lands any second, so ask more often. */
+private const val QRIS_CHECK_MS = 4_000L
 
 /**
- * Shown instead of Home once the free opens are used up. It explains, hands over the phone's code,
- * opens Saweria, and checks every few seconds so the app opens by itself after the donation lands.
+ * Shown instead of Home once the free opens are used up. It offers a QRIS payment (BorderPay, nothing to
+ * type) or a Saweria donation with the phone's code, and checks every few seconds so the app opens by
+ * itself after either lands.
  */
 @Composable
 fun DonateScreen(onBack: (() -> Unit)?, onUnlocked: () -> Unit) {
@@ -85,6 +88,10 @@ fun DonateScreen(onBack: (() -> Unit)?, onUnlocked: () -> Unit) {
     var claimOpen by remember { mutableStateOf(false) }
     var claimEmail by remember { mutableStateOf("") }
     var claimAmount by remember { mutableStateOf("") }
+    var qris by remember { mutableStateOf<Donation.Qris?>(null) }
+    var choosingAmount by remember { mutableStateOf(false) }
+    /** The amount of the last QR, so "New QR" after it lapses asks for the same. */
+    var lastAmount by remember { mutableStateOf<Int?>(null) }
 
     suspend fun check(quiet: Boolean, ask: () -> Donation.Check = { Donation.checkWithServer(context) }) {
         if (checking) return
@@ -94,6 +101,7 @@ fun DonateScreen(onBack: (() -> Unit)?, onUnlocked: () -> Unit) {
         checking = false
         when (result) {
             Donation.Check.Unlocked -> {
+                qris = null
                 Toast.makeText(context, R.string.donate_thanks, Toast.LENGTH_LONG).show()
                 onUnlocked()
             }
@@ -108,7 +116,29 @@ fun DonateScreen(onBack: (() -> Unit)?, onUnlocked: () -> Unit) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 check(quiet = true)
-                delay(AUTO_CHECK_MS)
+                delay(if (qris != null) QRIS_CHECK_MS else AUTO_CHECK_MS)
+            }
+        }
+    }
+
+    var making by remember { mutableStateOf(false) }
+    fun makeQris(amount: Int) {
+        if (making) return
+        making = true
+        lastAmount = amount
+        status = context.getString(R.string.donate_qris_creating)
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { Donation.createQris(context, amount) }
+            making = false
+            when (result) {
+                is Donation.QrisResult.Ready -> { status = null; choosingAmount = false; qris = result.qris }
+                Donation.QrisResult.AlreadyUnlocked -> { status = null; choosingAmount = false; check(quiet = false) }
+                is Donation.QrisResult.Failed -> {
+                    qris = null
+                    // On top of the amount dialog, where the buyer is looking; the status line is behind it.
+                    Toast.makeText(context, context.getString(R.string.donate_qris_failed, result.message), Toast.LENGTH_LONG).show()
+                    status = context.getString(R.string.donate_qris_failed, result.message)
+                }
             }
         }
     }
@@ -140,6 +170,12 @@ fun DonateScreen(onBack: (() -> Unit)?, onUnlocked: () -> Unit) {
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(20.dp))
+                GlowButton(stringResource(R.string.donate_qris_pay), { status = null; choosingAmount = true })
+                Spacer(Modifier.height(6.dp))
+                Text(stringResource(R.string.donate_qris_caption), color = Dash.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(20.dp))
+                Text(stringResource(R.string.donate_saweria_or).uppercase(), color = Dash.Muted, style = MaterialTheme.typography.labelSmall)
+                Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.donate_code_label), color = Dash.Muted, style = MaterialTheme.typography.labelMedium)
                 Spacer(Modifier.height(6.dp))
                 // The code and its copy button in one chip: a tap anywhere copies it.
@@ -171,10 +207,10 @@ fun DonateScreen(onBack: (() -> Unit)?, onUnlocked: () -> Unit) {
                 Text(boldText(R.string.donate_forgot_note), color = Dash.Muted, style = MaterialTheme.typography.bodySmall)
             }
             Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                GlowButton(stringResource(R.string.donate_open_saweria), {
+                SaweriaButton(stringResource(R.string.donate_open_saweria)) {
                     copyCode()
                     Donation.openSaweria(context)
-                })
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     DashLink(stringResource(R.string.donate_check)) { scope.launch { check(quiet = false) } }
                     DashLink(stringResource(R.string.donate_claim_short)) { status = null; claimOpen = true }
@@ -185,6 +221,15 @@ fun DonateScreen(onBack: (() -> Unit)?, onUnlocked: () -> Unit) {
             }
             SupportCard(Modifier.padding(bottom = 8.dp), donated = true)
         }
+    }
+
+    qris?.let { q -> QrisDialog(q, onRenew = { makeQris(lastAmount ?: q.amount) }, onDismiss = { qris = null }) }
+    if (choosingAmount) {
+        QrisAmountDialog(
+            onPick = ::makeQris,
+            onDismiss = { choosingAmount = false },
+            busy = making,
+        )
     }
 
     if (claimOpen) {
@@ -221,6 +266,23 @@ fun DonateScreen(onBack: (() -> Unit)?, onUnlocked: () -> Unit) {
                 TextButton(onClick = { claimOpen = false }) { Text(stringResource(android.R.string.cancel), color = Dash.Muted) }
             },
         )
+    }
+}
+
+/** Saweria under the QRIS button: outlined, so the one solid button stays the main way. */
+@Composable
+private fun SaweriaButton(text: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .border(1.dp, Dash.Accent.copy(alpha = 0.5f), MaterialTheme.shapes.medium)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, color = Dash.Accent, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
 

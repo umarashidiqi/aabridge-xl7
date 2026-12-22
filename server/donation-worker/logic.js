@@ -104,3 +104,64 @@ export function orphanRecord(body, minAmount, hash) {
 export function pickClaim(records, amount) {
   return records.find((r) => r.value && !r.value.claimed && !r.value.short && r.value.amount === amount) ?? null;
 }
+
+// ---- BorderPay (https://borderpay.id/docs) ----
+
+/**
+ * The BorderPay reference_id of a QRIS charge for this phone: the device code, so the webhook knows whom
+ * it unlocks without anything typed, and the time in base 36, so each new QR is a new charge. Letters,
+ * digits and "-" only, well under BorderPay's 64.
+ */
+export function bpReference(code, nowMs = Date.now()) {
+  return `AAB-${code}-${nowMs.toString(36).toUpperCase()}`;
+}
+
+/** The device code a reference_id from [bpReference] carries; null for any other. */
+export function codeFromReference(ref) {
+  const m = String(ref ?? "").match(/^AAB-(XL7-[0-9A-F]{4}-[0-9A-F]{4})-[0-9A-Z]+$/);
+  return m ? normalizeCode(m[1]) : null;
+}
+
+/**
+ * Whether a BorderPay webhook body is a paid charge that unlocks a phone; the reason when it is not.
+ * [expectedMode] is "live" in production: anyone can create a test charge and mark it paid.
+ */
+export function judgeBorderpay(body, expectedMode, minAmount) {
+  const data = body?.data;
+  if (!data) return { ok: false, reason: "no data" };
+  const ref = data.reference_id ?? data.order_id;
+  const mode = data.mode ?? body.mode;
+  if (mode !== expectedMode) return { ok: false, reason: `mode ${mode}, expected ${expectedMode}`, ref };
+  if (body.event !== "payment.paid" || data.status !== "paid") return { ok: false, reason: `${body.event} ${data.status}`, ref };
+  const code = codeFromReference(ref);
+  if (!code) return { ok: false, reason: `no device code in ${ref}`, ref };
+  const amount = Number(data.amount);
+  if (!(amount >= minAmount)) return { ok: false, reason: `amount ${amount} below ${minAmount}`, ref, code };
+  return { ok: true, ref, code, amount };
+}
+
+/** The same check on BorderPay's own GET /payments/{ref} answer, so a forged webhook cannot unlock. */
+export function confirmBorderpay(payment, expectedMode, minAmount) {
+  if (payment?.status !== "paid") return `status ${payment?.status}`;
+  if (payment.mode !== undefined && payment.mode !== expectedMode) return `mode ${payment.mode}`;
+  // order_amount is what we asked for; amount is what the buyer paid with any fee.
+  const amount = Number(payment.order_amount ?? payment.amount);
+  if (!(amount >= minAmount)) return `amount ${amount} below ${minAmount}`;
+  return null;
+}
+
+/** BorderPay's QRIS ceiling, in rupiah. */
+export const QRIS_MAX = 10_000_000;
+
+/**
+ * The amount of a QRIS charge the buyer picked: a preset or typed by hand, at least [min] (MIN_AMOUNT) and
+ * at most QRIS_MAX. No amount at all means [min], as apps from before the choice ask.
+ */
+export function payAmount(raw, min, max = QRIS_MAX) {
+  if (raw === undefined || raw === null || raw === "") return { amount: min };
+  const amount = parseAmount(raw);
+  const rp = (n) => `Rp ${n.toLocaleString("id-ID")}`;
+  if (!amount || amount < min) return { error: `Minimal ${rp(min)}.` };
+  if (amount > max) return { error: `Maksimal ${rp(max)} untuk QRIS.` };
+  return { amount };
+}

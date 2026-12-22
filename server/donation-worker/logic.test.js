@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  emailHash, findCode, hmacData, hmacHex, judgeDonation, normalizeCode, normalizeEmail, orphanRecord, parseAmount, pickClaim, signUnlock,
+  bpReference, codeFromReference, confirmBorderpay, emailHash, findCode, judgeBorderpay, hmacData, hmacHex, judgeDonation, normalizeCode, normalizeEmail, orphanRecord, parseAmount, payAmount, pickClaim, signUnlock,
   trialStart, unlockMessage,
 } from "./logic.js";
 
@@ -81,4 +81,45 @@ test("a claim needs the exact amount and an unclaimed, full donation", () => {
   assert.equal(pickClaim(records, 2000), null);
   assert.equal(pickClaim(records, 25000), null);
   assert.equal(pickClaim([], 20000), null);
+});
+
+test("a BorderPay reference carries the device code and nothing else reads as one", () => {
+  const ref = bpReference("XL7-4F2A-91C3", 1766400000000);
+  assert.match(ref, /^AAB-XL7-4F2A-91C3-[0-9A-Z]+$/);
+  assert.ok(ref.length <= 64);
+  assert.equal(codeFromReference(ref), "XL7-4F2A-91C3");
+  assert.equal(codeFromReference("INV-1001"), null);
+  assert.equal(codeFromReference("AAB-XL7-ZZZZ-91C3-1"), null);
+});
+
+test("only a paid charge in the expected mode unlocks", () => {
+  const ref = bpReference("XL7-4F2A-91C3", 1766400000000);
+  const paid = (mode, extra = {}) => ({
+    event: "payment.paid", mode,
+    data: { slug: "silvanix", mode, reference_id: ref, order_id: ref, status: "paid", amount: 5000, fee: 335, merchant_receives: 4665, method: "qris", ...extra },
+  });
+  assert.deepEqual(judgeBorderpay(paid("live"), "live", 5000), { ok: true, ref, code: "XL7-4F2A-91C3", amount: 5000 });
+  // A test charge anyone can simulate never unlocks in production.
+  assert.equal(judgeBorderpay(paid("test"), "live", 5000).ok, false);
+  assert.equal(judgeBorderpay(paid("test"), "test", 5000).ok, true);
+  assert.equal(judgeBorderpay({ ...paid("live"), event: "payment.expired", data: { ...paid("live").data, status: "expired" } }, "live", 5000).ok, false);
+  assert.equal(judgeBorderpay(paid("live", { amount: 4000 }), "live", 5000).ok, false);
+  assert.equal(judgeBorderpay(paid("live", { reference_id: "INV-1", order_id: "INV-1" }), "live", 5000).ok, false);
+  assert.equal(judgeBorderpay({}, "live", 5000).ok, false);
+});
+
+test("BorderPay's own answer must agree before a phone unlocks", () => {
+  assert.equal(confirmBorderpay({ status: "paid", mode: "live", order_amount: 5000, amount: 5000 }, "live", 5000), null);
+  assert.notEqual(confirmBorderpay({ status: "pending", mode: "live", order_amount: 5000 }, "live", 5000), null);
+  assert.notEqual(confirmBorderpay({ status: "paid", mode: "test", order_amount: 5000 }, "live", 5000), null);
+  assert.notEqual(confirmBorderpay({ status: "paid", mode: "live", order_amount: 1000 }, "live", 5000), null);
+});
+
+test("the buyer picks the QRIS amount, within MIN_AMOUNT and the QRIS ceiling", () => {
+  assert.deepEqual(payAmount(undefined, 5000), { amount: 5000 });
+  assert.deepEqual(payAmount(25000, 5000), { amount: 25000 });
+  assert.deepEqual(payAmount("Rp 100.000", 5000), { amount: 100000 });
+  assert.ok(payAmount(4000, 5000).error.includes("5.000"));
+  assert.ok(payAmount("abc", 5000).error);
+  assert.ok(payAmount(10_000_001, 5000).error);
 });

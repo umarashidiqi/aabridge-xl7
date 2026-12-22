@@ -17,7 +17,7 @@ import java.util.Base64
 
 /**
  * The donation gate: [TRIAL_DAYS] calendar days after this phone first connected to the car, the app
- * asks for a donation on Saweria. The trial's start is kept on the Worker too, by device code, so a
+ * asks for a QRIS payment ([createQris], through BorderPay) or a donation on Saweria. The trial's start is kept on the Worker too, by device code, so a
  * reinstall does not start it over, and the Worker's clock counts, not one turned back. A donation
  * whose message carries this phone's [deviceCode] reaches server/donation-worker, which hands back a
  * token signed with a key only that Worker holds. The token is checked here, offline, against the
@@ -195,6 +195,65 @@ object Donation {
             Check.Failed(e.message ?: e.toString())
         }
     }
+
+    /** A QRIS charge on BorderPay for this phone: the QR to pay, its page, the amount and when it lapses. */
+    data class Qris(val reference: String, val qr: String, val payUrl: String?, val amount: Int, val expiresAtMs: Long?)
+
+    sealed interface QrisResult {
+        data class Ready(val qris: Qris) : QrisResult
+        /** This phone is already paid for; [checkWithServer] fetches the token. */
+        data object AlreadyUnlocked : QrisResult
+        data class Failed(val message: String) : QrisResult
+    }
+
+    /**
+     * Asks the Worker for a new QRIS charge (BorderPay) of [amount] rupiah; the Worker refuses one below
+     * its minimum or above the QRIS ceiling, with the reason. [again] is a donor giving once more: the
+     * Worker makes the charge although this phone is already unlocked. The phone's code travels
+     * inside the charge, so paying it unlocks this phone with nothing typed; [checkWithServer] then finds
+     * it as it finds a Saweria donation. Blocking.
+     */
+    fun createQris(context: Context, amount: Int, again: Boolean = false): QrisResult {
+        debugFallback(context)
+        val prepare: (HttpURLConnection) -> Unit = {
+            it.requestMethod = "POST"
+            it.doOutput = true
+            it.setRequestProperty("content-type", "application/json")
+        }
+        return try { DonationHttp.call(URL("${BuildConfig.DONATION_API.trimEnd('/')}/pay"), timeoutMs = 15_000, prepare = prepare) { conn ->
+            val payload = JSONObject().put("device", deviceCode(context)).put("amount", amount).put("again", again)
+            conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+            val status = conn.responseCode
+            val body = (if (status in 200..299) conn.inputStream else conn.errorStream)
+                ?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
+            val json = runCatching { JSONObject(body) }.getOrNull()
+            val qr = json?.optString("qr").orEmpty()
+            when {
+                status == 200 && qr.isNotEmpty() -> QrisResult.Ready(
+                    Qris(
+                        reference = json!!.optString("reference"),
+                        qr = qr,
+                        payUrl = json.optString("payUrl").takeIf { it.startsWith("https://") },
+                        amount = json.optInt("amount"),
+                        expiresAtMs = parseIso(json.optString("expiresAt").takeIf { it.isNotEmpty() }),
+                    ),
+                )
+                status == 409 -> QrisResult.AlreadyUnlocked
+                else -> QrisResult.Failed(json?.optString("error").orEmpty().ifBlank { "HTTP $status" })
+            }
+        } } catch (e: Exception) {
+            QrisResult.Failed(e.message ?: e.toString())
+        }
+    }
+
+    /** Whether the QRIS charge [reference] has been paid, for a donor's thank-you; null when the Worker cannot be asked. Blocking. */
+    fun qrisPaid(reference: String): Boolean? = runCatching {
+        val url = URL("${BuildConfig.DONATION_API.trimEnd('/')}/paid?ref=${URLEncoder.encode(reference, "UTF-8")}")
+        DonationHttp.call(url) { conn ->
+            if (conn.responseCode != 200) return@call null
+            JSONObject(conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }).optBoolean("paid")
+        }
+    }.getOrNull()
 
     /** The token is the Worker's ECDSA P-256 signature, raw r||s, over `aabridge-xl7:unlock:v1:<code>`. */
     internal fun verifyToken(publicKeyB64: String, code: String, tokenB64: String): Boolean = runCatching {

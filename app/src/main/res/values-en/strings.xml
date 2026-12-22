@@ -77,7 +77,7 @@
 
     <!-- Donation -->
     <string name="donate_title">Support AA Bridge CarbitLink</string>
-    <string name="donate_body">Your %1$d-day free trial is over. Support once through Saweria, valid forever on this phone.</string>
+    <string name="donate_body">Your %1$d-day free trial is over. Support once by QRIS or through Saweria, valid forever on this phone.</string>
     <string name="donate_code_label">This phone\'s code</string>
     <string name="donate_copy">Copy code</string>
     <string name="donate_copy_short">Copy</string>
@@ -98,6 +98,31 @@
     <string name="donate_claim_email">Email on Saweria</string>
     <string name="donate_claim_amount">Amount donated (Rp)</string>
     <string name="donate_claim_send">Unlock</string>
+    <string name="donate_qris_pay">Pay with QRIS</string>
+    <string name="donate_again_title">Support again</string>
+    <string name="donate_again_body">Thank you for your support! If you want to support again, choose how. This phone stays unlocked either way.</string>
+    <string name="donate_again_unsupported">the server does not take a second QRIS donation yet</string>
+    <string name="donate_qris_choose">Choose an amount</string>
+    <string name="donate_qris_other">Other amount (Rp)</string>
+    <string name="donate_qris_other_hint">Type it without dots, at least Rp\u00A0%1$s (e.g. 15000). Valid forever on this phone, whatever the amount.</string>
+    <string name="donate_qris_min">At least Rp\u00A0%1$s</string>
+    <string name="donate_qris_make">Make QR Rp\u00A0%1$s</string>
+    <string name="donate_qris_caption">Unlocks as soon as it is paid, no code to type.</string>
+    <string name="donate_saweria_or">or donate through Saweria</string>
+    <string name="donate_qris_creating">Making the QR…</string>
+    <string name="donate_qris_failed">Could not make the QR: %1$s</string>
+    <string name="donate_qris_title">Scan the QRIS</string>
+    <string name="donate_qris_amount">Rp\u00A0%1$s</string>
+    <string name="donate_qris_valid">Valid for %1$s</string>
+    <string name="donate_qris_expired">The QR has expired. Make a new one to pay.</string>
+    <string name="donate_qris_same_phone">Paying from this phone: save the QR, then in DANA, GoPay, OVO, ShopeePay or your bank app choose Scan and pick the image from the gallery. The app unlocks by itself once it is paid.</string>
+    <string name="donate_qris_same_phone_again">Paying from this phone: save the QR, then in DANA, GoPay, OVO, ShopeePay or your bank app choose Scan and pick the image from the gallery. A thank-you shows once it is paid.</string>
+    <string name="donate_qris_save">Save QR</string>
+    <string name="donate_qris_saved">QR saved to the gallery (Pictures/AA Bridge).</string>
+    <string name="donate_qris_save_failed">Could not save the QR.</string>
+    <string name="donate_qris_new">New QR</string>
+    <string name="donate_qris_page">Open the payment page</string>
+    <string name="donate_qris_close">Close</string>
     <string name="about_donor">Donor ✓ · %1$s</string>
     <string name="about_device">Phone code: %1$s</string>
 

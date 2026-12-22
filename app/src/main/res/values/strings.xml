@@ -81,7 +81,7 @@
     <string name="tile_car">Mobil</string>
     <!-- Donasi -->
     <string name="donate_title">Dukung AA Bridge CarbitLink</string>
-    <string name="donate_body">Masa coba %1$d hari sudah selesai. Dukung sekali lewat Saweria, berlaku selamanya di HP ini.</string>
+    <string name="donate_body">Masa coba %1$d hari sudah selesai. Dukung sekali lewat QRIS atau Saweria, berlaku selamanya di HP ini.</string>
     <string name="donate_code_label">Kode HP ini</string>
     <string name="donate_copy">Salin kode</string>
     <string name="donate_copy_short">Salin</string>
@@ -102,6 +102,31 @@
     <string name="donate_claim_email">Email di Saweria</string>
     <string name="donate_claim_amount">Jumlah donasi (Rp)</string>
     <string name="donate_claim_send">Buka kunci</string>
+    <string name="donate_qris_pay">Bayar dengan QRIS</string>
+    <string name="donate_again_title">Dukung lagi</string>
+    <string name="donate_again_body">Terima kasih sudah mendukung! Kalau ingin mendukung lagi, pilih caranya. HP ini tetap terbuka apa pun pilihannya.</string>
+    <string name="donate_again_unsupported">server belum mendukung donasi lagi lewat QRIS</string>
+    <string name="donate_qris_choose">Pilih nominal</string>
+    <string name="donate_qris_other">Nominal lain (Rp)</string>
+    <string name="donate_qris_other_hint">Isi sendiri tanpa titik, minimal Rp\u00A0%1$s (misalnya 15000). Berlaku selamanya di HP ini, berapa pun nominalnya.</string>
+    <string name="donate_qris_min">Minimal Rp\u00A0%1$s</string>
+    <string name="donate_qris_make">Buat QR Rp\u00A0%1$s</string>
+    <string name="donate_qris_caption">Langsung terbuka setelah dibayar, tanpa menulis kode.</string>
+    <string name="donate_saweria_or">atau donasi lewat Saweria</string>
+    <string name="donate_qris_creating">Membuat QR…</string>
+    <string name="donate_qris_failed">Gagal membuat QR: %1$s</string>
+    <string name="donate_qris_title">Scan QRIS</string>
+    <string name="donate_qris_amount">Rp\u00A0%1$s</string>
+    <string name="donate_qris_valid">Berlaku %1$s lagi</string>
+    <string name="donate_qris_expired">QR kedaluwarsa. Buat QR baru untuk membayar.</string>
+    <string name="donate_qris_same_phone">Bayar dari HP ini: simpan QR, lalu di DANA, GoPay, OVO, ShopeePay atau m-banking pilih Scan dan ambil gambar dari galeri. Aplikasi terbuka sendiri setelah dibayar.</string>
+    <string name="donate_qris_same_phone_again">Bayar dari HP ini: simpan QR, lalu di DANA, GoPay, OVO, ShopeePay atau m-banking pilih Scan dan ambil gambar dari galeri. Ucapan terima kasih muncul setelah dibayar.</string>
+    <string name="donate_qris_save">Simpan QR</string>
+    <string name="donate_qris_saved">QR disimpan di galeri (Pictures/AA Bridge).</string>
+    <string name="donate_qris_save_failed">Gagal menyimpan QR.</string>
+    <string name="donate_qris_new">Buat QR baru</string>
+    <string name="donate_qris_page">Buka halaman bayar</string>
+    <string name="donate_qris_close">Tutup</string>
     <string name="about_donor">Donatur ✓ · %1$s</string>
     <string name="about_device">Kode HP: %1$s</string>
 

@@ -313,6 +313,8 @@ private val TINT_ABOUT = Color(0xFFC7D3CE)
 private fun StatusCard(onDonate: () -> Unit) {
     val context = LocalContext.current
     val donor = Donation.isUnlocked(context)
+    var givingAgain by remember { mutableStateOf(false) }
+    if (givingAgain) DonateAgainFlow(onClose = { givingAgain = false })
     val shape = RoundedCornerShape(22.dp)
     Row(
         Modifier
@@ -368,10 +370,7 @@ private fun StatusCard(onDonate: () -> Unit) {
                     .padding(start = 8.dp)
                     .clip(CircleShape)
                     .border(1.dp, Dash.Emerald.copy(alpha = 0.6f), CircleShape)
-                    .clickable(role = Role.Button) {
-                        android.widget.Toast.makeText(context, R.string.donate_again_thanks, android.widget.Toast.LENGTH_SHORT).show()
-                        Donation.openSaweria(context)
-                    }
+                    .clickable(role = Role.Button) { givingAgain = true }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
