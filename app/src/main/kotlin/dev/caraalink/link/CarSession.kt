@@ -220,6 +220,7 @@ class CarSession(
 
     private fun release() {
         released = true
+        dev.caraalink.appdisplay.AppDisplayClient.onServiceGone.remove(onShellGone)
         // Without Android Auto nothing else pauses: the apps leave the car with their display and would
         // keep playing on the phone.
         if (appsMode()) dev.caraalink.car.PhoneMedia.pauseAll(context)
@@ -345,6 +346,8 @@ class CarSession(
     private fun onAaNotResponding() {
         if (!mayAutoOpenAa(released, display.screen, appsMode())) return
         logger.log("AA handshake retries used up -- server not responding")
+        if (!LinkTrouble.aaStuck.value) logger.log("AA stuck: reconnecting the car will not help -- the head unit server needs a restart")
+        LinkTrouble.setAaStuck(true)
         display.showStatus(CarScreen.NOT_RESPONDING)
         AndroidAutoServer.notifyNeedsTap(context, notResponding = true)
         startServerPoll(NOT_RESPONDING_RETRY_MS)
@@ -360,7 +363,13 @@ class CarSession(
                     val screen = display.screen
                     val waiting = screen == CarScreen.WAITING || screen == CarScreen.NOT_RESPONDING
                     if (display.mode != CarDisplay.Mode.STATUS || !waiting) return@Thread
-                    if (AndroidAutoServer.shouldAutoOpen(screen, AndroidAutoServer.isRunning())) {
+                    val running = AndroidAutoServer.isRunning()
+                    // Stopped (the driver's Stop head unit server): its next start is a clean one.
+                    if (!running && LinkTrouble.aaStuck.value) {
+                        logger.log("AA stuck: head unit server stopped -- the next start is clean")
+                        LinkTrouble.setAaStuck(false)
+                    }
+                    if (AndroidAutoServer.shouldAutoOpen(screen, running)) {
                         main.post {
                             if (!released && display.mode == CarDisplay.Mode.STATUS &&
                                 AndroidAutoServer.shouldAutoOpen(display.screen, true)
@@ -424,6 +433,11 @@ class CarSession(
                 } else {
                     val staleMs = System.currentTimeMillis() - probe.lastVideoFrameAt
                     if (probe.isConnectionActive) inactiveSince = 0L
+                    // Pictures again: whatever restarted Android Auto's server worked.
+                    if (probe.hasReceivedVideo && probe.isConnectionActive && LinkTrouble.aaStuck.value) {
+                        logger.log("AA stuck: video is back")
+                        LinkTrouble.setAaStuck(false)
+                    }
                     if (probe.hasReceivedVideo && !probe.isConnectionActive) {
                         // The probe owns reconnect backoff, but if it lasts this long the server is gone:
                         // fall back to the Waiting flow instead of leaving the last frame frozen.
@@ -601,6 +615,9 @@ class CarSession(
         val fx = x * enc.width.toFloat() / c.width
         val fy = y * enc.height.toFloat() / c.height
         display.touch(action, fx, fy)
+        if (action == android.view.MotionEvent.ACTION_DOWN && (display.showingAppsHome || display.showingApp)) {
+            Thread(::warnIfInputBlocked, "input-check").apply { isDaemon = true }.start()
+        }
     }
 
     override fun onKey(key: Int) {
@@ -751,6 +768,7 @@ class CarSession(
                     val out = runCatching { service.launch(component) }.getOrElse { "launch failed: $it" }
                     logger.log("apps home $component on display $id: ${out.replace('\n', ' ')}")
                     ConnectionStateHolder.update { it.copy(appScreen = target) }
+                    warnIfInputBlocked()
                     checkDrawn(service, 0, "home $target", target) { if (appsCurrent == target) reloadApp() }
                 }.start()
             }
@@ -791,6 +809,50 @@ class CarSession(
         synchronized(autoReloaded) { autoReloaded[pkg] = now }
         logger.log("apps check $what slot $slot: still black, reopening $pkg")
         main.post { if (!released) reload() }
+    }
+
+    /**
+     * The shell service died under the car's apps: turning Wireless debugging off with USB debugging off stops
+     * adbd, and init kills the service with it (reproduced on the Mi 8, 2026-12-22). The display it drew went with
+     * it, so the car would keep a dead, untouchable app. Without Android Auto the car says the service is not
+     * running and opens the apps again by itself once it is back; an app over Android Auto just goes.
+     */
+    private val onShellGone: () -> Unit = {
+        main.post {
+            if (released) return@post
+            if (display.showingAppsHome) {
+                logger.log("apps: shell service died (adbd stopped: Wireless and USB debugging off?) -- waiting for it")
+                display.leaveAppsHome()
+                display.showStatus(CarScreen.APPS_NOT_READY)
+                main.removeCallbacks(appsRetry)
+                main.postDelayed(appsRetry, APPS_RETRY_MS)
+            } else if (display.showingApp) {
+                logger.log("apps: shell service died -- app screen closed")
+                hideAppScreen()
+            }
+        }
+    }
+
+    init {
+        dev.caraalink.appdisplay.AppDisplayClient.onServiceGone.add(onShellGone)
+    }
+
+    /** When the car last said touches are blocked; a driver tapping a dead app is told again, not on every tap. */
+    @Volatile private var inputWarnedAt = 0L
+
+    /**
+     * The apps on the car cannot be touched because the phone refuses the shell's input (Xiaomi with "USB
+     * debugging (Security settings)" off, a 2026-12-22 driver's log): says so on the car instead of a screen
+     * that silently ignores every tap. A binder call: off the main thread.
+     */
+    private fun warnIfInputBlocked() {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (inputWarnedAt != 0L && now - inputWarnedAt < INPUT_WARN_GAP_MS) return
+        val problem = dev.caraalink.appdisplay.AppDisplayClient.checkInput()
+        if (problem.isNullOrEmpty() || released) return
+        inputWarnedAt = now
+        logger.log("apps: touch blocked by the phone ($problem)")
+        display.notice(context.getString(dev.caraalink.R.string.car_apps_input_blocked_car))
     }
 
     /** When each app was last reopened by [checkDrawn] itself. */
@@ -1058,6 +1120,7 @@ class CarSession(
         /** How long after a launch (and after a redraw) [checkDrawn] looks at the car's display. */
         private const val DRAWN_CHECK_MS = 2_000L
         private const val AUTO_RELOAD_GAP_MS = 60_000L
+        private const val INPUT_WARN_GAP_MS = 15_000L
 
         /** False for a [checkDrawn] state that leaves the car screen black: nothing drawn, or no app at all. */
         internal fun drawnOk(state: String): Boolean {

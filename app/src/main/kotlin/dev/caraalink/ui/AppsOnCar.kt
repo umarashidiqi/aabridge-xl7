@@ -58,11 +58,15 @@ fun CarAppsSettings() {
     val status by AppDisplayClient.status.collectAsState()
     val problem by AppDisplayClient.problem.collectAsState()
     var devOptions by remember { mutableStateOf(AppDisplayClient.developerOptionsOn(context)) }
+    var usbDebugging by remember { mutableStateOf(AppDisplayClient.usbDebuggingOn(context)) }
     // The driver goes off to Settings and comes back: check again while this screen is up.
     LaunchedEffect(Unit) {
         while (true) {
             AppDisplayClient.refresh(context)
             devOptions = AppDisplayClient.developerOptionsOn(context)
+            // Also picks up the driver switching Xiaomi's security option on, without restarting the service.
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AppDisplayClient.checkInput() }
+            usbDebugging = AppDisplayClient.usbDebuggingOn(context)
             kotlinx.coroutines.delay(2_000)
         }
     }
@@ -76,6 +80,19 @@ fun CarAppsSettings() {
         else -> R.string.car_apps_status_stopped
     }
     Text(stringResource(line), color = if (ready) Dash.Accent else Dash.Amber, style = MaterialTheme.typography.bodyMedium)
+    // Ready, yet the apps would ignore every tap on the car: the phone refuses the touches, or the service
+    // dies as soon as Wireless debugging goes off.
+    val inputBlocked by AppDisplayClient.inputBlocked.collectAsState()
+    AppDisplayClient.readyWarning(ready, inputBlocked, usbDebugging)?.let { warning ->
+        Spacer(Modifier.height(Dash.Space.xs))
+        Text(stringResource(warning), color = Dash.Danger, style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(Dash.Space.sm))
+        GlowButton(stringResource(R.string.car_apps_open_developer_options), {
+            runCatching {
+                context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        })
+    }
     // An old error never sits under "ready".
     problem?.takeIf { !ready }?.let {
         Spacer(Modifier.height(Dash.Space.xs))

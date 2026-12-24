@@ -254,6 +254,7 @@ fun HomeScreen(
         val intro: @Composable () -> Unit = {
             GreetingBlock(festive, sky, ready = state == HomeState.READY, Modifier.padding(top = 10.dp))
             if (idle) BackgroundNote(Modifier.padding(top = 8.dp))
+            LinkTroubleNotes(Modifier.padding(top = 8.dp))
             Spacer(Modifier.height(10.dp))
         }
         val hero: @Composable (Modifier) -> Unit = { heroModifier ->
@@ -495,6 +496,38 @@ private fun BackgroundNote(modifier: Modifier = Modifier) {
             } else {
                 AppSettings.setAutostartOpened(context)
                 BackgroundGuard.openAutostart(context)
+            }
+        }
+    }
+}
+
+/**
+ * What a reconnect does not fix, above the connect button the driver reaches for: Android Auto's head unit
+ * server stuck (it needs Stop and Start), or a USB cable that keeps dropping (a 2026-12-22 drive had both).
+ */
+@Composable
+private fun LinkTroubleNotes(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val aaStuck by dev.caraalink.link.LinkTrouble.aaStuck.collectAsState()
+    val usbFlaky by dev.caraalink.link.LinkTrouble.usbFlaky.collectAsState()
+    if (aaStuck) {
+        Box(modifier) {
+            ActionNote(
+                painterResource(R.drawable.ic_refresh), stringResource(R.string.home_aa_stuck_title),
+                stringResource(R.string.home_aa_stuck_body), stringResource(R.string.home_aa_stuck_open), Dash.Amber,
+                bodyLines = 4,
+            ) { dev.caraalink.aa.AndroidAutoServer.openSettings(context) }
+        }
+    }
+    if (usbFlaky) {
+        Box(modifier) {
+            ActionNote(
+                painterResource(R.drawable.ic_usb), stringResource(R.string.home_usb_flaky_title),
+                stringResource(R.string.home_usb_flaky_body), stringResource(R.string.home_usb_flaky_hotspot), Dash.Amber,
+                bodyLines = 4,
+            ) {
+                // Over the hotspot instead, unless something is connected already.
+                if (dev.caraalink.connection.ConnectionStateHolder.snapshot.link == dev.caraalink.connection.CarLink.NONE) startHotspot(context)
             }
         }
     }

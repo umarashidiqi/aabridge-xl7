@@ -133,7 +133,7 @@
         <item>Buka Pengaturan → Tampilan Android Auto. Di bagian Aplikasi HP di mobil, pilih Tampilkan.</item>
         <item>Kalau diminta, nyalakan Opsi pengembang: ketuk Buka Tentang ponsel, lalu ketuk Nomor build 7 kali.</item>
         <item>Ketuk Pasangkan. Di layar Wireless debugging, pilih \"Pasangkan perangkat dengan kode pemasangan\", lalu ketik 6 angka kodenya di notifikasi AA Bridge.</item>
-        <item>Tunggu tulisan hijau \"Layanan siap\". Wireless debugging boleh dimatikan lagi.</item>
+        <item>Tunggu tulisan hijau \"Layanan siap\". Biarkan USB debugging (Opsi pengembang) menyala; Wireless debugging boleh mati, tapi kalau keduanya mati layanan berhenti.</item>
         <item>Centang aplikasi yang ingin muncul di mobil. Yang paling atas dibuka lebih dulu.</item>
         <item>Opsional: ketuk Izinkan kartu musik dan Izinkan daftar video, supaya lagu dan video HP tampil di mobil.</item>
     </string-array>

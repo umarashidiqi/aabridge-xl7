@@ -514,7 +514,7 @@ fun InfoNote(icon: Painter, text: String, tint: Color = Dash.Muted, onClick: (()
  * the icon in a tinted square, a bold title over a short reason, and the button on the right.
  */
 @Composable
-fun ActionNote(icon: Painter, title: String, body: String, action: String, tint: Color, onClick: () -> Unit) {
+fun ActionNote(icon: Painter, title: String, body: String, action: String, tint: Color, bodyLines: Int = 2, onClick: () -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     Row(
         Modifier
@@ -533,7 +533,7 @@ fun ActionNote(icon: Painter, title: String, body: String, action: String, tint:
         Column(Modifier.weight(1f)) {
             Text(title, color = Dash.Text, style = MaterialTheme.typography.labelLarge, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(body, color = Dash.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 2,
+            Text(body, color = Dash.Muted, style = MaterialTheme.typography.bodySmall, maxLines = bodyLines,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(Dash.Space.sm))

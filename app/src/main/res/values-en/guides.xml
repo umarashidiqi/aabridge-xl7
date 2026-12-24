@@ -133,7 +133,7 @@
         <item>Open Settings → Android Auto display. Under Phone apps on the car, pick Show.</item>
         <item>If asked, turn on Developer options: tap Open About phone, then tap Build number 7 times.</item>
         <item>Tap Pair. In Wireless debugging, pick \"Pair device with pairing code\", then type its 6 digits into the AA Bridge notification.</item>
-        <item>Wait for the green \"Service ready\". Wireless debugging may be turned off again.</item>
+        <item>Wait for the green \"Service ready\". Keep USB debugging (Developer options) on; Wireless debugging may go off, but with both off the service stops.</item>
         <item>Tick the apps you want on the car. The top one opens first.</item>
         <item>Optional: tap Allow the music card and Allow the video list, so the phone\'s songs and videos show on the car.</item>
     </string-array>

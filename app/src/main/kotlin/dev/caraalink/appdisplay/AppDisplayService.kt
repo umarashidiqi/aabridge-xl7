@@ -230,15 +230,36 @@ class AppDisplayService : IAppDisplay.Stub() {
         displays.remove(slot)?.release()
     }
 
+    /**
+     * Why touches cannot reach the apps, or null. Xiaomi phones take INJECT_EVENTS away from the shell while
+     * "USB debugging (Security settings)" is off: the apps open on the car but never feel a touch.
+     */
+    @Volatile private var inputDenied: String? = null
+
     private fun inject(event: InputEvent, displayId: Int) {
-        InputEvent::class.java.getMethod("setDisplayId", Int::class.javaPrimitiveType).invoke(event, displayId)
-        val manager = if (Build.VERSION.SDK_INT >= 34) {
-            Class.forName("android.hardware.input.InputManagerGlobal").getMethod("getInstance").invoke(null)
-        } else {
-            Class.forName("android.hardware.input.InputManager").getMethod("getInstance").invoke(null)
+        try {
+            InputEvent::class.java.getMethod("setDisplayId", Int::class.javaPrimitiveType).invoke(event, displayId)
+            val manager = if (Build.VERSION.SDK_INT >= 34) {
+                Class.forName("android.hardware.input.InputManagerGlobal").getMethod("getInstance").invoke(null)
+            } else {
+                Class.forName("android.hardware.input.InputManager").getMethod("getInstance").invoke(null)
+            }
+            manager.javaClass.getMethod("injectInputEvent", InputEvent::class.java, Int::class.javaPrimitiveType)
+                .invoke(manager, event, INJECT_ASYNC)
+            inputDenied = null
+        } catch (e: Exception) {
+            val denied = deniedBy(e) ?: throw e
+            if (inputDenied == null) Log.w(TAG, "input refused: $denied")
+            inputDenied = denied
         }
-        manager.javaClass.getMethod("injectInputEvent", InputEvent::class.java, Int::class.javaPrimitiveType)
-            .invoke(manager, event, INJECT_ASYNC)
+    }
+
+    override fun inputProblem(): String {
+        val granted = runCatching {
+            systemContext().checkPermission(INJECT_EVENTS, android.os.Process.myPid(), android.os.Process.myUid()) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+        }.getOrDefault(true)
+        return inputProblemOf(inputDenied, granted)
     }
 
     private fun setImePolicyLocal(displayId: Int) {
@@ -277,6 +298,25 @@ class AppDisplayService : IAppDisplay.Stub() {
     }
 
     companion object {
+        /** The SecurityException's message behind [e] (reflection wraps it), or null for any other failure. */
+        fun deniedBy(e: Throwable): String? {
+            var cause: Throwable? = e
+            while (cause is java.lang.reflect.InvocationTargetException) cause = cause.targetException
+            return (cause as? SecurityException)?.let { it.message ?: it.toString() }
+        }
+
+        /**
+         * "" when touches reach the apps. A refused touch counts until one goes through (the driver switched the
+         * setting on): the permission check alone may not see how the phone refuses.
+         */
+        fun inputProblemOf(denied: String?, permissionGranted: Boolean): String = when {
+            denied != null -> denied
+            !permissionGranted -> "$INJECT_EVENTS not granted to the shell"
+            else -> ""
+        }
+
+        private const val INJECT_EVENTS = "android.permission.INJECT_EVENTS"
+
         /**
          * From `dumpsys window windows`: a visible app window on display [id] that asked to hide the status
          * bar, which is what an app's own full screen does (`Requested non-default-visibility types`).

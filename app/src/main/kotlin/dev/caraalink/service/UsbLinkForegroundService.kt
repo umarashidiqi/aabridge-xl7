@@ -535,10 +535,15 @@ class UsbLinkForegroundService : Service() {
             it.copy(link = CarLink.USB, wireless = WirelessPhase.IDLE, phase = ConnectionPhase.DISCONNECTED, hotspotStatus = HotspotStatus.IDLE)
         }
         lateinit var s: CarSession
+        val startedAt = android.os.SystemClock.elapsedRealtime()
         s = CarSession(this, { reason ->
             handler.post {
                 if (session !== s) return@post
                 phoneLog.log("USB session ended: $reason")
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (dev.caraalink.link.LinkTrouble.onUsbEnded(reason, now - startedAt, now)) {
+                    phoneLog.log("USB: flaky (${dev.caraalink.link.LinkTrouble.SHORT_DROPS} short drops in 5 min) -- the cable or the port")
+                }
                 session = null
                 onCarGone(forGood = true)
                 stopping = true

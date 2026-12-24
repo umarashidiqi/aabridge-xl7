@@ -89,8 +89,47 @@ object AppDisplayClient {
     private val _problem = MutableStateFlow<Int?>(null)
     val problem: StateFlow<Int?> = _problem.asStateFlow()
 
+    /**
+     * The service runs and opens apps, but the phone refuses its touches (Xiaomi with "USB debugging (Security
+     * settings)" off): the apps show on the car and never react. Shown under "ready" in Settings.
+     */
+    private val _inputBlocked = MutableStateFlow(false)
+    val inputBlocked: StateFlow<Boolean> = _inputBlocked.asStateFlow()
+
+    /**
+     * Asks the shell whether touches reach the apps, and updates [inputBlocked]. A binder call: off the main
+     * thread. Null when unknown (no service, or a shell process from before this question existed).
+     */
+    fun checkInput(): String? {
+        val shell = service ?: return null
+        val problem = runCatching { shell.inputProblem() }.getOrNull() ?: return null
+        _inputBlocked.value = problem.isNotEmpty()
+        return problem
+    }
+
+    /** USB debugging (Developer options): it keeps adbd, and so the service, alive once Wireless debugging is off. */
+    fun usbDebuggingOn(context: Context): Boolean =
+        android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.ADB_ENABLED, 0) == 1
+
+    /**
+     * What Settings warns of under "ready", or null: touches refused by the phone first (the apps are useless
+     * now), then USB debugging off (they die once Wireless debugging goes off).
+     */
+    fun readyWarning(ready: Boolean, inputBlocked: Boolean, usbDebugging: Boolean): Int? = when {
+        !ready -> null
+        inputBlocked -> R.string.car_apps_input_blocked
+        !usbDebugging -> R.string.car_apps_usb_debugging_off
+        else -> null
+    }
+
     @Volatile var service: IAppDisplay? = null
         private set
+
+    /**
+     * Called (on a binder thread) when the shell service dies. Turning Wireless debugging off with USB debugging
+     * off stops adbd, and init kills the service with it: the car's apps must not stay on screen dead.
+     */
+    val onServiceGone = java.util.concurrent.CopyOnWriteArraySet<() -> Unit>()
 
     private var appContext: Context? = null
     private var logger: DiagnosticLogger? = null
@@ -137,9 +176,11 @@ object AppDisplayClient {
         runCatching {
             binder.linkToDeath({
                 service = null
+                _inputBlocked.value = false
                 logger?.log("shell service gone (phone restarted, or the process was stopped)")
                 _status.value = Status.NOT_RUNNING
                 appContext?.let { AutoStartJob.schedule(it) }
+                onServiceGone.forEach { runCatching(it) }
             }, 0)
         }
         service = IAppDisplay.Stub.asInterface(binder)
@@ -153,6 +194,8 @@ object AppDisplayClient {
             }
             // Now, not at launch: an app opened on the phone before it was fitted stays a portrait strip on the car.
             for (pkg in carApps(app)) runCatching { shell.fitToCar(pkg) }.onFailure { logger?.log("fit $pkg: $it") }
+            val input = checkInput()
+            logger?.log("input: ${when (input) { null -> "unknown"; "" -> "ok"; else -> "blocked ($input)" }}")
         }, "grant").apply { isDaemon = true }.start()
         _status.value = Status.READY
         _problem.value = null

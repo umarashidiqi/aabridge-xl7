@@ -7,7 +7,7 @@
     <string name="car_waiting_body">Open Android Auto, tap ⋮, then Start head unit server.</string>
     <string name="car_starting">Starting Android Auto…</string>
     <string name="car_not_responding_title">Android Auto is not responding</string>
-    <string name="car_not_responding_body">On the phone: open Android Auto, tap ⋮, Stop head unit server, then Start head unit server.</string>
+    <string name="car_not_responding_body">On the phone: open Android Auto, tap ⋮, Stop head unit server, then Start head unit server. Disconnecting and connecting again does not help.</string>
     <string name="car_closed_title">Android Auto closed</string>
     <string name="car_disconnected_title">Disconnected from the phone</string>
     <string name="car_disconnected_body">Connect again from the AA Bridge app on the phone.</string>
@@ -19,7 +19,7 @@
     <string name="notif_needs_tap_title">Android Auto needs a tap</string>
     <string name="notif_needs_tap_text">The car is connected. Tap, then ⋮ → Start head unit server.</string>
     <string name="notif_not_responding_title">Android Auto is not responding</string>
-    <string name="notif_not_responding_text">Tap, then ⋮ → Stop head unit server, then Start head unit server.</string>
+    <string name="notif_not_responding_text">Tap, then ⋮ → Stop head unit server, then Start head unit server. Disconnecting and connecting again does not help.</string>
     <string name="notif_open_aa">Open Android Auto</string>
     <string name="fgs_channel">Car connection</string>
     <string name="fgs_stop">Disconnect</string>
@@ -663,11 +663,11 @@
     <string name="car_apps_moving">The car is moving: the app was closed. Only navigation apps open while driving.</string>
     <string name="car_apps_moving_refused">The car is moving: this app opens once the car stops. Navigation apps still open.</string>
     <string name="car_apps_tile">Apps</string>
-    <string name="car_apps_not_ready">The apps service is not running. Start it on the phone while on Wi-Fi: Settings → Android Auto display → Phone apps on the car → Start the service. Meanwhile, use Android Auto.</string>
+    <string name="car_apps_not_ready">The apps service is not running, usually after a phone restart or with both Wireless debugging and USB debugging off. Start it on the phone while on Wi-Fi: Settings → Android Auto display → Phone apps on the car → Start the service, and keep USB debugging on. Meanwhile, use Android Auto.</string>
     <string name="car_apps_none">No apps yet. Pick them on the phone: Settings → Android Auto display → Phone apps on the car.</string>
     <string name="car_apps_title">Phone apps on the car</string>
     <string name="car_apps_hint">Opens Google Maps, YouTube, Chrome or any other app on the car screen without screen sharing, and the phone stays free to use. Set up once with Wireless debugging, no other app needed. With "Limit the phone screen while driving" (Settings → Advanced) on, only navigation apps stay open while the car moves.</string>
-    <string name="car_apps_status_ready">Service ready. Wireless debugging can be turned off; the service keeps running until the phone restarts.</string>
+    <string name="car_apps_status_ready">Service ready. Keep USB debugging on: Wireless debugging may go off, but with both off the service stops too.</string>
     <string name="car_apps_status_stopped">Step 3 of 3: the service is off (usually after a phone restart). Connect the phone to Wi-Fi, turn on Wireless debugging, then tap Start the service.</string>
     <string name="car_apps_pick">Apps offered on the car</string>
     <string name="car_apps_status_starting">Getting the service ready…</string>
@@ -680,6 +680,10 @@
     <string name="car_apps_problem_wireless_debugging">Could not reach Wireless debugging. Make sure the phone is on Wi-Fi and Wireless debugging is on.</string>
     <string name="car_apps_problem_no_answer">The service started but did not answer. Try again.</string>
     <string name="car_apps_problem_pair_again">The pairing is no longer valid. Pair again.</string>
+    <string name="car_apps_input_blocked">The phone refuses touches from the car: apps show on the car screen but cannot be touched. Open Developer options and turn on \"USB debugging (Security settings)\". On Xiaomi, Redmi and POCO this option needs a Mi account and a SIM card.</string>
+    <string name="car_apps_input_blocked_car">The phone blocks touches. Turn on \"USB debugging (Security settings)\" in Developer options.</string>
+    <string name="car_apps_usb_debugging_off">USB debugging is off: the service stops as soon as Wireless debugging goes off, also when the phone leaves Wi-Fi for the car hotspot, and the apps on the car stop responding. Turn on USB debugging in Developer options.</string>
+    <string name="car_apps_open_developer_options">Open Developer options</string>
     <string name="car_apps_pair_notification_title">Pair AA Bridge</string>
     <string name="car_apps_pair_notification_text">In Wireless debugging, tap "Pair device with pairing code", then tap Enter code here and type the 6 digits.</string>
     <string name="car_apps_pairing">Pairing…</string>
@@ -716,6 +720,12 @@
     <string name="home_video_quality">Video quality</string>
     <string name="home_hotspot_title">Turn on your hotspot</string>
     <string name="home_ready_hint">The %1$s joins your phone\'s Wi-Fi. A USB data cable works too.</string>
+    <string name="home_aa_stuck_title">Android Auto is stuck</string>
+    <string name="home_aa_stuck_body">Reconnecting does not help. Open Android Auto, tap ⋮ → Stop head unit server → Start head unit server. AA Bridge reconnects by itself.</string>
+    <string name="home_aa_stuck_open">Open</string>
+    <string name="home_usb_flaky_title">USB cable keeps dropping</string>
+    <string name="home_usb_flaky_body">The USB link dropped several times within a few minutes. Usually the cable or the port: try another data cable, another port, or the hotspot.</string>
+    <string name="home_usb_flaky_hotspot">Hotspot</string>
     <string name="home_background_title">Run in background</string>
     <string name="home_background_body">So Android Auto won\'t drop with the screen off</string>
     <string name="home_background_allow">Allow</string>
@@ -740,7 +750,7 @@
     <string name="status_due_on">Due on</string>
     <string name="status_valid_until">Valid until</string>
     <string name="status_left">Left</string>
-    <string name="car_apps_problem_no_wifi">The phone is not on Wi-Fi. The service can only be started while the phone uses Wi-Fi (at home, say); it then keeps running until the phone restarts, also on the car hotspot.</string>
+    <string name="car_apps_problem_no_wifi">The phone is not on Wi-Fi. The service can only be started while the phone uses Wi-Fi (at home, say); it then keeps running until the phone restarts, also on the car hotspot, as long as USB debugging stays on.</string>
     <string name="car_apps_auto_on">Auto-start is on: after a phone restart the service starts by itself once the phone joins a Wi-Fi network used for pairing before.</string>
     <string name="car_apps_auto_pending">Auto-start turns on once the service has run once.</string>
     <!-- Home v8 (home-v8-spec.md) -->

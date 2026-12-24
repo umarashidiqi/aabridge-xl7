@@ -101,7 +101,14 @@ class AppsHomePresentation(
         // Asks the shell about once a second whether the app has hidden its system bars.
         Thread({
             while (watching) {
-                val on = runCatching { service.immersiveIn(0) }.getOrDefault(false)
+                val on = try {
+                    service.immersiveIn(0)
+                } catch (_: android.os.DeadObjectException) {
+                    // The shell service is gone (CarSession takes the screen down); asking on only floods the log.
+                    break
+                } catch (_: Exception) {
+                    false
+                }
                 main.post { setImmersive(on) }
                 try { Thread.sleep(WATCH_MS) } catch (_: InterruptedException) { break }
             }

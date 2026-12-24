@@ -8,7 +8,7 @@
     <string name="car_waiting_body">Buka Android Auto, ketuk ⋮, lalu Start head unit server.</string>
     <string name="car_starting">Memulai Android Auto…</string>
     <string name="car_not_responding_title">Android Auto tidak merespons</string>
-    <string name="car_not_responding_body">Di HP: buka Android Auto, ketuk ⋮, Stop head unit server, lalu Start head unit server.</string>
+    <string name="car_not_responding_body">Di HP: buka Android Auto, ketuk ⋮, Stop head unit server, lalu Start head unit server. Putus dan sambung lagi dari HP tidak membantu.</string>
     <string name="car_closed_title">Android Auto ditutup</string>
     <string name="car_disconnected_title">Terputus dari HP</string>
     <string name="car_disconnected_body">Sambungkan lagi dari aplikasi AA Bridge di HP.</string>
@@ -24,7 +24,7 @@
     <string name="notif_needs_tap_title">Android Auto perlu diketuk</string>
     <string name="notif_needs_tap_text">Mobil sudah tersambung. Ketuk, lalu ⋮ → Start head unit server.</string>
     <string name="notif_not_responding_title">Android Auto tidak merespons</string>
-    <string name="notif_not_responding_text">Ketuk, lalu ⋮ → Stop head unit server, lalu Start head unit server.</string>
+    <string name="notif_not_responding_text">Ketuk, lalu ⋮ → Stop head unit server, lalu Start head unit server. Putus dan sambung lagi tidak membantu.</string>
     <string name="notif_open_aa">Buka Android Auto</string>
     <string name="fgs_channel">Koneksi mobil</string>
     <string name="fgs_stop">Putuskan</string>
@@ -658,11 +658,11 @@
     <string name="car_apps_moving">Mobil berjalan: aplikasi ditutup. Saat berkendara hanya aplikasi navigasi yang bisa dibuka.</string>
     <string name="car_apps_moving_refused">Mobil berjalan: aplikasi ini bisa dibuka setelah mobil berhenti. Aplikasi navigasi tetap bisa dibuka.</string>
     <string name="car_apps_tile">Aplikasi</string>
-    <string name="car_apps_not_ready">Layanan aplikasi belum jalan. Nyalakan di HP saat tersambung Wi-Fi: Pengaturan → Tampilan Android Auto → Aplikasi HP di mobil → Jalankan layanan. Sementara itu, pakai Android Auto.</string>
+    <string name="car_apps_not_ready">Layanan aplikasi tidak jalan, biasanya karena HP restart atau Wireless debugging dan USB debugging sama-sama mati. Nyalakan lagi di HP saat tersambung Wi-Fi: Pengaturan → Tampilan Android Auto → Aplikasi HP di mobil → Jalankan layanan, dan biarkan USB debugging menyala. Sementara itu, pakai Android Auto.</string>
     <string name="car_apps_none">Belum ada aplikasi. Pilih di HP: Pengaturan → Tampilan Android Auto → Aplikasi HP di mobil.</string>
     <string name="car_apps_title">Aplikasi HP di mobil</string>
     <string name="car_apps_hint">Buka Google Maps, YouTube, Chrome, atau aplikasi lain di layar mobil tanpa berbagi layar, dan layar HP tetap bisa dipakai. Disiapkan sekali lewat Wireless debugging, tanpa aplikasi lain. Dengan "Batasi layar HP saat berjalan" (Pengaturan → Lanjutan), hanya aplikasi navigasi yang tetap terbuka saat mobil berjalan.</string>
-    <string name="car_apps_status_ready">Layanan siap. Wireless debugging boleh dimatikan; layanan tetap jalan sampai HP restart.</string>
+    <string name="car_apps_status_ready">Layanan siap. Biarkan USB debugging menyala: Wireless debugging boleh mati, tapi kalau keduanya mati layanan ikut berhenti.</string>
     <string name="car_apps_status_stopped">Langkah 3 dari 3: layanan mati (biasanya setelah HP restart). Sambungkan HP ke Wi-Fi, nyalakan Wireless debugging, lalu ketuk Jalankan layanan.</string>
     <string name="car_apps_pick">Aplikasi yang ditawarkan di mobil</string>
     <string name="car_apps_status_starting">Menyiapkan layanan…</string>
@@ -675,6 +675,10 @@
     <string name="car_apps_problem_wireless_debugging">Tidak tersambung ke Wireless debugging. Pastikan HP tersambung ke Wi-Fi dan Wireless debugging menyala.</string>
     <string name="car_apps_problem_no_answer">Layanan dijalankan tapi tidak menjawab. Coba lagi.</string>
     <string name="car_apps_problem_pair_again">Pemasangan sudah tidak berlaku. Pasangkan lagi.</string>
+    <string name="car_apps_input_blocked">HP menolak sentuhan dari mobil: aplikasi tampil di layar mobil tapi tidak bisa disentuh. Buka Opsi pengembang dan aktifkan \"USB debugging (Setelan keamanan)\". Di Xiaomi, Redmi dan POCO opsi ini butuh akun Mi dan kartu SIM.</string>
+    <string name="car_apps_input_blocked_car">Sentuhan diblokir HP. Aktifkan \"USB debugging (Setelan keamanan)\" di Opsi pengembang.</string>
+    <string name="car_apps_usb_debugging_off">USB debugging mati: layanan akan berhenti begitu Wireless debugging mati, termasuk saat HP pindah dari Wi-Fi ke hotspot mobil, dan aplikasi di mobil tidak bisa disentuh. Nyalakan USB debugging di Opsi pengembang.</string>
+    <string name="car_apps_open_developer_options">Buka Opsi pengembang</string>
     <string name="car_apps_pair_notification_title">Pasangkan AA Bridge</string>
     <string name="car_apps_pair_notification_text">Di Wireless debugging, ketuk "Pasangkan perangkat dengan kode pemasangan", lalu ketuk Masukkan kode di sini dan ketik 6 angkanya.</string>
     <string name="car_apps_pairing">Memasangkan…</string>
@@ -711,6 +715,12 @@
     <string name="home_video_quality">Kualitas video</string>
     <string name="home_hotspot_title">Nyalakan hotspot HP</string>
     <string name="home_ready_hint">%1$s menyambung ke Wi-Fi HP. Kabel data USB juga bisa.</string>
+    <string name="home_aa_stuck_title">Android Auto macet</string>
+    <string name="home_aa_stuck_body">Menyambung ulang tidak membantu. Buka Android Auto, ketuk ⋮ → Stop head unit server → Start head unit server. AA Bridge menyambung sendiri.</string>
+    <string name="home_aa_stuck_open">Buka</string>
+    <string name="home_usb_flaky_title">Kabel USB sering terputus</string>
+    <string name="home_usb_flaky_body">Sambungan USB putus berkali-kali dalam beberapa menit. Biasanya kabel atau port: coba kabel data lain, port lain, atau pakai hotspot.</string>
+    <string name="home_usb_flaky_hotspot">Hotspot</string>
     <string name="home_background_title">Jalan di latar</string>
     <string name="home_background_body">Supaya Android Auto tidak putus saat layar HP mati</string>
     <string name="home_background_allow">Izinkan</string>
@@ -735,7 +745,7 @@
     <string name="status_due_on">Jatuh tempo</string>
     <string name="status_valid_until">Berlaku s.d.</string>
     <string name="status_left">Sisa</string>
-    <string name="car_apps_problem_no_wifi">HP belum tersambung ke Wi-Fi. Layanan hanya bisa dinyalakan saat HP memakai Wi-Fi (misalnya di rumah); setelah itu tetap jalan sampai HP restart, juga saat memakai hotspot di mobil.</string>
+    <string name="car_apps_problem_no_wifi">HP belum tersambung ke Wi-Fi. Layanan hanya bisa dinyalakan saat HP memakai Wi-Fi (misalnya di rumah); setelah itu tetap jalan sampai HP restart, juga saat memakai hotspot di mobil, selama USB debugging menyala.</string>
     <string name="car_apps_auto_on">Nyala otomatis aktif: setelah HP restart, layanan menyala sendiri begitu HP tersambung ke Wi-Fi yang pernah dipakai untuk memasangkan.</string>
     <string name="car_apps_auto_pending">Nyala otomatis aktif setelah layanan dijalankan sekali.</string>
     <!-- Home v8 (home-v8-spec.md) -->

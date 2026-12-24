@@ -47,6 +47,8 @@ interface IAppDisplay {
     String redrawIn(int slot) = 21;
     // The top app's activity state and whether its process is frozen, for the drive log.
     String appStateIn(int slot) = 22;
+    // Why touches cannot reach the apps (Xiaomi's "USB debugging (Security settings)" off), or "" when they can.
+    String inputProblem() = 23;
     /** Stops the shell process (kept at Shizuku's old transaction number, so an old process still understands it). */
     void destroy() = 16777114;
 }
