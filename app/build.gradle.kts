@@ -63,8 +63,8 @@ val donationPubkey: String = providers.gradleProperty("donationPubkey").orNull
  * Stamped into BuildConfig and into the release tag, so both come from one place.
  * Bump the fallback here when cutting a release by hand.
  */
-val appVersionCode: Int = versionCodeOverride ?: 42
-val appVersionName: String = versionNameOverride ?: "2.1.1"
+val appVersionCode: Int = versionCodeOverride ?: 43
+val appVersionName: String = versionNameOverride ?: "2.1.2"
 
 /** Short commit this build was made from, written to the diagnostic log. */
 fun gitSha(): String = runCatching {
