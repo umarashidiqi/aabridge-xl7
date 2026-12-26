@@ -82,6 +82,10 @@
     <!-- Donasi -->
     <string name="donate_title">Dukung AA Bridge</string>
     <string name="donate_body">Masa coba %1$d hari sudah selesai. Dukung sekali, aplikasi terbuka selamanya di HP ini.</string>
+    <string name="donate_body_before">Gratis %1$d hari sejak pertama kali tersambung ke mobil. Dukung sekali, aplikasi terbuka selamanya di HP ini.</string>
+    <plurals name="donate_body_trial">
+        <item quantity="other">Masa coba masih %1$d hari lagi. Dukung sekali, aplikasi terbuka selamanya di HP ini.</item>
+    </plurals>
     <string name="donate_code_label">Kode HP ini</string>
     <string name="donate_copy">Salin kode</string>
     <string name="donate_copy_short">Salin</string>
@@ -894,6 +898,8 @@
     <string name="look_fill_side_fit">Semua terlihat, ada bingkai</string>
     <string name="look_fill_side_fill">Penuh, tepi sedikit terpotong</string>
     <string name="look_crop_hint">Android Auto digambar pas dengan rasio layar mobil, tanpa bingkai</string>
+    <string name="look_full_apps">Aplikasi layar penuh</string>
+    <string name="look_full_apps_hint">Peta tidak lagi menempati sepertiga layar: musik dan YouTube bisa layar penuh. Ada bingkai hitam di kiri dan kanan.</string>
     <string name="look_color_row">Koreksi warna layar</string>
     <string name="look_color_row_hint">Untuk head unit yang pucat atau terlalu dingin/hangat</string>
     <string name="look_color_neutral">Netral</string>

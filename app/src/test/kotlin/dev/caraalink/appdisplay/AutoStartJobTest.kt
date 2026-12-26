@@ -6,8 +6,9 @@ import org.junit.Test
 
 class AutoStartJobTest {
 
-    private fun decide(featureOn: Boolean = true, running: Boolean = false, paired: Boolean = true, canWrite: Boolean = true, onWifi: Boolean = true) =
-        AutoStartJob.decide(featureOn, running, paired, canWrite, onWifi)
+    private fun decide(featureOn: Boolean = true, running: Boolean = false, paired: Boolean = true, canWrite: Boolean = true, onWifi: Boolean = true,
+                       survives: Boolean = true, tries: Int = 0) =
+        AutoStartJob.decide(featureOn, running, paired, canWrite, onWifi, survives, tries)
 
     @Test
     fun startsOnlyWhenEverythingIsInPlace() {
@@ -26,5 +27,18 @@ class AutoStartJobTest {
     @Test
     fun onTheCarHotspotItWaitsForWiFi() {
         assertEquals(Decision.WAIT, decide(onWifi = false))
+    }
+
+    @Test
+    fun startsNothingThatDiesWhenWirelessDebuggingGoesBackOff() {
+        // USB debugging off: putting Wireless debugging back stops adbd and the service, whose death scheduled
+        // the job again: Wireless debugging came back on by itself, over and over.
+        assertEquals(Decision.SKIP, decide(survives = false))
+    }
+
+    @Test
+    fun givesUpAfterAFewTriesPerBoot() {
+        assertEquals(Decision.START, decide(tries = AutoStartJob.MAX_TRIES - 1))
+        assertEquals(Decision.SKIP, decide(tries = AutoStartJob.MAX_TRIES))
     }
 }

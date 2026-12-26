@@ -16,6 +16,10 @@ import dev.caraalink.settings.AppSettings
  * Wi-Fi, AA Bridge turns Wireless debugging on (WRITE_SECURE_SETTINGS, granted by the service itself the
  * last time it ran), starts the service over it as "Start the service" does, and puts Wireless debugging
  * back the way it was. Scheduled at boot, when the service goes away, and while the app finds it stopped.
+ *
+ * Putting Wireless debugging back off with USB debugging off stops adbd, and the service dies with it; its
+ * death scheduled this job again, which turned Wireless debugging on again, every few minutes (2.1.1). So it
+ * starts nothing that would die at once, and tries only [MAX_TRIES] times per boot.
  */
 class AutoStartJob : JobService() {
 
@@ -29,6 +33,8 @@ class AutoStartJob : JobService() {
             paired = AppDisplayClient.paired(ctx),
             canWriteSettings = AppDisplayClient.canAutoStart(ctx),
             onWifi = AppDisplayClient.onWifi(ctx),
+            survives = AppDisplayClient.usbDebuggingOn(ctx) || Settings.Global.getInt(ctx.contentResolver, ADB_WIFI, 0) == 1,
+            triesThisBoot = triesThisBoot(ctx),
         )
         if (decision == Decision.SKIP) return false
         if (decision == Decision.WAIT) {
@@ -36,6 +42,7 @@ class AutoStartJob : JobService() {
             return true
         }
         val log = DiagnosticLogger(ctx, "app-display")
+        countTry(ctx)
         Thread({
             val before = Settings.Global.getInt(ctx.contentResolver, ADB_WIFI, 0)
             var ok = false
@@ -58,7 +65,7 @@ class AutoStartJob : JobService() {
                 if (before != 1) runCatching { Settings.Global.putInt(ctx.contentResolver, ADB_WIFI, before) }
             }
             log.log("auto-start after restart: ${if (ok) "service running" else "not yet, will try again"}")
-            jobFinished(params, !ok)
+            jobFinished(params, !ok && triesThisBoot(ctx) < MAX_TRIES)
         }, "auto-start").apply { isDaemon = true }.start()
         return true
     }
@@ -70,12 +77,35 @@ class AutoStartJob : JobService() {
         private const val ADB_WIFI = "adb_wifi_enabled"
         private const val ADBD_SETTLE_MS = 3_000L
         private const val WAIT_MS = 25_000L
+        internal const val MAX_TRIES = 3
+        private const val KEY_BOOT = "autostart_boot"
+        private const val KEY_TRIES = "autostart_tries"
 
-        /** Whether to start the service now, wait for another try, or leave it. Pure, for the tests. */
-        internal fun decide(featureOn: Boolean, running: Boolean, paired: Boolean, canWriteSettings: Boolean, onWifi: Boolean): Decision = when {
-            !featureOn || running || !paired || !canWriteSettings -> Decision.SKIP
+        /**
+         * Whether to start the service now, wait for another try, or leave it. Pure, for the tests.
+         * [survives]: USB debugging, or Wireless debugging left on by the driver, keeps adbd and the service alive
+         * once this job puts Wireless debugging back.
+         */
+        internal fun decide(
+            featureOn: Boolean, running: Boolean, paired: Boolean, canWriteSettings: Boolean, onWifi: Boolean,
+            survives: Boolean, triesThisBoot: Int,
+        ): Decision = when {
+            !featureOn || running || !paired || !canWriteSettings || !survives || triesThisBoot >= MAX_TRIES -> Decision.SKIP
             !onWifi -> Decision.WAIT
             else -> Decision.START
+        }
+
+        private fun prefs(context: Context) = context.getSharedPreferences("app_display", Context.MODE_PRIVATE)
+
+        private fun bootCount(context: Context) = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
+
+        private fun triesThisBoot(context: Context): Int {
+            val p = prefs(context)
+            return if (p.getInt(KEY_BOOT, -2) == bootCount(context)) p.getInt(KEY_TRIES, 0) else 0
+        }
+
+        private fun countTry(context: Context) {
+            prefs(context).edit().putInt(KEY_BOOT, bootCount(context)).putInt(KEY_TRIES, triesThisBoot(context) + 1).apply()
         }
 
         /** Once the phone is on an unmetered (Wi-Fi) network; kept across restarts. Repeated calls keep one job. */

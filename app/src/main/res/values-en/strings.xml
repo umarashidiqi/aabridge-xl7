@@ -78,6 +78,11 @@
     <!-- Donation -->
     <string name="donate_title">Support AA Bridge</string>
     <string name="donate_body">Your %1$d-day free trial is over. Support once and the app stays open forever on this phone.</string>
+    <string name="donate_body_before">Free for %1$d days from the first car connection. Support once and the app stays open forever on this phone.</string>
+    <plurals name="donate_body_trial">
+        <item quantity="one">%1$d day of the free trial left. Support once and the app stays open forever on this phone.</item>
+        <item quantity="other">%1$d days of the free trial left. Support once and the app stays open forever on this phone.</item>
+    </plurals>
     <string name="donate_code_label">This phone\'s code</string>
     <string name="donate_copy">Copy code</string>
     <string name="donate_copy_short">Copy</string>
@@ -899,6 +904,8 @@
     <string name="look_fill_side_fit">Everything visible, with bars</string>
     <string name="look_fill_side_fill">Full, edges slightly cut</string>
     <string name="look_crop_hint">Android Auto is drawn to the car screen\'s ratio, without bars</string>
+    <string name="look_full_apps">Full-screen apps</string>
+    <string name="look_full_apps_hint">No map in a third of the screen: music and YouTube can go full screen. Black bars at the left and right.</string>
     <string name="look_color_row">Screen colour correction</string>
     <string name="look_color_row_hint">For head units that look washed out, too cold or too warm</string>
     <string name="look_color_neutral">Neutral</string>

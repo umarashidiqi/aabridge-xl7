@@ -2,6 +2,7 @@ package dev.caraalink.aa
 
 import dev.caraalink.aa.AaServiceDiscovery.AaResolution
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -136,5 +137,17 @@ class AaServiceDiscoveryTest {
         assertEquals(2L, service.first { it.number == 2 }.varint) // type = ENUM
         assertEquals(true, service.first { it.number == 1 }.varint > 0) // minimum_interval_ms
         assertEquals(null, service.firstOrNull { it.number == 3 }) // no image_options
+    }
+
+    @Test
+    fun fullScreenAppsKeepsAndroidAutoUnderItsWidescreenRatio() {
+        for ((carWidth, carHeight) in listOf(1024 to 600, 1920 to 720, 0 to 0)) {
+            val res = AaResolution.R1280X720
+            val (widthMargin, heightMargin) = AaServiceDiscovery.fullAppsMargin(res, carWidth, carHeight)
+            val aspect = (res.width - widthMargin).toFloat() / (res.height - heightMargin)
+            assertTrue("$carWidth x $carHeight -> $aspect", aspect <= 1.67f)
+        }
+        // A panel already narrower keeps its own shape.
+        assertEquals(AaServiceDiscovery.autoMargin(AaResolution.R1280X720, 800, 600), AaServiceDiscovery.fullAppsMargin(AaResolution.R1280X720, 800, 600))
     }
 }

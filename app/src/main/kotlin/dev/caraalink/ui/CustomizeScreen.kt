@@ -183,6 +183,12 @@ fun CustomizeScreen(onBack: () -> Unit, onDonate: () -> Unit, onCarApps: () -> U
                 prefs.edit().putBoolean("aa_auto_crop", it).apply()
                 reconnect()
             }
+            var fullApps by remember { mutableStateOf(AppSettings.aaFullScreenApps(context)) }
+            ToggleRow(stringResource(R.string.look_full_apps), stringResource(R.string.look_full_apps_hint), fullApps) {
+                fullApps = it
+                prefs.edit().putBoolean("aa_full_apps", it).apply()
+                reconnect()
+            }
             Line()
             ColorCorrection()
         }

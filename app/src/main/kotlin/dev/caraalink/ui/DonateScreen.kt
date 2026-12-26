@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
@@ -175,7 +176,14 @@ fun DonateScreen(onBack: (() -> Unit)?, onUnlocked: () -> Unit) {
             style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp),
         )
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.donate_body, Donation.TRIAL_DAYS), color = Dash.HomeMuted, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 21.sp))
+        // "Trial is over" only when it is: opened by choice during the trial, the page says how long is left.
+        val daysLeft = remember { Donation.daysLeft(context) }
+        val body = when {
+            onBack == null || daysLeft == 0 -> stringResource(R.string.donate_body, Donation.TRIAL_DAYS)
+            daysLeft == null -> stringResource(R.string.donate_body_before, Donation.TRIAL_DAYS)
+            else -> pluralStringResource(R.plurals.donate_body_trial, daysLeft, daysLeft)
+        }
+        Text(body, color = Dash.HomeMuted, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 21.sp))
         Spacer(Modifier.height(14.dp))
         FactChips(minimum = if (way == PayWay.QRIS) QRIS_MIN else Donation.SAWERIA_MIN)
 

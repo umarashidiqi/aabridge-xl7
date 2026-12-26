@@ -164,7 +164,9 @@ class AaCarPresentation(
             // exactly as the protocol doc describes.
             val contentWidth = (videoWidth - widthMargin).coerceAtLeast(1)
             val contentHeight = (videoHeight - heightMargin).coerceAtLeast(1)
-            val scale = if (dev.caraalink.settings.AppSettings.aaFillMode(context) == dev.caraalink.settings.AppSettings.AaFillMode.FILL) {
+            // Full-screen apps keeps its bars: filling the panel would crop the narrower picture back off.
+            val scale = if (dev.caraalink.settings.AppSettings.aaFillMode(context) == dev.caraalink.settings.AppSettings.AaFillMode.FILL &&
+                !dev.caraalink.settings.AppSettings.aaFullScreenApps(context)) {
                 maxOf(aw.toFloat() / contentWidth, ah.toFloat() / contentHeight)
             } else {
                 minOf(aw.toFloat() / contentWidth, ah.toFloat() / contentHeight)

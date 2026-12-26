@@ -213,10 +213,12 @@ object AaServiceDiscovery {
         // combination double-crops ("fill made it worse"). They're mutually
         // exclusive: FIT relies on the margin for a clean no-letterbox fit;
         // FILL needs the full uncropped frame to crop from itself.
-        val (widthMargin, heightMargin) = if (AppSettings.aaAutoCrop(context) && AppSettings.aaFillMode(context) == AppSettings.AaFillMode.FIT) {
+        val fullApps = AppSettings.aaFullScreenApps(context)
+        val (widthMargin, heightMargin) = if (fullApps || (AppSettings.aaAutoCrop(context) && AppSettings.aaFillMode(context) == AppSettings.AaFillMode.FIT)) {
             // In split mode Android Auto fills only its panel, so it lays out for that shape instead.
             val panelWidth = splitPanelWidth(dev.caraalink.link.CarScreenInfo.width, AppSettings.splitRatio(context))
-            autoMargin(resolution, panelWidth, dev.caraalink.link.CarScreenInfo.height)
+            val height = dev.caraalink.link.CarScreenInfo.height
+            if (fullApps) fullAppsMargin(resolution, panelWidth, height) else autoMargin(resolution, panelWidth, height)
         } else 0 to 0
         return Config(
             resolution = resolution, frameRate = frameRate, density = density,
@@ -277,6 +279,19 @@ object AaServiceDiscovery {
     }
 
     private const val ASPECT_EPSILON = 0.01f
+
+    /**
+     * Android Auto lays out "widescreen" above 1.67:1 (open-android-auto, docs/channels/coolwalk-layout.md:
+     * `SystemUi__widescreen_aspect_ratio_breakpoint`), keeping the map in a third of the screen and media
+     * and YouTube out of full screen. Under it, an app fills the screen, as on an 800x480 unit (1.667).
+     */
+    const val FULL_APPS_MAX_ASPECT = 1.66f
+
+    /** [autoMargin] for a panel no wider than [FULL_APPS_MAX_ASPECT]; the car's own shape when it is narrower already. */
+    fun fullAppsMargin(resolution: AaResolution, carWidth: Int, carHeight: Int): Pair<Int, Int> {
+        val (w, h) = if (carWidth > 0 && carHeight > 0) carWidth to carHeight else resolution.width to resolution.height
+        return autoMargin(resolution, minOf(w, (h * FULL_APPS_MAX_ASPECT).toInt()), h)
+    }
 
     /**
      * Serialized `ServiceDiscoveryResponse`. Deliberately minimal: a video

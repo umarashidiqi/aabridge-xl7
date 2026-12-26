@@ -20,7 +20,7 @@ class SettingsActivity : AppCompatActivity() {
     // effect on an already-running AA session is a full reconnect,
     // which CarSession arms dev.caraalink.aa.AaReconnectBus to do.
     private val videoSettingKeys = setOf(
-        "video_frame_rate", "aa_auto_crop", "video_downscale_720p",
+        "video_frame_rate", "aa_auto_crop", "aa_full_apps", "video_downscale_720p",
         "aa_dev_head_unit", "aa_nav_status",
     )
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->

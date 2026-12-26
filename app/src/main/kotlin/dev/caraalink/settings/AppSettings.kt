@@ -263,6 +263,13 @@ object AppSettings {
         prefs(context).getBoolean("aa_auto_crop", true)
 
     /**
+     * Full-screen apps: Android Auto gets a picture no wider than 5:3, so it uses its normal layout (an app
+     * fills the screen) instead of the widescreen one that keeps the map in a third of it. Bars at the sides.
+     */
+    fun aaFullScreenApps(context: Context): Boolean =
+        prefs(context).getBoolean("aa_full_apps", false)
+
+    /**
      * A one-tap "send AA a smaller frame" toggle. AA's own adaptive bitrate
      * is out of our control (confirmed: no bitrate field in its
      * VideoConfiguration proto at all -- see AaServiceDiscovery docs), so
